@@ -9,7 +9,7 @@ import {
 } from "./game/groupName";
 import { SessionEngine } from "./game/session";
 import { segmentStats } from "./game/market";
-import type { Action, Guess, SessionSnapshot } from "./game/types";
+import { LOT_SIZE, type Action, type Guess, type SessionSnapshot } from "./game/types";
 import { loadArtHook } from "./integrations/castArt";
 import { createPlaceholderArt } from "./integrations/placeholderArt";
 import type { ArtHook } from "./integrations/contracts";
@@ -18,7 +18,7 @@ import { pickRandomDay } from "./integrations/placeholderData";
 import { loadDialogueHook } from "./integrations/dialogueBank";
 import { createPresentationEffects } from "./integrations/candleEffects";
 import { createChartGame, type PlayScene } from "./scenes/PlayScene";
-import { instrumentLabel, maskSessionDate, money, pct, pctFromPnl, px, shares, signed, signedExact } from "./ui/format";
+import { instrumentLabel, maskSessionDate, money, moneyExact, pct, pctFromPnl, px, quotePx, quoteSize, shares, signed, signedExact } from "./ui/format";
 import { cutInEmotion } from "./game/emotion";
 import { escapeCutInHtml, wrapCutInLineBy } from "./game/cutInWrap";
 
@@ -61,7 +61,6 @@ app.innerHTML = `
       <section class="panel" id="tape-panel">
         <h2>成交</h2>
         <div id="tape"></div>
-        <p class="muted quote-note" id="quote-note">這份樣本沒有買價、賣價、買量、賣量。</p>
       </section>
       <section class="panel" id="reveal-panel">
         <h2>本段資料</h2>
@@ -87,13 +86,15 @@ app.innerHTML = `
         <div class="action-label">操作</div>
         <div class="row" id="action-row">
           <button class="wait" data-action="wait">等待</button>
-          <button class="buy" data-action="buy">買進</button>
-          <button class="sell" data-action="sell">賣出</button>
+          <button class="buy" data-action="buy"><span>買進</span><small>10股</small></button>
+          <button class="sell" data-action="sell"><span>賣出</span><small>10股</small></button>
         </div>
       </div>
+      <button class="think-chat hidden" id="see-chat-btn" type="button">看看大家的想法</button>
       <button class="primary hidden" id="continue-btn">看完資料，準備決策</button>
       <div class="notice" id="notice"></div>
     </section>
+    <button class="think-again hidden" id="think-again-btn" type="button">讓我想想</button>
     <section class="result hidden" id="result"></section>
     <div id="thought-screen" class="thought-screen hidden" aria-live="polite"></div>
     <div id="moment-stage" class="moment-stage hidden" aria-live="polite"></div>
@@ -135,11 +136,15 @@ const guessRow = $("#guess-row");
 const actionRow = $("#action-row");
 const guessBlock = $("#guess-block");
 const actionBlock = $("#action-block");
+const seeChatBtn = $("#see-chat-btn") as HTMLButtonElement;
+const thinkAgainBtn = $("#think-again-btn") as HTMLButtonElement;
 
 let chart: { game: Phaser.Game; scene: PlayScene } | null = null;
 let renaming = false;
 let hesitationTimer: ReturnType<typeof setTimeout> | null = null;
 let engine: SessionEngine;
+let decisionView: "decide" | "chat" = "decide";
+let lastPhase: SessionSnapshot["phase"] | null = null;
 
 function $(selector: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selector);
@@ -228,10 +233,11 @@ function renderStats(snapshot: SessionSnapshot): void {
   const pos =
     snapshot.position > 0 ? "多單" : snapshot.position < 0 ? "空單" : "空手";
   const pnlClass = snapshot.unrealized > 0 ? "up" : snapshot.unrealized < 0 ? "down" : "";
+  const posQty = snapshot.position === 0 ? pos : `${pos} ${Math.abs(snapshot.position)}股`;
   statsEl.innerHTML = `
     <div class="stat"><span class="muted">最新</span><b>${px(snapshot.lastPrice)}</b></div>
     <div class="stat"><span class="muted">權益</span><b>${money(snapshot.equity)}</b></div>
-    <div class="stat"><span class="muted">${pos}</span><b class="${pnlClass}">${signed(snapshot.unrealized)}</b></div>
+    <div class="stat stat-focus"><span>持倉 · ${posQty}</span><b class="${pnlClass}">${signed(snapshot.unrealized)}</b></div>
     <div class="stat"><span class="muted">現金</span><b>${money(snapshot.cash)}</b></div>
   `;
 }
@@ -240,7 +246,7 @@ function renderTape(snapshot: SessionSnapshot): void {
   const candle = liveCandle(snapshot);
   if (!candle) {
     tapeEl.className = "muted";
-    tapeEl.textContent = "開盤後顯示這一根的時間、開高低收與成交量。";
+    tapeEl.textContent = "開盤後顯示這一根的時間、開高低收、成交量與最佳買賣價。";
     return;
   }
   const changePct = candle.o === 0 ? 0 : (candle.c - candle.o) / candle.o;
@@ -253,7 +259,12 @@ function renderTape(snapshot: SessionSnapshot): void {
     <div>低<br><b>${px(candle.l)}</b></div>
     <div>收<br><b class="${cls}">${px(candle.c)}</b></div>
     <div>量<br><b>${shares(candle.v)}</b></div>
+    <div>筆數<br><b>${quoteSize(candle.tradeCount)}</b></div>
     <div>累計量<br><b>${shares(sessionVolume(snapshot))}</b></div>
+    <div class="quote-bid">買價<br><b>${quotePx(candle.bid)}</b></div>
+    <div class="quote-ask">賣價<br><b>${quotePx(candle.ask)}</b></div>
+    <div class="quote-bid">買量<br><b>${quoteSize(candle.bidSize)}</b></div>
+    <div class="quote-ask">賣量<br><b>${quoteSize(candle.askSize)}</b></div>
   `;
 }
 
@@ -498,6 +509,17 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
 
   continueBtn.classList.toggle("hidden", !revealing);
   continueBtn.textContent = last ? "看完資料，進入收盤" : "看完資料，準備決策";
+  seeChatBtn.classList.toggle("hidden", !deciding);
+
+  const amount = moneyExact(LOT_SIZE * snapshot.lastPrice);
+  const buyBtn = actionRow.querySelector<HTMLButtonElement>('[data-action="buy"]');
+  const sellBtn = actionRow.querySelector<HTMLButtonElement>('[data-action="sell"]');
+  if (buyBtn) {
+    buyBtn.innerHTML = `<span>買進</span><small>${LOT_SIZE}股 · ${amount}</small>`;
+  }
+  if (sellBtn) {
+    sellBtn.innerHTML = `<span>賣出</span><small>${LOT_SIZE}股 · ${amount}</small>`;
+  }
 
   if (snapshot.phase === "reveal") hintEl.textContent = "資料已攤開，確認後再決定。";
   else if (snapshot.phase === "decision") {
@@ -651,6 +673,10 @@ function render(snapshot: SessionSnapshot): void {
   phasePill.textContent = `${title} · ${PHASE_LABEL[snapshot.phase]}`;
   renderInstrument(snapshot);
 
+  if (snapshot.phase === "decision" && lastPhase !== "decision") decisionView = "decide";
+  if (snapshot.phase !== "decision") decisionView = "decide";
+  lastPhase = snapshot.phase;
+
   const inLobby = snapshot.phase === "lobby";
   const inSettlement = snapshot.phase === "settlement" || snapshot.phase === "result";
   const inRanking = snapshot.phase === "ranking";
@@ -659,12 +685,17 @@ function render(snapshot: SessionSnapshot): void {
   lobby.classList.toggle("hidden", !inLobby);
   playUi.classList.toggle("hidden", inLobby || inClose);
   const waitingForPlayer = snapshot.phase === "reveal" || snapshot.phase === "decision";
-  actionsEl.classList.toggle("hidden", inLobby || inClose || !waitingForPlayer);
+  const deciding = snapshot.phase === "decision";
+  const viewingChat = deciding && decisionView === "chat";
+  actionsEl.classList.toggle("hidden", inLobby || inClose || !waitingForPlayer || viewingChat);
+  thinkAgainBtn.classList.toggle("hidden", !viewingChat);
   resultEl.classList.toggle("hidden", !(inSettlement || inRanking));
   resultEl.classList.toggle("settlement-live", inSettlement);
   thoughtEl.classList.toggle("hidden", !inThought);
   phoneEl.classList.toggle("thought-live", inThought);
   phoneEl.classList.toggle("decision-live", waitingForPlayer);
+  phoneEl.classList.toggle("decision-anime", deciding);
+  phoneEl.classList.toggle("decision-chat", viewingChat);
 
   if (inLobby) {
     renderLobby(snapshot);
@@ -769,6 +800,16 @@ async function boot(): Promise<void> {
   });
 
   continueBtn.addEventListener("click", () => engine.continueFromReveal());
+
+  seeChatBtn.addEventListener("click", () => {
+    decisionView = "chat";
+    render(engine.snapshot());
+  });
+
+  thinkAgainBtn.addEventListener("click", () => {
+    decisionView = "decide";
+    render(engine.snapshot());
+  });
 
   guessRow.addEventListener("click", (event) => {
     const button = (event.target as HTMLElement).closest("button");

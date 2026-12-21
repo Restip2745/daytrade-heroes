@@ -261,13 +261,64 @@ describe("key chart moments", () => {
 describe("IEX replay shaping", () => {
   it("aggregates one-minute bars into five-minute candles and segments", () => {
     const bars = [
-      { t: "09:30", stamp: "2026-12-16T09:30:00-05:00", o: 10, h: 11, l: 9, c: 10.5, v: 100 },
-      { t: "09:31", stamp: "2026-12-16T09:31:00-05:00", o: 10.5, h: 12, l: 10, c: 11, v: 80 },
-      { t: "09:35", stamp: "2026-12-16T09:35:00-05:00", o: 11, h: 11.2, l: 10.8, c: 11.1, v: 40 },
+      {
+        t: "09:30",
+        stamp: "2026-12-16T09:30:00-05:00",
+        o: 10,
+        h: 11,
+        l: 9,
+        c: 10.5,
+        v: 100,
+        tradeCount: 4,
+        bid: 10.4,
+        ask: 10.6,
+        bidSize: 20,
+        askSize: 30,
+      },
+      {
+        t: "09:31",
+        stamp: "2026-12-16T09:31:00-05:00",
+        o: 10.5,
+        h: 12,
+        l: 10,
+        c: 11,
+        v: 80,
+        tradeCount: 3,
+        bid: 10.9,
+        ask: 11.1,
+        bidSize: 40,
+        askSize: 50,
+      },
+      {
+        t: "09:35",
+        stamp: "2026-12-16T09:35:00-05:00",
+        o: 11,
+        h: 11.2,
+        l: 10.8,
+        c: 11.1,
+        v: 40,
+        tradeCount: 2,
+        bid: 11,
+        ask: 11.2,
+        bidSize: 10,
+        askSize: 12,
+      },
     ];
     const five = aggregateFiveMinute(bars);
     expect(five).toHaveLength(2);
-    expect(five[0]).toMatchObject({ t: "09:30", o: 10, h: 12, l: 9, c: 11, v: 180 });
+    expect(five[0]).toMatchObject({
+      t: "09:30",
+      o: 10,
+      h: 12,
+      l: 9,
+      c: 11,
+      v: 180,
+      tradeCount: 7,
+      bid: 10.9,
+      ask: 11.1,
+      bidSize: 40,
+      askSize: 50,
+    });
     const candles = Array.from({ length: 14 }, (_, index) => ({
       t: `10:${String(index).padStart(2, "0")}`,
       o: 10,

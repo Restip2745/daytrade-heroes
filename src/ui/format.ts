@@ -54,6 +54,14 @@ export function shares(n: number): string {
   return Math.round(n).toLocaleString("en-US");
 }
 
+export function quotePx(n: number | undefined): string {
+  return n == null || !Number.isFinite(n) ? "—" : n.toFixed(2);
+}
+
+export function quoteSize(n: number | undefined): string {
+  return n == null || !Number.isFinite(n) ? "—" : shares(n);
+}
+
 export function instrumentLabel(symbol: string, companyName?: string): string {
   const ticker = symbol.trim();
   const company = companyName?.trim();

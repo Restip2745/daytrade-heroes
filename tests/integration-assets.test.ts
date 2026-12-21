@@ -84,7 +84,8 @@ describe("integrated assets", () => {
       .split(/\r?\n/)
       .slice(1)
       .map((line: string) => {
-        const [time, open, high, low, close, volume] = line.split(",");
+        const [time, open, high, low, close, volume, tradeCount, bid, ask, bidSize, askSize] =
+          line.split(",");
         return {
           t: (time ?? "").slice(11, 16),
           stamp: time ?? "",
@@ -93,6 +94,11 @@ describe("integrated assets", () => {
           l: Number(low),
           c: Number(close),
           v: Number(volume),
+          tradeCount: Number(tradeCount),
+          bid: Number(bid),
+          ask: Number(ask),
+          bidSize: Number(bidSize),
+          askSize: Number(askSize),
         };
       });
     expect(bars).toHaveLength(390);
@@ -101,8 +107,10 @@ describe("integrated assets", () => {
     expect(cutSegments(five).length).toBeGreaterThan(8);
     expect(session.symbol).toMatch(/^[A-Z]+$/);
     const header = csv.trim().split(/\r?\n/)[0];
-    expect(header).toBe("time,open,high,low,close,volume");
-    expect(header).not.toMatch(/bid|ask/i);
+    expect(header).toBe("time,open,high,low,close,volume,trade_count,bid,ask,bid_size,ask_size");
+    expect(bars[0]?.bid).toBeGreaterThan(0);
+    expect(bars[0]?.ask).toBeGreaterThan(0);
+    expect(bars[0]?.tradeCount).toBeGreaterThan(0);
   });
 
   it("ships a company name for every IEX sample symbol", () => {

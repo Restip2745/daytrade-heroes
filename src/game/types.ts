@@ -5,6 +5,11 @@ export type Candle = {
   l: number;
   c: number;
   v: number;
+  tradeCount?: number;
+  bid?: number;
+  ask?: number;
+  bidSize?: number;
+  askSize?: number;
 };
 
 export type Segment = {

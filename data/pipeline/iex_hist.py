@@ -1,9 +1,12 @@
-"""Download and parse IEX HIST TOPS captures into 1-minute OHLCV bars.
+"""Download and parse IEX HIST TOPS captures into 1-minute bars.
 
 IEX publishes free historical TOPS captures. The public website currently says
 direct HIST downloads are closed, but the GCS objects have remained readable.
 Each daily file is about 10–20 GB compressed, so this module streams and never
 keeps the pcap.
+
+TOPS is top-of-book only: trade reports plus the best bid and ask. It does not
+contain a full order book or depth.
 """
 
 from __future__ import annotations
@@ -14,7 +17,7 @@ import urllib.error
 import urllib.request
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from typing import BinaryIO, Iterable
 from zoneinfo import ZoneInfo
 
@@ -22,6 +25,7 @@ ET = ZoneInfo("America/New_York")
 UTC = timezone.utc
 
 TOPS_MAGIC = bytes([0x01, 0x00, 0x03, 0x80, 0x01, 0x00, 0x00, 0x00])
+QUOTE_UPDATE = 0x51
 TRADE_REPORT = 0x54
 TRADE_BREAK = 0x42
 EXTENDED_HOURS = 0x40
@@ -50,6 +54,17 @@ class Trade:
     flags: int
 
 
+@dataclass(frozen=True)
+class Quote:
+    ts_ns: int
+    symbol: str
+    bid: float
+    ask: float
+    bid_size: int
+    ask_size: int
+    flags: int
+
+
 @dataclass
 class Bar:
     time: datetime
@@ -58,8 +73,13 @@ class Bar:
     low: float
     close: float
     volume: int
+    trade_count: int
+    bid: float | None = None
+    ask: float | None = None
+    bid_size: int | None = None
+    ask_size: int | None = None
 
-    def as_row(self) -> dict[str, str | float | int]:
+    def as_row(self) -> dict[str, str | float | int | None]:
         return {
             "time": self.time.isoformat(),
             "open": self.open,
@@ -67,6 +87,11 @@ class Bar:
             "low": self.low,
             "close": self.close,
             "volume": self.volume,
+            "trade_count": self.trade_count,
+            "bid": "" if self.bid is None else self.bid,
+            "ask": "" if self.ask is None else self.ask,
+            "bid_size": "" if self.bid_size is None else self.bid_size,
+            "ask_size": "" if self.ask_size is None else self.ask_size,
         }
 
 
@@ -109,13 +134,40 @@ def _parse_trade(body: bytes) -> Trade | None:
     )
 
 
+def _parse_quote(body: bytes) -> Quote | None:
+    if len(body) < 42 or body[0] != QUOTE_UPDATE:
+        return None
+    flags = body[1]
+    ts_ns = struct.unpack_from("<q", body, 2)[0]
+    symbol = body[10:18].decode("ascii", "replace").strip()
+    bid_size = struct.unpack_from("<I", body, 18)[0]
+    bid_int = struct.unpack_from("<q", body, 22)[0]
+    ask_int = struct.unpack_from("<q", body, 30)[0]
+    ask_size = struct.unpack_from("<I", body, 38)[0]
+    if not symbol:
+        return None
+    return Quote(
+        ts_ns=ts_ns,
+        symbol=symbol,
+        bid=bid_int / 10000.0,
+        ask=ask_int / 10000.0,
+        bid_size=bid_size,
+        ask_size=ask_size,
+        flags=flags,
+    )
+
+
 def parse_tops_stream(
     stream: BinaryIO, symbols: set[str] | None = None
-) -> tuple[list[Trade], set[int]]:
-    """Parse a decompressed TOPS capture. Returns trades and broken trade ids."""
+) -> tuple[list[Trade], list[Quote], set[int]]:
+    """Parse a decompressed TOPS capture.
+
+    Returns trades, top-of-book quotes, and broken trade ids.
+    """
     buf = bytearray()
     wanted = {s.upper() for s in symbols} if symbols else None
     trades: list[Trade] = []
+    quotes: list[Quote] = []
     broken: set[int] = set()
 
     def drain(final: bool) -> None:
@@ -152,6 +204,10 @@ def parse_tops_stream(
                             broken.add(trade.trade_id)
                         else:
                             trades.append(trade)
+                elif body and body[0] == QUOTE_UPDATE:
+                    quote = _parse_quote(body)
+                    if quote is not None and (wanted is None or quote.symbol in wanted):
+                        quotes.append(quote)
                 p += 2 + msg_len
             pos = end
             if pos >= len(buf):
@@ -167,12 +223,19 @@ def parse_tops_stream(
         drain(final=False)
 
     kept = [trade for trade in trades if trade.trade_id not in broken]
-    return kept, broken
+    return kept, quotes, broken
+
+
+def _session_datetime(ts_ns: int, session_date: date) -> datetime | None:
+    dt = datetime.fromtimestamp(ts_ns / 1e9, tz=UTC).astimezone(ET)
+    if dt.date() != session_date:
+        return None
+    return dt
 
 
 def _in_rth(ts_ns: int, session_date: date) -> datetime | None:
-    dt = datetime.fromtimestamp(ts_ns / 1e9, tz=UTC).astimezone(ET)
-    if dt.date() != session_date:
+    dt = _session_datetime(ts_ns, session_date)
+    if dt is None:
         return None
     clock = dt.timetz().replace(tzinfo=None)
     if clock < RTH_START or clock >= RTH_END:
@@ -181,7 +244,10 @@ def _in_rth(ts_ns: int, session_date: date) -> datetime | None:
 
 
 def trades_to_minute_bars(
-    trades: Iterable[Trade], session_date: date, symbols: set[str] | None = None
+    trades: Iterable[Trade],
+    session_date: date,
+    symbols: set[str] | None = None,
+    quotes: Iterable[Quote] | None = None,
 ) -> dict[str, list[Bar]]:
     wanted = {s.upper() for s in symbols} if symbols else None
     buckets: dict[str, dict[datetime, list[Trade]]] = defaultdict(lambda: defaultdict(list))
@@ -196,12 +262,31 @@ def trades_to_minute_bars(
         minute = dt.replace(second=0, microsecond=0)
         buckets[trade.symbol][minute].append(trade)
 
+    quotes_by_symbol: dict[str, list[tuple[datetime, Quote]]] = defaultdict(list)
+    if quotes is not None:
+        for quote in quotes:
+            if wanted is not None and quote.symbol not in wanted:
+                continue
+            dt = _session_datetime(quote.ts_ns, session_date)
+            if dt is None:
+                continue
+            quotes_by_symbol[quote.symbol].append((dt, quote))
+        for symbol in quotes_by_symbol:
+            quotes_by_symbol[symbol].sort(key=lambda item: item[0])
+
     out: dict[str, list[Bar]] = {}
     for symbol, minutes in buckets.items():
         bars: list[Bar] = []
+        symbol_quotes = quotes_by_symbol.get(symbol, [])
+        quote_idx = 0
+        last_quote: Quote | None = None
         for minute in sorted(minutes):
             seq = minutes[minute]
             prices = [trade.price for trade in seq]
+            bar_end = minute + timedelta(minutes=1)
+            while quote_idx < len(symbol_quotes) and symbol_quotes[quote_idx][0] < bar_end:
+                last_quote = symbol_quotes[quote_idx][1]
+                quote_idx += 1
             bars.append(
                 Bar(
                     time=minute,
@@ -210,6 +295,11 @@ def trades_to_minute_bars(
                     low=min(prices),
                     close=prices[-1],
                     volume=sum(trade.size for trade in seq),
+                    trade_count=len(seq),
+                    bid=None if last_quote is None else last_quote.bid,
+                    ask=None if last_quote is None else last_quote.ask,
+                    bid_size=None if last_quote is None else last_quote.bid_size,
+                    ask_size=None if last_quote is None else last_quote.ask_size,
                 )
             )
         out[symbol] = bars
@@ -226,5 +316,5 @@ def fetch_session_bars(
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         with gzip.GzipFile(fileobj=resp) as gz_stream:
-            trades, _broken = parse_tops_stream(gz_stream, symbols=symbols)
-    return trades_to_minute_bars(trades, session_date, symbols=symbols)
+            trades, quotes, _broken = parse_tops_stream(gz_stream, symbols=symbols)
+    return trades_to_minute_bars(trades, session_date, symbols=symbols, quotes=quotes)

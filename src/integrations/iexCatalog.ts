@@ -26,8 +26,14 @@ function parseCsv(text: string): Candle[] {
   const lines = text.trim().split(/\r?\n/);
   const rows = lines.slice(1);
   return rows.map((line) => {
-    const [time, open, high, low, close, volume] = line.split(",");
+    const [time, open, high, low, close, volume, tradeCount, bid, ask, bidSize, askSize] =
+      line.split(",");
     const stamp = time ?? "";
+    const quote = (raw: string | undefined): number | undefined => {
+      if (raw == null || raw.trim() === "") return undefined;
+      const value = Number(raw);
+      return Number.isFinite(value) ? value : undefined;
+    };
     return {
       t: stamp.slice(11, 16),
       o: Number(open),
@@ -35,6 +41,11 @@ function parseCsv(text: string): Candle[] {
       l: Number(low),
       c: Number(close),
       v: Number(volume),
+      tradeCount: quote(tradeCount),
+      bid: quote(bid),
+      ask: quote(ask),
+      bidSize: quote(bidSize),
+      askSize: quote(askSize),
       stamp,
     } as Candle & { stamp: string };
   });
@@ -64,6 +75,13 @@ export function aggregateFiveMinute(bars: Array<Candle & { stamp?: string }>): C
         l: Math.min(...group.map((bar) => bar.l)),
         c: last.c,
         v: group.reduce((sum, bar) => sum + bar.v, 0),
+        tradeCount: group.some((bar) => bar.tradeCount != null)
+          ? group.reduce((sum, bar) => sum + (bar.tradeCount ?? 0), 0)
+          : undefined,
+        bid: last.bid,
+        ask: last.ask,
+        bidSize: last.bidSize,
+        askSize: last.askSize,
       };
     });
 }
