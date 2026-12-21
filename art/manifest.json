@@ -1,0 +1,152 @@
+{
+  "game": "Daytrade Heroes / 當沖群英",
+  "styleGuide": "docs/art-direction.md",
+  "playerId": "player",
+  "memberIds": ["kai", "lin", "yu", "zhou", "mei", "zhe", "nana", "guan"],
+  "luckTraderId": "nana",
+  "cutin": {
+    "reactions": ["shout", "tease", "panic", "luck"],
+    "canvas": { "width": 540, "height": 960 },
+    "orientation": "portrait",
+    "anchor": "lower-left",
+    "safeRegion": {
+      "above": { "x": 0, "y": 0, "width": 540, "height": 400 },
+      "beside": { "x": 420, "y": 400, "width": 120, "height": 560 },
+      "purpose": "zoomed animated live candle",
+      "note": "Play is portrait. Large cut-ins sit lower so the zoomed, animated live candle stays visible above or beside them. Other candles may be covered. Do not hide the chart and leave only one candle."
+    },
+    "path": "art/cutins/<id>-<reaction>.png"
+  },
+  "sheets": {
+    "keyVisual": "art/sheets/key-visual.jpg",
+    "castLineup": "art/sheets/cast-lineup.jpg",
+    "groupExcite": "art/sheets/group-excite.jpg",
+    "playerPoses": "art/sheets/player-poses.png"
+  },
+  "characters": {
+    "player": {
+      "portrait": "art/portraits/player.png",
+      "full": "art/characters/player/full.png",
+      "portraits": {
+        "default": "art/portraits/player.png",
+        "wait": "art/portraits/player-wait.png",
+        "buy": "art/portraits/player-buy.png",
+        "sell": "art/portraits/player-sell.png",
+        "excite": "art/portraits/player-excite.png",
+        "panic": "art/portraits/player-panic.png"
+      },
+      "poses": {
+        "idle": "art/poses/player-idle.png",
+        "wait": "art/poses/player-wait.png",
+        "buy": "art/poses/player-buy.png",
+        "sell": "art/poses/player-sell.png",
+        "excite": "art/poses/player-excite.png",
+        "panic": "art/poses/player-panic.png"
+      },
+      "cutins": {
+        "shout": "art/cutins/player-shout.png",
+        "tease": "art/cutins/player-tease.png",
+        "panic": "art/cutins/player-panic.png",
+        "luck": "art/cutins/player-luck.png"
+      }
+    },
+    "kai": {
+      "portrait": "art/portraits/kai.png",
+      "tease": "art/portraits/kai-tease.png",
+      "panic": "art/portraits/kai-panic.png",
+      "full": "art/characters/kai/full.png",
+      "cutins": {
+        "shout": "art/cutins/kai-shout.png",
+        "tease": "art/cutins/kai-tease.png",
+        "panic": "art/cutins/kai-panic.png",
+        "luck": "art/cutins/kai-luck.png"
+      }
+    },
+    "lin": {
+      "portrait": "art/portraits/lin.png",
+      "tease": "art/portraits/lin-tease.png",
+      "panic": "art/portraits/lin-panic.png",
+      "full": "art/characters/lin/full.png",
+      "cutins": {
+        "shout": "art/cutins/lin-shout.png",
+        "tease": "art/cutins/lin-tease.png",
+        "panic": "art/cutins/lin-panic.png",
+        "luck": "art/cutins/lin-luck.png"
+      }
+    },
+    "yu": {
+      "portrait": "art/portraits/yu.png",
+      "tease": "art/portraits/yu-tease.png",
+      "panic": "art/portraits/yu-panic.png",
+      "full": "art/characters/yu/full.png",
+      "cutins": {
+        "shout": "art/cutins/yu-shout.png",
+        "tease": "art/cutins/yu-tease.png",
+        "panic": "art/cutins/yu-panic.png",
+        "luck": "art/cutins/yu-luck.png"
+      }
+    },
+    "zhou": {
+      "portrait": "art/portraits/zhou.png",
+      "tease": "art/portraits/zhou-tease.png",
+      "panic": "art/portraits/zhou-panic.png",
+      "full": "art/characters/zhou/full.png",
+      "cutins": {
+        "shout": "art/cutins/zhou-shout.png",
+        "tease": "art/cutins/zhou-tease.png",
+        "panic": "art/cutins/zhou-panic.png",
+        "luck": "art/cutins/zhou-luck.png"
+      }
+    },
+    "mei": {
+      "portrait": "art/portraits/mei.png",
+      "tease": "art/portraits/mei-tease.png",
+      "panic": "art/portraits/mei-panic.png",
+      "full": "art/characters/mei/full.png",
+      "cutins": {
+        "shout": "art/cutins/mei-shout.png",
+        "tease": "art/cutins/mei-tease.png",
+        "panic": "art/cutins/mei-panic.png",
+        "luck": "art/cutins/mei-luck.png"
+      }
+    },
+    "zhe": {
+      "portrait": "art/portraits/zhe.png",
+      "tease": "art/portraits/zhe-tease.png",
+      "panic": "art/portraits/zhe-panic.png",
+      "full": "art/characters/zhe/full.png",
+      "cutins": {
+        "shout": "art/cutins/zhe-shout.png",
+        "tease": "art/cutins/zhe-tease.png",
+        "panic": "art/cutins/zhe-panic.png",
+        "luck": "art/cutins/zhe-luck.png"
+      }
+    },
+    "nana": {
+      "portrait": "art/portraits/nana.png",
+      "tease": "art/portraits/nana-tease.png",
+      "panic": "art/portraits/nana-panic.png",
+      "full": "art/characters/nana/full.png",
+      "luckOnly": true,
+      "cutins": {
+        "shout": "art/cutins/nana-shout.png",
+        "tease": "art/cutins/nana-tease.png",
+        "panic": "art/cutins/nana-panic.png",
+        "luck": "art/cutins/nana-luck.png"
+      }
+    },
+    "guan": {
+      "portrait": "art/portraits/guan.png",
+      "tease": "art/portraits/guan-tease.png",
+      "panic": "art/portraits/guan-panic.png",
+      "full": "art/characters/guan/full.png",
+      "cutins": {
+        "shout": "art/cutins/guan-shout.png",
+        "tease": "art/cutins/guan-tease.png",
+        "panic": "art/cutins/guan-panic.png",
+        "luck": "art/cutins/guan-luck.png"
+      }
+    }
+  },
+  "motion": "art/motion/clips.json"
+}

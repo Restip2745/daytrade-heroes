@@ -1,0 +1,85 @@
+{
+  "canvas": { "width": 384, "height": 640, "background": "transparent" },
+  "clips": [
+    {
+      "id": "player-idle",
+      "character": "player",
+      "pose": "idle",
+      "file": "art/motion/player-idle.webp",
+      "still": "art/poses/player-idle.png",
+      "portrait": "art/portraits/player.png",
+      "loop": true,
+      "frames": 12,
+      "frameMs": 90,
+      "motion": "bob",
+      "amplitudePx": 4,
+      "when": "大廳、結算前"
+    },
+    {
+      "id": "player-wait",
+      "character": "player",
+      "pose": "wait",
+      "file": "art/motion/player-wait.webp",
+      "still": "art/poses/player-wait.png",
+      "portrait": "art/portraits/player-wait.png",
+      "loop": true,
+      "frames": 12,
+      "frameMs": 80,
+      "motion": "bob",
+      "amplitudePx": 6,
+      "when": "行情播放、選擇等待"
+    },
+    {
+      "id": "player-buy",
+      "character": "player",
+      "pose": "buy",
+      "file": "art/motion/player-buy.webp",
+      "still": "art/poses/player-buy.png",
+      "portrait": "art/portraits/player-buy.png",
+      "loop": false,
+      "frames": 8,
+      "frameMs": 70,
+      "motion": "punch",
+      "when": "按下買進"
+    },
+    {
+      "id": "player-sell",
+      "character": "player",
+      "pose": "sell",
+      "file": "art/motion/player-sell.webp",
+      "still": "art/poses/player-sell.png",
+      "portrait": "art/portraits/player-sell.png",
+      "loop": false,
+      "frames": 8,
+      "frameMs": 70,
+      "motion": "step-back",
+      "when": "按下賣出"
+    },
+    {
+      "id": "player-excite",
+      "character": "player",
+      "pose": "excite",
+      "file": "art/motion/player-excite.webp",
+      "still": "art/poses/player-excite.png",
+      "portrait": "art/portraits/player-excite.png",
+      "loop": false,
+      "frames": 9,
+      "frameMs": 70,
+      "motion": "jump",
+      "when": "獲利、氣氛轉熱"
+    },
+    {
+      "id": "player-panic",
+      "character": "player",
+      "pose": "panic",
+      "file": "art/motion/player-panic.webp",
+      "still": "art/poses/player-panic.png",
+      "portrait": "art/portraits/player-panic.png",
+      "loop": false,
+      "frames": 10,
+      "frameMs": 55,
+      "motion": "shake",
+      "when": "急殺、停損邊緣"
+    }
+  ]
+}
