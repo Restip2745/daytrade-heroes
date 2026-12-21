@@ -236,7 +236,9 @@ export type DayResult = {
 
 export const START_CASH = 100_000;
 export const LOT_SIZE = 10;
-export const MAX_LOTS = 1;
+export const SHARE_STEP = 1;
+export const MAX_SHARES = 100;
+export const MAX_LOTS = MAX_SHARES / LOT_SIZE;
 export const FEE_RATE = 0;
 export const TAX_RATE = 0;
 export const FLAT_BAND = 0.0025;

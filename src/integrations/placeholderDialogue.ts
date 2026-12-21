@@ -20,20 +20,20 @@ function line(speakerId: string, text: string, tags: string[] = []): DialogueLin
  */
 export function createPlaceholderDialogue(): DialogueHook {
   return {
-    playerOrder(side, price) {
+    playerOrder(side, price, shares = 10) {
       return line(
         "player",
         side === "buy"
-          ? `買進 10 股，成交 ${px(price)}。`
-          : `賣出 10 股，成交 ${px(price)}。`,
+          ? `買進 ${shares} 股，成交 ${px(price)}。`
+          : `賣出 ${shares} 股，成交 ${px(price)}。`,
       );
     },
-    memberOrder(memberId, side, price) {
+    memberOrder(memberId, side, price, shares = 10) {
       return line(
         memberId,
         side === "buy"
-          ? `我買進 10 股，成交 ${px(price)}。`
-          : `我賣出 10 股，成交 ${px(price)}。`,
+          ? `我買進 ${shares} 股，成交 ${px(price)}。`
+          : `我賣出 ${shares} 股，成交 ${px(price)}。`,
       );
     },
     settlementScript(args: {

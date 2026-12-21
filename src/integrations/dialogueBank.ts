@@ -224,15 +224,18 @@ export async function loadDialogueHook(
   });
 
   return {
-    playerOrder(side, price) {
+    playerOrder(side, price, shares = 10) {
       const pool = side === "buy" ? playerBank.lines.buy : playerBank.lines.sell;
       const chosen = pool[Math.floor(rng() * pool.length)] ?? pool[0]!;
       return {
         ...asLine("player", chosen),
-        text: chosen.text.split("{price}").join(px(price)),
+        text: chosen.text
+          .split("{price}")
+          .join(px(price))
+          .replace(/10 股/g, `${shares} 股`),
       };
     },
-    memberOrder(memberId, side, price) {
+    memberOrder(memberId, side, price, shares = 10) {
       const pool = (orderBank.lines[memberId] ?? []).filter((line) =>
         line.tags?.includes(side),
       );
@@ -242,7 +245,10 @@ export async function loadDialogueHook(
       };
       return {
         ...asLine(memberId, chosen),
-        text: chosen.text.split("{price}").join(px(price)),
+        text: chosen.text
+          .split("{price}")
+          .join(px(price))
+          .replace(/10 股/g, `${shares} 股`),
       };
     },
     settlementScript(args: {

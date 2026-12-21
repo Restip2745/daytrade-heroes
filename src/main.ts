@@ -9,7 +9,7 @@ import {
 } from "./game/groupName";
 import { SessionEngine } from "./game/session";
 import { segmentStats } from "./game/market";
-import { LOT_SIZE, type Action, type Guess, type SessionSnapshot } from "./game/types";
+import { LOT_SIZE, MAX_SHARES, SHARE_STEP, type Action, type Guess, type SessionSnapshot } from "./game/types";
 import { loadArtHook } from "./integrations/castArt";
 import { createPlaceholderArt } from "./integrations/placeholderArt";
 import type { ArtHook } from "./integrations/contracts";
@@ -85,6 +85,14 @@ app.innerHTML = `
       </div>
       <div class="action-block" id="action-block">
         <div class="action-label">操作</div>
+        <div class="qty-row" id="qty-row">
+          <button type="button" id="qty-minus" aria-label="減少股數">−</button>
+          <div class="qty-readout">
+            <b id="qty-value">10股</b>
+            <small id="qty-amount">$0.00</small>
+          </div>
+          <button type="button" id="qty-plus" aria-label="增加股數">+</button>
+        </div>
         <div class="row" id="action-row">
           <button class="wait" data-action="wait">等待</button>
           <button class="buy" data-action="buy"><span>買進</span><small>10股</small></button>
@@ -93,6 +101,7 @@ app.innerHTML = `
       </div>
       <button class="think-chat hidden" id="see-chat-btn" type="button">看看大家的想法</button>
       <button class="primary hidden" id="continue-btn">看完資料，準備決策</button>
+      <button class="primary hidden" id="day-end-btn">看完平倉，進入結算</button>
       <div class="notice" id="notice"></div>
     </section>
     <button class="think-again hidden" id="think-again-btn" type="button">讓我想想</button>
@@ -126,6 +135,12 @@ const lobbyNoticeEl = $("#lobby-notice");
 const lobbyChatEl = $("#lobby-chat");
 const hintEl = $("#action-hint");
 const continueBtn = $("#continue-btn") as HTMLButtonElement;
+const dayEndBtn = $("#day-end-btn") as HTMLButtonElement;
+const qtyMinus = $("#qty-minus") as HTMLButtonElement;
+const qtyPlus = $("#qty-plus") as HTMLButtonElement;
+const qtyValue = $("#qty-value");
+const qtyAmount = $("#qty-amount");
+const qtyRow = $("#qty-row");
 const startBtn = $("#start-btn") as HTMLButtonElement;
 const joinBtn = $("#join-btn") as HTMLButtonElement;
 const nameBtn = $("#name-btn") as HTMLButtonElement;
@@ -146,6 +161,7 @@ let hesitationTimer: ReturnType<typeof setTimeout> | null = null;
 let engine: SessionEngine;
 let decisionView: "decide" | "chat" = "decide";
 let lastPhase: SessionSnapshot["phase"] | null = null;
+let orderQty = LOT_SIZE;
 
 function $(selector: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selector);
@@ -480,14 +496,20 @@ function renderMoment(snapshot: SessionSnapshot): void {
 }
 
 function renderChat(snapshot: SessionSnapshot): void {
-  const chatLimit = snapshot.phase === "decision" || snapshot.phase === "reveal" ? 2 : 3;
-  chatEl.innerHTML = snapshot.comments
-    .slice(-chatLimit)
+  const closeLines =
+    snapshot.phase === "day_end"
+      ? snapshot.comments.filter((line) => line.text.includes("收盤強制平倉"))
+      : [];
+  const chatLimit =
+    snapshot.phase === "decision" || snapshot.phase === "reveal" ? 2 : 3;
+  const lines = closeLines.length ? closeLines : snapshot.comments.slice(-chatLimit);
+  chatEl.innerHTML = lines
     .map(
       (line) =>
         `<div class="line">${portrait(line.speakerId)}<div><b>${line.speakerName}</b> ${line.text}</div></div>`,
     )
     .join("");
+  if (snapshot.phase === "day_end") chatEl.scrollTop = chatEl.scrollHeight;
 }
 
 function setDecisionEnabled(snapshot: SessionSnapshot): void {
@@ -510,16 +532,22 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
 
   continueBtn.classList.toggle("hidden", !revealing);
   continueBtn.textContent = last ? "看完資料，進入收盤" : "看完資料，準備決策";
+  dayEndBtn.classList.toggle("hidden", snapshot.phase !== "day_end");
   seeChatBtn.classList.toggle("hidden", !deciding);
+  qtyRow.classList.toggle("hidden", !deciding);
 
-  const amount = moneyExact(LOT_SIZE * snapshot.lastPrice);
+  const amount = moneyExact(orderQty * snapshot.lastPrice);
+  qtyValue.textContent = `${orderQty}股`;
+  qtyAmount.textContent = amount;
+  qtyMinus.toggleAttribute("disabled", !deciding || orderQty <= SHARE_STEP);
+  qtyPlus.toggleAttribute("disabled", !deciding || orderQty >= MAX_SHARES);
   const buyBtn = actionRow.querySelector<HTMLButtonElement>('[data-action="buy"]');
   const sellBtn = actionRow.querySelector<HTMLButtonElement>('[data-action="sell"]');
   if (buyBtn) {
-    buyBtn.innerHTML = `<span>買進</span><small>${LOT_SIZE}股 · ${amount}</small>`;
+    buyBtn.innerHTML = `<span>買進</span><small>${orderQty}股 · ${amount}</small>`;
   }
   if (sellBtn) {
-    sellBtn.innerHTML = `<span>賣出</span><small>${LOT_SIZE}股 · ${amount}</small>`;
+    sellBtn.innerHTML = `<span>賣出</span><small>${orderQty}股 · ${amount}</small>`;
   }
 
   if (snapshot.phase === "reveal") hintEl.textContent = "資料已攤開，確認後再決定。";
@@ -527,8 +555,13 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
     hintEl.textContent = snapshot.pendingGuess
       ? "已選預測，請選擇等待、買進或賣出。"
       : "先猜下一段方向。";
+  } else if (snapshot.phase === "day_end") {
+    hintEl.textContent = snapshot.notice ?? "收盤了。先看群組裡的平倉單。";
   } else hintEl.textContent = "";
-  hintEl.classList.toggle("hidden", snapshot.phase !== "reveal" && snapshot.phase !== "decision");
+  hintEl.classList.toggle(
+    "hidden",
+    snapshot.phase !== "reveal" && snapshot.phase !== "decision" && snapshot.phase !== "day_end",
+  );
 }
 
 function resultSource(snapshot: SessionSnapshot): string {
@@ -685,7 +718,8 @@ function render(snapshot: SessionSnapshot): void {
   const inClose = inSettlement || inRanking || inThought;
   lobby.classList.toggle("hidden", !inLobby);
   playUi.classList.toggle("hidden", inLobby || inClose);
-  const waitingForPlayer = snapshot.phase === "reveal" || snapshot.phase === "decision";
+  const waitingForPlayer =
+    snapshot.phase === "reveal" || snapshot.phase === "decision" || snapshot.phase === "day_end";
   const deciding = snapshot.phase === "decision";
   const viewingChat = deciding && decisionView === "chat";
   actionsEl.classList.toggle("hidden", inLobby || inClose || !waitingForPlayer || viewingChat);
@@ -697,6 +731,7 @@ function render(snapshot: SessionSnapshot): void {
   phoneEl.classList.toggle("decision-live", waitingForPlayer);
   phoneEl.classList.toggle("decision-anime", deciding);
   phoneEl.classList.toggle("decision-chat", viewingChat);
+  phoneEl.classList.toggle("day-end-live", snapshot.phase === "day_end");
 
   if (inLobby) {
     renderLobby(snapshot);
@@ -801,6 +836,16 @@ async function boot(): Promise<void> {
   });
 
   continueBtn.addEventListener("click", () => engine.continueFromReveal());
+  dayEndBtn.addEventListener("click", () => engine.continueFromDayEnd());
+
+  qtyMinus.addEventListener("click", () => {
+    orderQty = Math.max(SHARE_STEP, orderQty - SHARE_STEP);
+    render(engine.snapshot());
+  });
+  qtyPlus.addEventListener("click", () => {
+    orderQty = Math.min(MAX_SHARES, orderQty + SHARE_STEP);
+    render(engine.snapshot());
+  });
 
   seeChatBtn.addEventListener("click", () => {
     decisionView = "chat";
@@ -821,7 +866,7 @@ async function boot(): Promise<void> {
   actionRow.addEventListener("click", (event) => {
     const button = (event.target as HTMLElement).closest("button");
     const action = button?.getAttribute("data-action") as Action | null;
-    if (action) engine.choose(action);
+    if (action) engine.choose(action, orderQty);
   });
 
   engine.subscribe(render);

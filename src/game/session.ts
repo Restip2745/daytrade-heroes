@@ -18,6 +18,7 @@ import {
 import {
   applyAction,
   candleChangePct,
+  clampShares,
   forceClose,
   isKeyCandle,
   lastPriceOf,
@@ -28,6 +29,7 @@ import {
 } from "./market";
 import { buildResult } from "./scoring";
 import {
+  LOT_SIZE,
   MAX_LOTS,
   START_CASH,
   type Action,
@@ -252,7 +254,7 @@ export class SessionEngine {
     this.emit();
   }
 
-  choose(action: Action): void {
+  choose(action: Action, shares = LOT_SIZE): void {
     if (this.phase !== "decision" || !this.day) return;
     if (!this.pendingGuess) {
       this.notice = "先猜下一段方向，再選等待、買進或賣出。";
@@ -267,6 +269,7 @@ export class SessionEngine {
       price,
       this.segmentIndex,
       MAX_LOTS,
+      clampShares(shares),
     );
     this.book = applied.book;
     if (applied.fill) this.fills.push(applied.fill);
@@ -280,7 +283,9 @@ export class SessionEngine {
     });
     this.notice = applied.note ?? null;
     if (applied.fill) {
-      this.pushLine(this.playerOrderLine(applied.fill.side, applied.fill.price));
+      this.pushLine(
+        this.playerOrderLine(applied.fill.side, applied.fill.price, applied.fill.shares),
+      );
     }
     const event: DialogueEvent =
       applied.applied === "buy"
@@ -507,10 +512,20 @@ export class SessionEngine {
     this.fills.push(...closed.fills);
     this.forcedClose = hadPosition;
     for (const fill of closed.fills) {
-      this.pushLine(this.playerOrderLine(fill.side, fill.price));
+      this.pushLine(this.forcedCloseLine("你", fill.side, fill.shares, fill.price, true));
     }
     this.closeMemberBooks(price);
+    this.notice = hadPosition
+      ? "最後一根已揭示。未平倉部位已強制平倉，群組裡會出示這筆單。"
+      : "最後一根已揭示。今天沒有未平倉部位。";
     this.pushDialogue("day_end");
+    this.emit();
+  }
+
+  continueFromDayEnd(): void {
+    if (this.phase !== "day_end" || !this.day) return;
+    this.phase = "settlement";
+    this.notice = null;
 
     const playerEquity = this.book.cash;
     const reports: SettlementReport[] = [
@@ -557,17 +572,39 @@ export class SessionEngine {
     this.emit();
   }
 
-  private playerOrderLine(side: "buy" | "sell", price: number): DialogueLine {
+  private playerOrderLine(
+    side: "buy" | "sell",
+    price: number,
+    shares: number,
+  ): DialogueLine {
     return (
-      this.dialogue.playerOrder?.(side, price) ?? {
+      this.dialogue.playerOrder?.(side, price, shares) ?? {
         speakerId: PLAYER_ID,
         speakerName: "你",
         text:
           side === "buy"
-            ? `買進 10 股，成交 ${px(price)}。`
-            : `賣出 10 股，成交 ${px(price)}。`,
+            ? `買進 ${shares} 股，成交 ${px(price)}。`
+            : `賣出 ${shares} 股，成交 ${px(price)}。`,
       }
     );
+  }
+
+  private forcedCloseLine(
+    speakerName: string,
+    side: "buy" | "sell",
+    shares: number,
+    price: number,
+    player: boolean,
+    speakerId = PLAYER_ID,
+  ): DialogueLine {
+    const verb = side === "buy" ? "買進回補" : "賣出平倉";
+    return {
+      speakerId,
+      speakerName,
+      text: player
+        ? `收盤強制平倉，${verb} ${shares} 股，成交 ${px(price)}。`
+        : `收盤強制平倉，我${verb} ${shares} 股，成交 ${px(price)}。`,
+    };
   }
 
   private memberBook(member: GroupMember): Book {
@@ -592,13 +629,18 @@ export class SessionEngine {
       );
       if (applied.fill) {
         this.pushLine(
-          this.dialogue.memberOrder?.(member.id, applied.fill.side, applied.fill.price) ?? {
+          this.dialogue.memberOrder?.(
+            member.id,
+            applied.fill.side,
+            applied.fill.price,
+            applied.fill.shares,
+          ) ?? {
             speakerId: member.id,
             speakerName: member.name,
             text:
               applied.fill.side === "buy"
-                ? `我買進 10 股，成交 ${px(applied.fill.price)}。`
-                : `我賣出 10 股，成交 ${px(applied.fill.price)}。`,
+                ? `我買進 ${applied.fill.shares} 股，成交 ${px(applied.fill.price)}。`
+                : `我賣出 ${applied.fill.shares} 股，成交 ${px(applied.fill.price)}。`,
           },
         );
       }
@@ -617,14 +659,7 @@ export class SessionEngine {
       const closed = forceClose(this.memberBook(member), price, this.segmentIndex);
       for (const fill of closed.fills) {
         this.pushLine(
-          this.dialogue.memberOrder?.(member.id, fill.side, fill.price) ?? {
-            speakerId: member.id,
-            speakerName: member.name,
-            text:
-              fill.side === "buy"
-                ? `我買進 10 股，成交 ${px(fill.price)}。`
-                : `我賣出 10 股，成交 ${px(fill.price)}。`,
-          },
+          this.forcedCloseLine(member.name, fill.side, fill.shares, fill.price, false, member.id),
         );
       }
       return {

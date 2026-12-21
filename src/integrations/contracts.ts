@@ -13,8 +13,13 @@ export type DayCatalog = {
 
 export type DialogueHook = {
   linesFor(context: DialogueContext): DialogueLine[];
-  playerOrder?(side: "buy" | "sell", price: number): DialogueLine;
-  memberOrder?(memberId: string, side: "buy" | "sell", price: number): DialogueLine;
+  playerOrder?(side: "buy" | "sell", price: number, shares?: number): DialogueLine;
+  memberOrder?(
+    memberId: string,
+    side: "buy" | "sell",
+    price: number,
+    shares?: number,
+  ): DialogueLine;
   settlementScript?(args: {
     groupName: string;
     reports: SettlementReport[];

@@ -216,6 +216,26 @@ body {
   font-size: 11px;
 }
 
+.phone.day-end-live #reveal-panel,
+.phone.day-end-live #calls-panel {
+  display: none;
+}
+
+.phone.day-end-live .chat {
+  flex: 1;
+  min-height: 180px;
+  max-height: none;
+  overflow: auto;
+}
+
+.phone.day-end-live .actions {
+  padding: 8px;
+}
+
+.phone.day-end-live #notice {
+  display: none;
+}
+
 .phone.decision-anime #reveal-panel,
 .phone.decision-anime #calls-panel {
   opacity: 0.42;
@@ -925,6 +945,38 @@ button.primary {
 .phone.decision-anime .actions button > * {
   display: block;
   transform: skewX(14deg);
+}
+
+.qty-row {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  gap: 8px;
+  align-items: center;
+}
+
+.qty-row button {
+  min-height: 40px;
+  font-size: 22px;
+  background: #3a2a55;
+}
+
+.qty-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  color: #fff3c4;
+  font-variant-numeric: tabular-nums;
+}
+
+.qty-readout small {
+  color: var(--gold);
+  font-size: 12px;
+}
+
+.phone.decision-anime .qty-row button {
+  min-height: 40px;
+  transform: skewX(-10deg);
 }
 
 .phone.decision-anime .think-chat {

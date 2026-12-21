@@ -3,6 +3,7 @@ import {
   FLAT_BAND,
   KEY_CANDLE_PCT,
   LOT_SIZE,
+  MAX_SHARES,
   TAX_RATE,
   type Action,
   type Candle,
@@ -209,21 +210,28 @@ function sellShares(
   };
 }
 
+export function clampShares(shares: number): number {
+  if (!Number.isFinite(shares)) return LOT_SIZE;
+  return Math.max(1, Math.min(MAX_SHARES, Math.round(shares)));
+}
+
 export function applyAction(
   book: Book,
   action: Action,
   price: number,
   segmentIndex: number,
   maxLots: number,
+  shares = LOT_SIZE,
 ): ApplyResult {
   if (action === "wait" || price <= 0) {
     return { book: { ...book }, applied: "wait", fill: null };
   }
 
-  const lots = Math.abs(book.position) / LOT_SIZE;
+  const qty = clampShares(shares);
+  const maxShares = Math.max(LOT_SIZE, Math.round(maxLots * LOT_SIZE));
 
   if (action === "buy") {
-    if (book.position > 0 && lots >= maxLots) {
+    if (book.position > 0 && book.position + qty > maxShares) {
       return {
         book: { ...book },
         applied: "wait",
@@ -231,7 +239,7 @@ export function applyAction(
         note: "已達持倉上限，這次改為等待。",
       };
     }
-    const result = buyShares(book, LOT_SIZE, price, segmentIndex, "player");
+    const result = buyShares(book, qty, price, segmentIndex, "player");
     if ("error" in result) {
       return {
         book: { ...book },
@@ -243,7 +251,7 @@ export function applyAction(
     return result;
   }
 
-  if (book.position < 0 && lots >= maxLots) {
+  if (book.position < 0 && -book.position + qty > maxShares) {
     return {
       book: { ...book },
       applied: "wait",
@@ -251,9 +259,10 @@ export function applyAction(
       note: "已達持倉上限，這次改為等待。",
     };
   }
+  const sellQty = book.position > 0 ? Math.min(qty, book.position) : qty;
   const result = sellShares(
     book,
-    LOT_SIZE,
+    sellQty,
     price,
     segmentIndex,
     "player",
@@ -276,9 +285,9 @@ export function forceClose(
   segmentIndex: number,
 ): { book: Book; fills: Fill[] } {
   const fills: Fill[] = [];
-  let next = { ...book };
-  while (next.position > 0) {
-    const shares = Math.min(LOT_SIZE, next.position);
+  const next = { ...book };
+  if (next.position > 0) {
+    const shares = next.position;
     const notional = shares * price;
     const fee = feeOn(notional);
     const tax = taxOnSell(notional);
@@ -287,7 +296,6 @@ export function forceClose(
     next.realized = roundMoney(
       next.realized + (price - next.avgPrice) * shares - fee - tax,
     );
-    next.position -= shares;
     fills.push({
       segmentIndex,
       side: "sell",
@@ -297,9 +305,8 @@ export function forceClose(
       tax,
       reason: "forced_close",
     });
-  }
-  while (next.position < 0) {
-    const shares = Math.min(LOT_SIZE, -next.position);
+  } else if (next.position < 0) {
+    const shares = -next.position;
     const notional = shares * price;
     const fee = feeOn(notional);
     if (next.cash < notional + fee) {
@@ -311,7 +318,6 @@ export function forceClose(
     next.realized = roundMoney(
       next.realized + (next.avgPrice - price) * shares - fee,
     );
-    next.position += shares;
     fills.push({
       segmentIndex,
       side: "buy",

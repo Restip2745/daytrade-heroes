@@ -106,11 +106,13 @@ describe("session loop", () => {
       expect(session.snapshot().calls.length).toBe(CAST.length);
       session.setGuess(i % 2 === 0 ? "up" : "down");
       session.choose(i === 0 ? "buy" : i === 2 ? "sell" : "wait");
-      expect(["reveal", "settlement"]).toContain(session.snapshot().phase);
+      expect(["reveal", "day_end"]).toContain(session.snapshot().phase);
     }
 
     expect(session.snapshot().calls.length).toBe(CAST.length);
     session.continueFromReveal();
+    expect(session.snapshot().phase).toBe("day_end");
+    session.continueFromDayEnd();
     const end = session.snapshot();
     expect(end.phase).toBe("settlement");
     expect(end.position).toBe(0);
@@ -155,6 +157,8 @@ describe("session loop", () => {
     }
     expect(session.snapshot().phase).toBe("reveal");
     session.continueFromReveal();
+    expect(session.snapshot().phase).toBe("day_end");
+    session.continueFromDayEnd();
     expect(session.snapshot().phase).toBe("settlement");
   });
 
@@ -389,5 +393,55 @@ describe("trading math", () => {
     const closed = forceClose(opened.book, 101, 5);
     expect(closed.book.position).toBe(0);
     expect(closed.fills[0]?.reason).toBe("forced_close");
+  });
+
+  it("buys the requested share quantity", () => {
+    const opened = applyAction(
+      {
+        cash: START_CASH,
+        position: 0,
+        avgPrice: 0,
+        realized: 0,
+        feesPaid: 0,
+      },
+      "buy",
+      100,
+      0,
+      10,
+      25,
+    );
+    expect(opened.book.position).toBe(25);
+    expect(opened.fill?.shares).toBe(25);
+  });
+});
+
+describe("adjustable quantity and forced close", () => {
+  it("lets the player buy a chosen share count and force-closes it on the last bar", () => {
+    const session = readyEngine();
+    const day = PLACEHOLDER_DAYS[0];
+    session.startDay(day);
+    session.continueFromReveal();
+    session.setGuess("up");
+    session.choose("buy", 25);
+    expect(session.snapshot().position).toBe(25);
+    expect(
+      session.snapshot().comments.some((line) => line.speakerId === "player" && /買進 25 股/.test(line.text)),
+    ).toBe(true);
+
+    for (let i = 1; i < day.segments.length - 1; i += 1) {
+      playUntilDecision(session);
+      session.setGuess("flat");
+      session.choose("wait");
+    }
+    session.continueFromReveal();
+    const close = session.snapshot();
+    expect(close.phase).toBe("day_end");
+    expect(close.position).toBe(0);
+    expect(close.revealed.at(-1)?.t).toBe(day.segments.at(-1)?.candles.at(-1)?.t);
+    expect(
+      close.comments.some(
+        (line) => line.speakerId === "player" && /收盤強制平倉/.test(line.text) && /賣出平倉 25 股/.test(line.text),
+      ),
+    ).toBe(true);
   });
 });
