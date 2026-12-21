@@ -22,14 +22,14 @@
 <body>
   <header>
     <h1>當沖群英　美術預覽</h1>
-    <p>原創角色、頭像、關鍵姿勢、簡易動態，以及疊在圖表上的大型切入反應。切入圖靠左放大，右上留給最新 K 棒。群組名稱由玩家自訂，角色圖不印群名。完整方向見 docs/art-direction.md。</p>
+    <p>原創角色、頭像、關鍵姿勢、簡易動態，以及疊在直式圖表上的大型切入反應。切入圖放在下方，放大並持續變動的即時 K 棒留在上方或旁邊。群組名稱由玩家自訂，角色圖不印群名。完整方向見 docs/art-direction.md。</p>
     <img class="hero" src="sheets/key-visual.jpg" alt="主視覺" />
     <img class="hero" src="sheets/cast-lineup.jpg" alt="角色列" />
     <img class="hero" src="sheets/group-excite.jpg" alt="群組興奮" />
   </header>
   <main>
     <h2>盤中切入</h2>
-    <p>大型動作圖疊在圖表上。右上黃框是最新一根會動的 K 棒，切入圖不可蓋住。</p>
+    <p>直式預覽。大型動作圖放在下方。黃框是放大並持續變動的即時 K 棒，要留在切入圖上方或旁邊。其他 K 棒可以被蓋住。</p>
     <div class="row cutin" id="cutins"></div>
     <h2>頭像</h2>
     <div class="row portrait" id="portraits"></div>
@@ -86,29 +86,37 @@
     const reactions = [["shout","喊叫"],["tease","吐槽"],["panic","慌張"],["luck","運氣"]];
     const cast = [["player","玩家"], ...members];
     const cutins = document.getElementById("cutins");
-    function drawChart(ctx, w, h) {
+    function drawChart(ctx, w, h, t) {
       ctx.fillStyle = "#12101c";
       ctx.fillRect(0, 0, w, h);
       const xs = [];
-      for (let x = 18; x < w - 28; x += 16) xs.push(x);
+      for (let x = 18; x < w - 36; x += 16) xs.push(x);
       xs.forEach((x, i) => {
         const up = i % 3 !== 1;
         ctx.strokeStyle = ctx.fillStyle = up ? "#E23B3B" : "#2EAF6A";
-        const top = 70 + (i * 11) % 50;
-        const body = 18 + (i % 5) * 6;
+        const top = 150 + (i * 17) % 220;
+        const body = 18 + (i % 5) * 8;
         ctx.beginPath();
         ctx.moveTo(x + 4, top - 10);
         ctx.lineTo(x + 4, top + body + 12);
         ctx.stroke();
         ctx.fillRect(x, top, 8, body);
       });
-      const lx = xs[xs.length - 1];
-      ctx.strokeStyle = "#F0C14A";
+      const pulse = Math.sin(t / 220) * 14;
+      const lx = w - 42;
+      const top = 52 + pulse;
+      const body = 58 + Math.sin(t / 180) * 10;
+      ctx.strokeStyle = ctx.fillStyle = "#E23B3B";
       ctx.lineWidth = 2;
-      ctx.strokeRect(lx - 4, 48, 18, 160);
-      ctx.strokeStyle = "#50A0FF";
-      ctx.strokeRect(200, 0, 69, 260);
+      ctx.beginPath();
+      ctx.moveTo(lx + 8, top - 16);
+      ctx.lineTo(lx + 8, top + body + 18);
+      ctx.stroke();
+      ctx.fillRect(lx, top, 16, body);
+      ctx.strokeStyle = "#F0C14A";
+      ctx.strokeRect(lx - 6, top - 22, 28, body + 40);
     }
+    const liveCanvases = [];
     cast.forEach(([id, name]) => {
       reactions.forEach(([reaction, label]) => {
         const fig = document.createElement("figure");
@@ -122,13 +130,20 @@
         cutins.appendChild(fig);
         const img = new Image();
         img.onload = () => {
-          const ctx = canvas.getContext("2d");
-          drawChart(ctx, canvas.width, canvas.height);
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          liveCanvases.push({ canvas, img });
         };
         img.src = `cutins/${id}-${reaction}.png`;
       });
     });
+    function paintCutins(t) {
+      liveCanvases.forEach(({ canvas, img }) => {
+        const ctx = canvas.getContext("2d");
+        drawChart(ctx, canvas.width, canvas.height, t);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      });
+      requestAnimationFrame(paintCutins);
+    }
+    requestAnimationFrame(paintCutins);
     const fulls = document.getElementById("fulls");
     fulls.insertAdjacentHTML("beforeend", `<figure><img src="characters/player/full.png" alt="玩家全身" /><figcaption>玩家</figcaption></figure>`);
     members.forEach(([id, name]) => {

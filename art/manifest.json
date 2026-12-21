@@ -7,13 +7,13 @@
   "cutin": {
     "reactions": ["shout", "tease", "panic", "luck"],
     "canvas": { "width": 540, "height": 960 },
-    "anchor": "left",
+    "orientation": "portrait",
+    "anchor": "lower-left",
     "safeRegion": {
-      "x": 400,
-      "y": 0,
-      "width": 140,
-      "height": 520,
-      "purpose": "latest moving candle"
+      "above": { "x": 0, "y": 0, "width": 540, "height": 400 },
+      "beside": { "x": 420, "y": 400, "width": 120, "height": 560 },
+      "purpose": "zoomed animated live candle",
+      "note": "Play is portrait. Large cut-ins sit lower so the zoomed, animated live candle stays visible above or beside them. Other candles may be covered. Do not hide the chart and leave only one candle."
     },
     "path": "art/cutins/<id>-<reaction>.png"
   },

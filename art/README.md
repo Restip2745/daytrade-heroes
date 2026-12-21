@@ -16,6 +16,6 @@ v1 成員鍵與對話名單相同：`kai` 阿凱、`lin` 林姐、`yu` 小雨、
 
 頭像、立繪、姿勢、切入圖是透明 PNG。動態是透明 WebP。主視覺與角色列是 JPEG。
 
-盤中反應用 `art/cutins/<id>-<reaction>.png`，反應鍵是 `shout`、`tease`、`panic`、`luck`。圖靠左放大，右上留空，讓最新一根會動的 K 棒保持可見。
+盤中反應用 `art/cutins/<id>-<reaction>.png`，反應鍵是 `shout`、`tease`、`panic`、`luck`。直式畫面裡切入圖放在下方，放大並持續變動的即時 K 棒要能在上方或旁邊看見。其他 K 棒可以被蓋住。
 
 台灣盤面：上漲／買進用紅，下跌／賣出用綠。角色圖本身不含行情數字。
