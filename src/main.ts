@@ -753,6 +753,7 @@ function render(snapshot: SessionSnapshot): void {
   ensureChart();
   chart?.scene.relayout();
   chart?.scene.applySnapshot(snapshot);
+  chartEl.dataset.forecast = snapshot.forecast?.guess ?? "";
   renderMoment(snapshot);
   renderStats(snapshot);
   renderTape(snapshot);

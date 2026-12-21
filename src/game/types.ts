@@ -39,6 +39,14 @@ export type Phase =
   | "result";
 
 export type Guess = "up" | "flat" | "down";
+
+export type ForecastLine = {
+  guess: Guess;
+  startPrice: number;
+  bars: number;
+  startIndex: number;
+};
+
 export type Action = "wait" | "buy" | "sell";
 
 export type CameraCue =
@@ -188,6 +196,7 @@ export type SessionSnapshot = {
   equity: number;
   unrealized: number;
   pendingGuess: Guess | null;
+  forecast: ForecastLine | null;
   decisions: DecisionRecord[];
   fills: Fill[];
   members: GroupMember[];

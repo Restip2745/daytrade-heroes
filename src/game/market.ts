@@ -52,6 +52,19 @@ export function isKeyCandle(candle: Candle): boolean {
   return body >= KEY_CANDLE_PCT || range >= KEY_CANDLE_PCT * 1.5;
 }
 
+export function forecastPath(guess: Guess, startPrice: number, bars: number): number[] {
+  const count = Math.max(1, bars);
+  const drift = guess === "up" ? 0.012 : guess === "down" ? -0.012 : 0;
+  return Array.from({ length: count }, (_, index) => {
+    const t = (index + 1) / count;
+    const wave =
+      guess === "flat"
+        ? Math.sin(t * Math.PI * 2) * startPrice * 0.0018
+        : Math.sin(t * Math.PI) * startPrice * 0.0022;
+    return startPrice * (1 + drift * t) + wave;
+  });
+}
+
 export function classifyMove(from: number, to: number, band = FLAT_BAND): Guess {
   if (from === 0) return "flat";
   const pct = (to - from) / from;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SessionEngine } from "../src/game/session";
 import { PLACEHOLDER_DAYS } from "../src/integrations/placeholderData";
 import { createPlaceholderDialogue } from "../src/integrations/placeholderDialogue";
-import { applyAction, forceClose } from "../src/game/market";
+import { applyAction, forceClose, forecastPath } from "../src/game/market";
 import { detectKeyMoment } from "../src/game/moments";
 import type { Candle } from "../src/game/types";
 import { LOT_SIZE, START_CASH } from "../src/game/types";
@@ -144,6 +144,24 @@ describe("session loop", () => {
     expect(snap.phase).toBe("decision");
     expect(snap.position).toBe(0);
     expect(snap.notice).toMatch(/先猜/);
+  });
+
+  it("draws a forecast after a guess and clears it at the next decision", () => {
+    const session = readyEngine();
+    session.startDay(PLACEHOLDER_DAYS[0]);
+    session.continueFromReveal();
+    session.setGuess("up");
+    expect(session.snapshot().forecast?.guess).toBe("up");
+    expect(session.snapshot().forecast?.startIndex).toBe(session.snapshot().revealed.length);
+    expect(forecastPath("up", 100, 6).at(-1)).toBeGreaterThan(100);
+    const startPrice = session.snapshot().lastPrice;
+    session.choose("wait");
+    expect(["playback", "reveal"]).toContain(session.snapshot().phase);
+    expect(session.snapshot().forecast?.guess).toBe("up");
+    expect(session.snapshot().forecast?.startPrice).toBe(startPrice);
+    playUntilDecision(session);
+    expect(session.snapshot().phase).toBe("decision");
+    expect(session.snapshot().forecast).toBeNull();
   });
 
   it("does not open a decision window after the last segment", () => {

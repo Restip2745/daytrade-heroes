@@ -39,6 +39,7 @@ import {
   type DialogueEvent,
   type DialogueLine,
   type Fill,
+  type ForecastLine,
   type GroupMember,
   type Guess,
   type KeyMomentBeat,
@@ -79,6 +80,7 @@ export class SessionEngine {
     feesPaid: 0,
   };
   private pendingGuess: Guess | null = null;
+  private forecast: ForecastLine | null = null;
   private decisions: DecisionRecord[] = [];
   private fills: Fill[] = [];
   private members: GroupMember[] = createMembers();
@@ -147,6 +149,7 @@ export class SessionEngine {
         lastPrice,
       ),
       pendingGuess: this.pendingGuess,
+      forecast: this.forecast ? { ...this.forecast } : null,
       decisions: [...this.decisions],
       fills: [...this.fills],
       members: this.members.map((member) => ({ ...member })),
@@ -222,6 +225,7 @@ export class SessionEngine {
       feesPaid: 0,
     };
     this.pendingGuess = null;
+    this.forecast = null;
     this.decisions = [];
     this.fills = [];
     this.members = createMembers();
@@ -243,8 +247,15 @@ export class SessionEngine {
   }
 
   setGuess(guess: Guess): void {
-    if (this.phase !== "decision") return;
+    if (this.phase !== "decision" || !this.day) return;
     this.pendingGuess = guess;
+    const next = this.day.segments[this.segmentIndex + 1];
+    this.forecast = {
+      guess,
+      startPrice: lastPriceOf(this.revealed),
+      bars: next?.candles.length ?? 6,
+      startIndex: this.revealed.length,
+    };
     this.emit();
   }
 
@@ -324,6 +335,7 @@ export class SessionEngine {
     this.phase = "decision";
     this.cameraCue = "zoom_in";
     this.reaction = null;
+    this.forecast = null;
     this.emit();
   }
 
@@ -335,6 +347,7 @@ export class SessionEngine {
     this.revealed = [];
     this.playingCandle = null;
     this.pendingGuess = null;
+    this.forecast = null;
     this.result = null;
     this.settlementLines = [];
     this.innerThought = null;
@@ -505,6 +518,8 @@ export class SessionEngine {
     this.phase = "day_end";
     this.cameraCue = "day_close";
     this.reaction = null;
+    this.pendingGuess = null;
+    this.forecast = null;
     const price = lastPriceOf(this.revealed);
     const hadPosition = this.book.position !== 0;
     const closed = forceClose(this.book, price, this.segmentIndex);

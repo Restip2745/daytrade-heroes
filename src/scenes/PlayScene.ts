@@ -1,8 +1,8 @@
 import Phaser from "phaser";
 import type { CandleEffectHook } from "../integrations/contracts";
 import type { CandleEffectLayout, PresentationEffects } from "../integrations/candleEffects";
-import { candleChangePct, isKeyCandle } from "../game/market";
-import type { CameraCue, Candle, SessionSnapshot } from "../game/types";
+import { candleChangePct, forecastPath, isKeyCandle } from "../game/market";
+import type { CameraCue, Candle, ForecastLine, SessionSnapshot } from "../game/types";
 
 const UP = 0x2fbf71;
 const DOWN = 0xe24b4b;
@@ -19,6 +19,7 @@ export class PlayScene extends Phaser.Scene {
   private pending: SessionSnapshot | null = null;
   private highlightLatest = false;
   private highlightStarted = 0;
+  private forecast: ForecastLine | null = null;
 
   constructor() {
     super("play");
@@ -163,6 +164,11 @@ export class PlayScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const highs = this.candles.map((c) => c.h);
     const lows = this.candles.map((c) => c.l);
+    if (this.forecast) {
+      const path = forecastPath(this.forecast.guess, this.forecast.startPrice, this.forecast.bars);
+      highs.push(this.forecast.startPrice, ...path);
+      lows.push(this.forecast.startPrice, ...path);
+    }
     const max = Math.max(...highs);
     const min = Math.min(...lows);
     const pad = Math.max(0.4, (max - min) * 0.12);
@@ -172,7 +178,11 @@ export class PlayScene extends Phaser.Scene {
     const left = 28;
     const right = width - (this.highlightLatest ? 78 : 20);
     const plotW = right - left;
-    const slot = plotW / Math.max(this.candles.length, 6);
+    const reserved = this.forecast
+      ? this.forecast.startIndex + this.forecast.bars
+      : this.candles.length;
+    const slots = Math.max(this.candles.length, reserved);
+    const slot = plotW / Math.max(slots, 6);
     const bodyW = Math.min(22, Math.max(5, slot * 0.55));
     const yOf = (price: number) => 12 + ((top - price) / span) * (height - 24);
     return { left, slot, bodyW, yOf };
@@ -188,6 +198,7 @@ export class PlayScene extends Phaser.Scene {
     const highlight = Boolean(snapshot.reaction);
     const highlightEnded = this.highlightLatest && !highlight;
     this.candles = snapshot.revealed;
+    this.forecast = snapshot.forecast;
     this.cue = snapshot.cameraCue;
     this.shakeIntensity = snapshot.shakeIntensity;
     if (highlight && !this.highlightLatest) this.highlightStarted = performance.now();
@@ -273,6 +284,49 @@ export class PlayScene extends Phaser.Scene {
     cam.zoomTo(1, 180);
   }
 
+  private drawForecast(
+    left: number,
+    slot: number,
+    yOf: (price: number) => number,
+  ): void {
+    if (!this.forecast || !this.candles.length) return;
+    const path = forecastPath(this.forecast.guess, this.forecast.startPrice, this.forecast.bars);
+    const color =
+      this.forecast.guess === "up" ? 0x7dcea0 : this.forecast.guess === "down" ? 0xf1948a : 0xe8c36a;
+    const origin = Math.max(0, this.forecast.startIndex - 1);
+    const startX = left + slot * origin + slot / 2;
+    let prevX = startX;
+    let prevY = yOf(this.forecast.startPrice);
+    this.gfx.lineStyle(3, color, 0.95);
+    path.forEach((price, index) => {
+      const x = left + slot * (this.forecast!.startIndex + index) + slot / 2;
+      const y = yOf(price);
+      this.strokeDashed(prevX, prevY, x, y);
+      this.gfx.fillStyle(color, 1);
+      this.gfx.fillCircle(x, y, 3.5);
+      prevX = x;
+      prevY = y;
+    });
+  }
+
+  private strokeDashed(x1: number, y1: number, x2: number, y2: number): void {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.5) return;
+    const ux = dx / len;
+    const uy = dy / len;
+    const dash = 7;
+    const gap = 4;
+    let drawn = 0;
+    while (drawn < len) {
+      const from = drawn;
+      const to = Math.min(len, drawn + dash);
+      this.gfx.lineBetween(x1 + ux * from, y1 + uy * from, x1 + ux * to, y1 + uy * to);
+      drawn += dash + gap;
+    }
+  }
+
   private redraw(): void {
     if (!this.gfx) return;
     const { width, height } = this.scale;
@@ -309,6 +363,8 @@ export class PlayScene extends Phaser.Scene {
       this.gfx.fillStyle(color, 1);
       this.gfx.fillRect(x - bodyW / 2, bodyMid - bodyH / 2, bodyW, bodyH);
     });
+
+    this.drawForecast(left, slot, yOf);
 
     const live = this.highlightLatest ? this.liveCandleDraw() : null;
     if (live) {
