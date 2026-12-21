@@ -1,0 +1,21 @@
+{
+  "ui": {
+    "bg": "#1B2030",
+    "bgElevated": "#262C3D",
+    "text": "#F4F1EA",
+    "upBuy": "#E23B3B",
+    "downSell": "#2EAF6A",
+    "alert": "#F0C14A"
+  },
+  "characters": {
+    "player": { "hair": "#4A5260", "accent": "#C4784A", "outfit": "#6080A0", "eyes": "#5A6A88" },
+    "kai": { "hair": "#102030", "accent": "#D04010", "outfit": "#D04010", "eyes": "#C45A32" },
+    "lin": { "hair": "#3A2A24", "accent": "#404040", "outfit": "#F0D0B0", "eyes": "#6B5344" },
+    "yu": { "hair": "#604030", "accent": "#3A6FBF", "outfit": "#90B0E0", "eyes": "#8A5A32" },
+    "zhou": { "hair": "#8A8680", "accent": "#203050", "outfit": "#E0C090", "eyes": "#6A5340" },
+    "mei": { "hair": "#202020", "accent": "#F0F0F0", "outfit": "#F0F0F0", "eyes": "#4A4038" },
+    "zhe": { "hair": "#909080", "accent": "#101010", "outfit": "#303040", "eyes": "#6A5A40" },
+    "nana": { "hair": "#B06030", "accent": "#4CAF50", "outfit": "#F06050", "eyes": "#C47A32" },
+    "guan": { "hair": "#1A1C22", "accent": "#204030", "outfit": "#204030", "eyes": "#5A4030" }
+  }
+}
