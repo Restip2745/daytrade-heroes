@@ -51,16 +51,16 @@
       },
       {
         "id": "kai.breakout.07",
-        "text": "突破當下最熱，我手已經放在旁邊了。",
+        "text": "破了就破了，老周你再數三根，黃花菜都涼了。",
         "tags": [
-          "eager"
+          "banter"
         ]
       },
       {
         "id": "kai.breakout.08",
-        "text": "它離開盤整區了，這才像要做事。",
+        "text": "娜娜先別許願，先看它有沒有站穩。",
         "tags": [
-          "eager"
+          "banter"
         ]
       }
     ],
@@ -112,16 +112,17 @@
       },
       {
         "id": "lin.breakout.07",
-        "text": "剛突破最容易滑價，別用情緒下單。",
+        "text": "可以興奮，但請先講這筆最多虧多少。",
         "tags": [
+          "banter",
           "risk"
         ]
       },
       {
         "id": "lin.breakout.08",
-        "text": "我接受突破，但不接受沒有出場計畫的突破。",
+        "text": "娜娜，吉時也不能取消停損。",
         "tags": [
-          "risk"
+          "banter"
         ]
       }
     ],
@@ -294,17 +295,17 @@
       },
       {
         "id": "mei.breakout.07",
-        "text": "跌破後反彈未回到原支撐上方。",
+        "text": "突破條件初步成立。許願不列入條件。",
         "tags": [
-          "down",
+          "banter",
           "data"
         ]
       },
       {
         "id": "mei.breakout.08",
-        "text": "我把突破價標出來，後續用它當分界。",
+        "text": "請把『衝了』翻譯成收盤價與量能。",
         "tags": [
-          "data"
+          "banter"
         ]
       }
     ],
@@ -355,77 +356,78 @@
       },
       {
         "id": "zhe.breakout.07",
-        "text": "突破警報響了。我的第一反應是檢查陷阱。",
+        "text": "突破警報響了。阿凱的手也響了。",
         "tags": [
-          "skeptic"
+          "banter"
         ]
       },
       {
         "id": "zhe.breakout.08",
-        "text": "恭喜看到突破。下一題是：你買在誰的出場點？",
+        "text": "娜娜說吉時到了。我比較想知道誰在出貨。",
         "tags": [
-          "skeptic"
+          "banter"
         ]
       }
     ],
     "nana": [
       {
         "id": "nana.breakout.01",
-        "text": "哇它真的衝出去了！我差點叫出來。",
+        "text": "破了！一定是我剛剛許願成功。",
         "tags": [
           "up",
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.breakout.02",
-        "text": "突破這一刻好刺激，我手心全是汗。",
+        "text": "它衝出去了，我的硬幣果然沒騙我。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.breakout.03",
-        "text": "它離開那個悶區間了，我終於能呼吸。",
+        "text": "區間被打破，我覺得是吉時到了。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.breakout.04",
-        "text": "往下破的時候我整個人縮了一下。",
+        "text": "往下貫穿？那我要把吊飾翻面重新許願。",
         "tags": [
           "down",
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.breakout.05",
-        "text": "好快，快到我還沒準備好情緒。",
+        "text": "突破好突然，我還沒來得及問運氣。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.breakout.06",
-        "text": "看到突破我會興奮，興奮完又開始怕。",
+        "text": "哇它過去了，我決定相信今天的手氣。",
         "tags": [
-          "emotion"
+          "up",
+          "luck"
         ]
       },
       {
         "id": "nana.breakout.07",
-        "text": "它真的過去了耶，我眼睛都亮了。",
+        "text": "先別跟我講量，我現在只想知道這算不算好運。",
         "tags": [
-          "up",
-          "emotion"
+          "luck",
+          "banter"
         ]
       },
       {
         "id": "nana.breakout.08",
-        "text": "這一根好有戲，我完全移不開視線。",
+        "text": "這一根好有戲，像抽到隱藏款。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       }
     ],

@@ -1,0 +1,388 @@
+{
+  "situation": "join",
+  "label": "加入群組",
+  "lines": {
+    "kai": [
+      {
+        "id": "kai.join.01",
+        "text": "要進{groupName}就先加入啊，站在門口看盤不算數。",
+        "tags": [
+          "join",
+          "group_name"
+        ]
+      },
+      {
+        "id": "kai.join.02",
+        "text": "加入啦！裡面才聽得到我們互虧。",
+        "tags": [
+          "join",
+          "banter"
+        ]
+      },
+      {
+        "id": "kai.join.03",
+        "text": "你還沒進群？那我剛剛喊的突破你是聽不到的。",
+        "tags": [
+          "join"
+        ]
+      },
+      {
+        "id": "kai.join.04",
+        "text": "門開著，但要自己按加入，我不會隔空幫你按。",
+        "tags": [
+          "join"
+        ]
+      },
+      {
+        "id": "kai.join.05",
+        "text": "快加入，晚點阿哲又要說你是來繳觀察費的。",
+        "tags": [
+          "join",
+          "banter"
+        ]
+      },
+      {
+        "id": "kai.join.06",
+        "text": "進來再說。外面風大，裡面比較吵，也比較好玩。",
+        "tags": [
+          "join"
+        ]
+      }
+    ],
+    "lin": [
+      {
+        "id": "lin.join.01",
+        "text": "請先加入群組。沒加入就不能開始今天的練習。",
+        "tags": [
+          "join"
+        ]
+      },
+      {
+        "id": "lin.join.02",
+        "text": "加入之後才會看到完整討論，這是規定，不是刁難。",
+        "tags": [
+          "join"
+        ]
+      },
+      {
+        "id": "lin.join.03",
+        "text": "先加入，再談停損。順序不要反。",
+        "tags": [
+          "join"
+        ]
+      },
+      {
+        "id": "lin.join.04",
+        "text": "未加入前請不要操作。先成為群組成員。",
+        "tags": [
+          "join"
+        ]
+      },
+      {
+        "id": "lin.join.05",
+        "text": "加入是必要步驟。{groupName}不接受路過旁聽就下單。",
+        "tags": [
+          "join",
+          "group_name"
+        ]
+      },
+      {
+        "id": "lin.join.06",
+        "text": "按加入吧。進來後我會先講今天的風險上限。",
+        "tags": [
+          "join"
+        ]
+      }
+    ],
+    "yu": [
+      {
+        "id": "yu.join.01",
+        "text": "那個……要先加入才能一起看嗎？我還站在外面。",
+        "tags": [
+          "join",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.join.02",
+        "text": "我可以加入嗎？加入之後會不會一下子很多人說話？",
+        "tags": [
+          "join",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.join.03",
+        "text": "我還沒加入，所以剛剛大家在吵什麼我只看到一半。",
+        "tags": [
+          "join"
+        ]
+      },
+      {
+        "id": "yu.join.04",
+        "text": "加入是一定要的嗎？我想確認一下。",
+        "tags": [
+          "join",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.join.05",
+        "text": "好，我加入。請大家講話慢一點，我剛進來。",
+        "tags": [
+          "join"
+        ]
+      },
+      {
+        "id": "yu.join.06",
+        "text": "如果不加入，是不是就不能開始今天的練習？",
+        "tags": [
+          "join",
+          "question"
+        ]
+      }
+    ],
+    "zhou": [
+      {
+        "id": "zhou.join.01",
+        "text": "要練就先加入。站在門外看熱鬧，學不到東西。",
+        "tags": [
+          "join"
+        ]
+      },
+      {
+        "id": "zhou.join.02",
+        "text": "加入吧。進來再慢慢看，不急著第一分鐘就做。",
+        "tags": [
+          "join"
+        ]
+      },
+      {
+        "id": "zhou.join.03",
+        "text": "沒加入就沒有座位。這規矩我贊成。",
+        "tags": [
+          "join"
+        ]
+      },
+      {
+        "id": "zhou.join.04",
+        "text": "先加入，再聽我們吵。吵完你再決定要不要動手。",
+        "tags": [
+          "join",
+          "banter"
+        ]
+      },
+      {
+        "id": "zhou.join.05",
+        "text": "年輕人愛先偷看，我比較建議先把門打開。",
+        "tags": [
+          "join"
+        ]
+      },
+      {
+        "id": "zhou.join.06",
+        "text": "加入之後才算今天有出席。",
+        "tags": [
+          "join"
+        ]
+      }
+    ],
+    "mei": [
+      {
+        "id": "mei.join.01",
+        "text": "系統狀態：尚未加入。請先完成加入。",
+        "tags": [
+          "join",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.join.02",
+        "text": "加入前不會載入完整群組對話。",
+        "tags": [
+          "join",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.join.03",
+        "text": "請先加入{groupName}，再開始片段。",
+        "tags": [
+          "join",
+          "group_name"
+        ]
+      },
+      {
+        "id": "mei.join.04",
+        "text": "未加入時，操作流程應停在加入步驟。",
+        "tags": [
+          "join",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.join.05",
+        "text": "加入完成後，才進入開盤對話。",
+        "tags": [
+          "join"
+        ]
+      },
+      {
+        "id": "mei.join.06",
+        "text": "這不是建議，是流程條件。",
+        "tags": [
+          "join"
+        ]
+      }
+    ],
+    "zhe": [
+      {
+        "id": "zhe.join.01",
+        "text": "還沒加入？那你現在看到的只是預告片。",
+        "tags": [
+          "join",
+          "banter"
+        ]
+      },
+      {
+        "id": "zhe.join.02",
+        "text": "先加入吧。不加入就想下單，這操作很有勇氣，也很無效。",
+        "tags": [
+          "join",
+          "banter"
+        ]
+      },
+      {
+        "id": "zhe.join.03",
+        "text": "門在這裡。不按加入的人，等等只能聽我們笑。",
+        "tags": [
+          "join",
+          "banter"
+        ]
+      },
+      {
+        "id": "zhe.join.04",
+        "text": "加入之後歡迎來到吐槽區，盤勢只是背景。",
+        "tags": [
+          "join",
+          "banter"
+        ]
+      },
+      {
+        "id": "zhe.join.05",
+        "text": "你要當觀眾還是成員？成員請先加入。",
+        "tags": [
+          "join"
+        ]
+      },
+      {
+        "id": "zhe.join.06",
+        "text": "不加入也可以，只是今天的練習不會開始。",
+        "tags": [
+          "join"
+        ]
+      }
+    ],
+    "nana": [
+      {
+        "id": "nana.join.01",
+        "text": "先加入嘛！我今天出門抽到上上籤，適合認識新朋友。",
+        "tags": [
+          "join",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.join.02",
+        "text": "你還不進來？我剛剛對空氣說歡迎，好尷尬。",
+        "tags": [
+          "join",
+          "banter"
+        ]
+      },
+      {
+        "id": "nana.join.03",
+        "text": "加入之後我可以告訴你我的幸運物，雖然林姐不愛聽。",
+        "tags": [
+          "join",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.join.04",
+        "text": "快加入，我有預感今天群組會很熱鬧。",
+        "tags": [
+          "join",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.join.05",
+        "text": "不加入的話，我的硬幣要幫誰擲啊？",
+        "tags": [
+          "join",
+          "luck",
+          "banter"
+        ]
+      },
+      {
+        "id": "nana.join.06",
+        "text": "來嘛來嘛，先加入，手氣的事等等再吵。",
+        "tags": [
+          "join"
+        ]
+      }
+    ],
+    "guan": [
+      {
+        "id": "guan.join.01",
+        "text": "歡迎。開始練習前，請先加入{groupName}。",
+        "tags": [
+          "join",
+          "host",
+          "group_name"
+        ]
+      },
+      {
+        "id": "guan.join.02",
+        "text": "加入是必要步驟。未加入不能進入今日時段。",
+        "tags": [
+          "join",
+          "host"
+        ]
+      },
+      {
+        "id": "guan.join.03",
+        "text": "這裡只有這一個群組。請先加入，再聽大家說話。",
+        "tags": [
+          "join",
+          "host"
+        ]
+      },
+      {
+        "id": "guan.join.04",
+        "text": "加入之後，你可以看盤、等待、買進或賣出。",
+        "tags": [
+          "join",
+          "host"
+        ]
+      },
+      {
+        "id": "guan.join.05",
+        "text": "先完成加入。群組可以熱鬧，但流程要走完。",
+        "tags": [
+          "join",
+          "host"
+        ]
+      },
+      {
+        "id": "guan.join.06",
+        "text": "門為你開著。按下加入，我們再開始。",
+        "tags": [
+          "join",
+          "host"
+        ]
+      }
+    ]
+  }
+}

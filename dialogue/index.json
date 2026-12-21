@@ -2,11 +2,33 @@
   "locale": "zh-Hant",
   "version": 1,
   "groupId": "practice_room",
-  "groupName": "當沖群英練習室",
+  "defaultGroupName": "當沖群英練習室",
+  "defaultGroupNames": [
+    "當沖群英練習室",
+    "早盤練習群",
+    "今日當沖室",
+    "紅K觀察站",
+    "收盤檢討群"
+  ],
+  "groupNamePlaceholder": "{groupName}",
+  "playerNamesGroupOnFirstEntry": true,
   "versionScope": "v1-single-group",
+  "joinRequired": true,
   "cast": "cast.json",
   "schema": "schema.json",
   "situations": [
+    {
+      "key": "name_group",
+      "label": "命名群組",
+      "file": "lines/name_group.json",
+      "when": "玩家第一次進入，尚未為群組命名"
+    },
+    {
+      "key": "join",
+      "label": "加入群組",
+      "file": "lines/join.json",
+      "when": "群組已命名，但玩家尚未加入"
+    },
     {
       "key": "session_start",
       "label": "開盤",

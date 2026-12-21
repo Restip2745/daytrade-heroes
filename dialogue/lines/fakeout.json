@@ -47,16 +47,16 @@
       },
       {
         "id": "kai.fakeout.07",
-        "text": "被耍了，早知道再等一根。",
+        "text": "可惡，被耍了。阿哲你先不要笑那麼大聲。",
         "tags": [
-          "regret"
+          "banter"
         ]
       },
       {
         "id": "kai.fakeout.08",
-        "text": "這種來回最煩，害我熱血一半。",
+        "text": "娜娜你的籤也不準嘛，我們扯平。",
         "tags": [
-          "angry"
+          "banter"
         ]
       }
     ],
@@ -221,16 +221,16 @@
       },
       {
         "id": "zhou.fakeout.07",
-        "text": "先別急著反向做，假突破後也常再磨一段。",
+        "text": "看吧，沒站穩的突破。阿凱，茶還沒涼。",
         "tags": [
-          "patient"
+          "banter"
         ]
       },
       {
         "id": "zhou.fakeout.08",
-        "text": "市場最愛懲罰搶第一口的人。",
+        "text": "娜娜要換耳環可以，換完請看它有沒有收回區間。",
         "tags": [
-          "patient"
+          "banter"
         ]
       }
     ],
@@ -281,16 +281,17 @@
       },
       {
         "id": "mei.fakeout.07",
-        "text": "收回速度很快，顯示反向流動性充足。",
+        "text": "突破條件取消。吊飾翻面不會改寫收盤價。",
         "tags": [
+          "banter",
           "data"
         ]
       },
       {
         "id": "mei.fakeout.08",
-        "text": "下一觀察點回到區間中軸與邊界。",
+        "text": "請把剛才的『衝了』改記為失敗樣本。",
         "tags": [
-          "data"
+          "banter"
         ]
       }
     ],
@@ -341,74 +342,75 @@
       },
       {
         "id": "zhe.fakeout.07",
-        "text": "我不是神，我只是比較不愛排隊追。",
+        "text": "歡迎回來，追價旅行團。阿凱，座位還熱著。",
         "tags": [
-          "skeptic"
+          "banter"
         ]
       },
       {
         "id": "zhe.fakeout.08",
-        "text": "下次再全員喊突破，記得先看它回不回得來。",
+        "text": "娜娜，上上籤沒過期，是突破先過期。",
         "tags": [
-          "skeptic"
+          "banter"
         ]
       }
     ],
     "nana": [
       {
         "id": "nana.fakeout.01",
-        "text": "啊？怎麼又回來了！我剛剛超緊張。",
+        "text": "啊？又回來了！我的上上籤是不是過期了。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.fakeout.02",
-        "text": "假的喔……我心情被它耍了一輪。",
+        "text": "假突破喔……看來今天要改戴另一邊耳環。",
         "tags": [
-          "emotion"
+          "luck",
+          "banter"
         ]
       },
       {
         "id": "nana.fakeout.03",
-        "text": "衝出去又摔回來，我整個人都空了。",
+        "text": "衝出去又摔回來，運氣也會騙人嗎？",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.fakeout.04",
-        "text": "還好我沒衝動，不然現在一定很懊惱。",
+        "text": "還好我是看手氣，不是看那根假的。",
         "tags": [
-          "relief"
+          "luck"
         ]
       },
       {
         "id": "nana.fakeout.05",
-        "text": "這種走法最討厭，給希望又收回去。",
+        "text": "這種走法最討厭，害我以為幸運物罷工。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.fakeout.06",
-        "text": "我剛剛真的相信了，現在有點生氣。",
+        "text": "我剛剛真的相信了，現在想重新擲一次。",
         "tags": [
-          "angry"
+          "luck"
         ]
       },
       {
         "id": "nana.fakeout.07",
-        "text": "假突破比直接跌還折磨人。",
+        "text": "假突破比直接跌還傷，傷的是我的信心玄學。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.fakeout.08",
-        "text": "好啦，我承認我被騙到表情管理失敗。",
+        "text": "好啦，我承認剛才的預感失敗，下一把再問運氣。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       }
     ],

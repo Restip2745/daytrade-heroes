@@ -354,58 +354,59 @@
     "nana": [
       {
         "id": "nana.sell.01",
-        "text": "賣掉了！不管結果怎樣，我先鬆一口氣。",
+        "text": "賣掉了！不管結果怎樣，我先謝謝今天的手氣。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.sell.02",
-        "text": "出場的瞬間好複雜，放心又不放心。",
+        "text": "出場的瞬間好複雜，像開獎前一秒。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.sell.03",
-        "text": "你賣了，我也跟著把肩膀放下來。",
+        "text": "你賣了，我把吊飾握緊一點。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.sell.04",
-        "text": "如果是停損，我知道會難過，但至少結束了。",
+        "text": "如果是停損，我當今天運氣請假。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.sell.05",
-        "text": "賣出後好想立刻看它怎麼走，又怕自己後悔。",
+        "text": "賣出後好想再擲一次，看下一段順不順。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.sell.06",
-        "text": "空手的感覺真好，至少不用再被每一根拉扯。",
+        "text": "空手的感覺真好，至少不用跟運氣吵架。",
         "tags": [
-          "relief"
+          "luck"
         ]
       },
       {
         "id": "nana.sell.07",
-        "text": "這筆做完了，我想先喝口水。",
+        "text": "這筆做完了，我要去確認幸運物還在不在。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.sell.08",
-        "text": "不管賺賠，你有把單子結束，這點很重要。",
+        "text": "不管賺賠，你有把單子結束，這點比手氣重要……大概。",
         "tags": [
-          "warm"
+          "luck",
+          "banter"
         ]
       }
     ],

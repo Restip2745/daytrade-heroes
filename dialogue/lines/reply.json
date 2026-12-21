@@ -7,7 +7,8 @@
         "id": "kai.reply.01",
         "text": "林姐，我知道要停損，可是你每次都先潑冷水。",
         "tags": [
-          "to_lin"
+          "to_lin",
+          "banter"
         ],
         "to": "lin"
       },
@@ -15,7 +16,8 @@
         "id": "kai.reply.02",
         "text": "小雨，你再問下去，那段可能就走完了。",
         "tags": [
-          "to_yu"
+          "to_yu",
+          "banter"
         ],
         "to": "yu"
       },
@@ -23,7 +25,8 @@
         "id": "kai.reply.03",
         "text": "老周，等是可以，但有些段等完就沒了。",
         "tags": [
-          "to_zhou"
+          "to_zhou",
+          "banter"
         ],
         "to": "zhou"
       },
@@ -31,7 +34,8 @@
         "id": "kai.reply.04",
         "text": "美琪，條件我聽到了，可是盤不會等表格填完。",
         "tags": [
-          "to_mei"
+          "to_mei",
+          "banter"
         ],
         "to": "mei"
       },
@@ -39,15 +43,17 @@
         "id": "kai.reply.05",
         "text": "阿哲，你每次都說假的，總有一次是真的吧。",
         "tags": [
-          "to_zhe"
+          "to_zhe",
+          "banter"
         ],
         "to": "zhe"
       },
       {
         "id": "kai.reply.06",
-        "text": "娜娜，你先別慌，慌不能幫我們看清方向。",
+        "text": "娜娜，吊飾很可愛，但它不會幫你看前高。",
         "tags": [
-          "to_nana"
+          "to_nana",
+          "banter"
         ],
         "to": "nana"
       },
@@ -79,11 +85,12 @@
       },
       {
         "id": "kai.reply.10",
-        "text": "小雨，慢慢問沒關係，但問完要自己決定。",
+        "text": "娜娜，手氣好的時候記得也要出場，不要只會許願。",
         "tags": [
-          "to_yu"
+          "to_nana",
+          "banter"
         ],
-        "to": "yu"
+        "to": "nana"
       }
     ],
     "lin": [
@@ -91,7 +98,8 @@
         "id": "lin.reply.01",
         "text": "阿凱，熱血可以，部位跟停損不能省略。",
         "tags": [
-          "to_kai"
+          "to_kai",
+          "banter"
         ],
         "to": "kai"
       },
@@ -129,9 +137,10 @@
       },
       {
         "id": "lin.reply.06",
-        "text": "娜娜，情緒可以說，下單還是要回到規則。",
+        "text": "娜娜，運氣可以當聊天，不能當下單理由。",
         "tags": [
-          "to_nana"
+          "to_nana",
+          "banter"
         ],
         "to": "nana"
       },
@@ -154,11 +163,12 @@
       },
       {
         "id": "lin.reply.09",
-        "text": "小雨，你沒有義務跟上任何人的節奏。",
+        "text": "娜娜，硬幣擲出正面，也不代表你可以省略停損。",
         "tags": [
-          "to_yu"
+          "to_nana",
+          "banter"
         ],
-        "to": "yu"
+        "to": "nana"
       },
       {
         "id": "lin.reply.10",
@@ -217,9 +227,11 @@
       },
       {
         "id": "yu.reply.06",
-        "text": "娜娜，你一緊張我也跟著緊張，我們先一起停一下。",
+        "text": "娜娜，你剛剛說看手氣……那我作業要寫運氣還是寫K線？",
         "tags": [
-          "to_nana"
+          "to_nana",
+          "banter",
+          "question"
         ],
         "to": "nana"
       },
@@ -243,19 +255,21 @@
       },
       {
         "id": "yu.reply.09",
-        "text": "老周，我試著等，不等於我什麼都不學。",
-        "tags": [
-          "to_zhou"
-        ],
-        "to": "zhou"
-      },
-      {
-        "id": "yu.reply.10",
         "text": "阿凱，我知道你怕錯過，可是我更怕做錯。",
         "tags": [
           "to_kai"
         ],
         "to": "kai"
+      },
+      {
+        "id": "yu.reply.10",
+        "text": "娜娜，如果你靠運氣也能賺，那我是不是白做筆記了？",
+        "tags": [
+          "to_nana",
+          "banter",
+          "question"
+        ],
+        "to": "nana"
       }
     ],
     "zhou": [
@@ -263,7 +277,8 @@
         "id": "zhou.reply.01",
         "text": "阿凱，衝可以，先讓它站穩再衝。",
         "tags": [
-          "to_kai"
+          "to_kai",
+          "banter"
         ],
         "to": "kai"
       },
@@ -303,9 +318,10 @@
       },
       {
         "id": "zhou.reply.06",
-        "text": "娜娜，心情起伏正常，先別讓心情替你按單。",
+        "text": "娜娜，手氣可以聊，下單還是請看它站不站得住。",
         "tags": [
-          "to_nana"
+          "to_nana",
+          "banter"
         ],
         "to": "nana"
       },
@@ -328,11 +344,12 @@
       },
       {
         "id": "zhou.reply.09",
-        "text": "美琪，條件成立後，我還是想看回測。",
+        "text": "娜娜，你再擲一次也可以，擲完記得把眼睛放回圖上。",
         "tags": [
-          "to_mei"
+          "to_nana",
+          "banter"
         ],
-        "to": "mei"
+        "to": "nana"
       },
       {
         "id": "zhou.reply.10",
@@ -349,7 +366,8 @@
         "text": "阿凱，轉強需要定義：高點、低點，還是量？",
         "tags": [
           "to_kai",
-          "question"
+          "question",
+          "banter"
         ],
         "to": "kai"
       },
@@ -387,9 +405,10 @@
       },
       {
         "id": "mei.reply.06",
-        "text": "娜娜，情緒我理解，圖上目前沒有新的確認訊號。",
+        "text": "娜娜，幸運色沒有對應欄位。請改提供價位或空手。",
         "tags": [
-          "to_nana"
+          "to_nana",
+          "banter"
         ],
         "to": "nana"
       },
@@ -405,17 +424,19 @@
         "id": "mei.reply.08",
         "text": "阿凱，熱度不是指標，量能才是。",
         "tags": [
-          "to_kai"
+          "to_kai",
+          "banter"
         ],
         "to": "kai"
       },
       {
         "id": "mei.reply.09",
-        "text": "林姐，這筆若停損過遠，報酬風險比會不合格。",
+        "text": "娜娜，硬幣正反面的樣本數，目前是一次。",
         "tags": [
-          "to_lin"
+          "to_nana",
+          "banter"
         ],
-        "to": "lin"
+        "to": "nana"
       },
       {
         "id": "mei.reply.10",
@@ -431,7 +452,8 @@
         "id": "zhe.reply.01",
         "text": "阿凱，你又先熱了。熱不是證據。",
         "tags": [
-          "to_kai"
+          "to_kai",
+          "banter"
         ],
         "to": "kai"
       },
@@ -456,7 +478,8 @@
         "id": "zhe.reply.04",
         "text": "老周，你的慢有時很煩，但常常救到人。",
         "tags": [
-          "to_zhou"
+          "to_zhou",
+          "banter"
         ],
         "to": "zhou"
       },
@@ -470,9 +493,10 @@
       },
       {
         "id": "zhe.reply.06",
-        "text": "娜娜，你先別被一根K綁架，它還沒自我介紹完。",
+        "text": "娜娜，吊飾今天若很忙，請讓它先處理你的停損。",
         "tags": [
-          "to_nana"
+          "to_nana",
+          "banter"
         ],
         "to": "nana"
       },
@@ -488,17 +512,19 @@
         "id": "zhe.reply.08",
         "text": "阿凱，若這次真突破，我收回嘲諷，請你也收回衝動。",
         "tags": [
-          "to_kai"
+          "to_kai",
+          "banter"
         ],
         "to": "kai"
       },
       {
         "id": "zhe.reply.09",
-        "text": "小雨，別怕問笨問題，笨的是不問就跟。",
+        "text": "娜娜，你靠運氣我沒意見，請不要把運氣講成方法。",
         "tags": [
-          "to_yu"
+          "to_nana",
+          "banter"
         ],
-        "to": "yu"
+        "to": "nana"
       },
       {
         "id": "zhe.reply.10",
@@ -512,66 +538,71 @@
     "nana": [
       {
         "id": "nana.reply.01",
-        "text": "阿凱，你一喊我就更緊張，可以慢半拍嗎？",
+        "text": "阿凱，你一喊我就想擲硬幣，可以讓我先問手氣嗎？",
         "tags": [
-          "to_kai"
+          "to_kai",
+          "luck",
+          "banter"
         ],
         "to": "kai"
       },
       {
         "id": "nana.reply.02",
-        "text": "林姐，你講風險的時候我比較安心。",
+        "text": "林姐，你講風險的時候我比較安心，可是我還是想摸吊飾。",
         "tags": [
           "to_lin",
-          "agree"
+          "luck"
         ],
         "to": "lin"
       },
       {
         "id": "nana.reply.03",
-        "text": "小雨，我也怕，我們可以一起把怕講出來。",
+        "text": "小雨，你問那麼認真，我突然覺得自己好像在作弊。",
         "tags": [
-          "to_yu"
+          "to_yu",
+          "banter"
         ],
         "to": "yu"
       },
       {
         "id": "nana.reply.04",
-        "text": "老周，你說再等，我試著把心跳放慢。",
+        "text": "老周，你說再等，那我再擲一次應該也算等吧？",
         "tags": [
-          "to_zhou"
+          "to_zhou",
+          "luck",
+          "banter"
         ],
         "to": "zhou"
       },
       {
         "id": "nana.reply.05",
-        "text": "美琪，你講得很清楚，我聽完比較沒那麼慌。",
+        "text": "美琪，你講得很清楚，清楚到我的運氣沒地方站。",
         "tags": [
           "to_mei",
-          "agree"
+          "banter"
         ],
         "to": "mei"
       },
       {
         "id": "nana.reply.06",
-        "text": "阿哲，你潑冷水有時很必要，但也可以溫柔一點。",
+        "text": "阿哲，你潑冷水很必要，但也可以對我的吊飾溫柔一點。",
         "tags": [
-          "to_zhe"
+          "to_zhe",
+          "banter"
         ],
         "to": "zhe"
       },
       {
         "id": "nana.reply.07",
-        "text": "館長，謝謝你讓大家把話說完。",
+        "text": "館長，謝謝你讓大家把話說完，包括我的玄學。",
         "tags": [
-          "to_guan",
-          "agree"
+          "to_guan"
         ],
         "to": "guan"
       },
       {
         "id": "nana.reply.08",
-        "text": "阿凱，我懂你興奮，可是興奮不能代替停損。",
+        "text": "阿凱，我懂你興奮，可是興奮跟運氣都不能代替停損。",
         "tags": [
           "to_kai"
         ],
@@ -579,15 +610,16 @@
       },
       {
         "id": "nana.reply.09",
-        "text": "小雨，你不是唯一會抖的人，我也會。",
+        "text": "美琪，我知道車牌不是成交量啦，我只是比較會靠感覺。",
         "tags": [
-          "to_yu"
+          "to_mei",
+          "banter"
         ],
-        "to": "yu"
+        "to": "mei"
       },
       {
         "id": "nana.reply.10",
-        "text": "林姐，好，我先不喊，先聽你把上限講完。",
+        "text": "林姐，好，我先不喊手氣，先聽你把上限講完。",
         "tags": [
           "to_lin",
           "agree"
@@ -646,9 +678,10 @@
       },
       {
         "id": "guan.reply.07",
-        "text": "娜娜，情緒可以出現在群組，但不能變成催單。",
+        "text": "娜娜，運氣可以當角色特色，不能當進出場規則。",
         "tags": [
-          "to_nana"
+          "to_nana",
+          "banter"
         ],
         "to": "nana"
       },
@@ -656,17 +689,19 @@
         "id": "guan.reply.08",
         "text": "阿凱、阿哲，你們兩個先各退一步，讓圖說話。",
         "tags": [
-          "to_kai"
+          "to_kai",
+          "banter"
         ],
         "to": "kai"
       },
       {
         "id": "guan.reply.09",
-        "text": "林姐、老周，你們的謹慎我保留，也請允許別人提出不同看法。",
+        "text": "娜娜、美琪，一個講手氣、一個講欄位，先讓兩邊都說完。",
         "tags": [
-          "to_lin"
+          "to_nana",
+          "banter"
         ],
-        "to": "lin"
+        "to": "nana"
       },
       {
         "id": "guan.reply.10",

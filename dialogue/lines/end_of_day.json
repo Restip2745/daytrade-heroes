@@ -224,16 +224,16 @@
       },
       {
         "id": "zhou.end_of_day.07",
-        "text": "今天看到的假動作，明天可能換個樣子再來。",
+        "text": "收工。阿凱的熱血跟娜娜的吊飾都可以下班。",
         "tags": [
-          "review"
+          "banter"
         ]
       },
       {
         "id": "zhou.end_of_day.08",
-        "text": "好了，練習室打烊。回家吃飯。",
+        "text": "今天的盤已經寫完，再互虧也不會改答案。",
         "tags": [
-          "calm"
+          "banter"
         ]
       }
     ],
@@ -342,74 +342,76 @@
       },
       {
         "id": "zhe.end_of_day.07",
-        "text": "好了，表演結束。明天市場會換台詞。",
+        "text": "收盤了。今天阿凱衝了幾次，娜娜問了幾次運氣？",
         "tags": [
-          "skeptic"
+          "banter"
         ]
       },
       {
         "id": "zhe.end_of_day.08",
-        "text": "收盤快樂。記得快樂建立在你有停手。",
+        "text": "英雄榜可以收起來，籤詩也可以。",
         "tags": [
-          "calm"
+          "banter"
         ]
       }
     ],
     "nana": [
       {
         "id": "nana.end_of_day.01",
-        "text": "收盤了！我今天的情緒坐了一整天雲霄飛車。",
+        "text": "收盤了！今天的手氣坐了一整天雲霄飛車。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.end_of_day.02",
-        "text": "終於結束，我想先大呼一口氣。",
+        "text": "終於結束，我想先把幸運吊飾收起來。",
         "tags": [
-          "tired"
+          "luck"
         ]
       },
       {
         "id": "nana.end_of_day.03",
-        "text": "不管今天怎樣，謝謝大家一起盯到最後。",
+        "text": "不管今天怎樣，謝謝大家忍受我的玄學。",
         "tags": [
-          "warm"
+          "warm",
+          "banter"
         ]
       },
       {
         "id": "nana.end_of_day.04",
-        "text": "收工後我才發現自己好累。",
+        "text": "收工後我才發現，我今天幾乎沒看懂任何一根。",
         "tags": [
-          "tired"
+          "luck"
         ]
       },
       {
         "id": "nana.end_of_day.05",
-        "text": "今天有笑也有慌，至少不是空白的一天。",
+        "text": "今天有笑也有慌，籤詩只能解釋一半。",
         "tags": [
-          "review"
+          "luck"
         ]
       },
       {
         "id": "nana.end_of_day.06",
-        "text": "收盤了，我想把喜歡的那段再看一次，然後關掉。",
+        "text": "收盤了，我想把硬幣放回口袋，明天再問。",
         "tags": [
-          "review"
+          "luck"
         ]
       },
       {
         "id": "nana.end_of_day.07",
-        "text": "明天還要練，今晚先當普通人。",
+        "text": "明天還要練，今晚先不當運氣分析師。",
         "tags": [
-          "calm"
+          "luck"
         ]
       },
       {
         "id": "nana.end_of_day.08",
-        "text": "結束了。我希望大家都有把心情帶回家，而不是把盤帶回家。",
+        "text": "結束了。我希望大家都把心情帶回家，把運氣留在{groupName}。",
         "tags": [
-          "warm"
+          "warm",
+          "group_name"
         ]
       }
     ],
@@ -445,9 +447,10 @@
       },
       {
         "id": "guan.end_of_day.05",
-        "text": "練習室收盤。未完成的情緒，留在檢討裡就好。",
+        "text": "{groupName}收盤。未完成的情緒，留在檢討裡就好。",
         "tags": [
-          "host"
+          "host",
+          "group_name"
         ]
       },
       {
@@ -459,15 +462,17 @@
       },
       {
         "id": "guan.end_of_day.07",
-        "text": "辛苦了。會停手，也是交易練習的一部分。",
+        "text": "今日練習結束。互虧可以，檢討也要留下。",
         "tags": [
+          "banter",
           "host"
         ]
       },
       {
         "id": "guan.end_of_day.08",
-        "text": "散會。記得：這是練習，回家後把生活撿回來。",
+        "text": "散會。記得先加入、再練習，明天也一樣。",
         "tags": [
+          "join",
           "host"
         ]
       }

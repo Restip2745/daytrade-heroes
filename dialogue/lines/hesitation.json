@@ -361,59 +361,59 @@
     "nana": [
       {
         "id": "nana.hesitation.01",
-        "text": "我也會猶豫，猶豫的時候胃會縮起來。",
+        "text": "我也會猶豫，猶豫時我就問硬幣。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.hesitation.02",
-        "text": "你停住的時候，我也跟著不敢呼吸。",
+        "text": "你停住的時候，我也在等今天的手氣給答案。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.hesitation.03",
-        "text": "好難喔，做也怕、不做也怕。",
+        "text": "好難喔，做也怕、不做也怕，那就再擲一次。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.hesitation.04",
-        "text": "我懂那種想按又收回來的感覺。",
+        "text": "我懂那種想按又收回來的感覺，通常這時我就不做。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.hesitation.05",
-        "text": "猶豫久了會更亂，要不要先把擔心講出來？",
+        "text": "要不要先把幸運物拿出來？有時比看圖快。",
         "tags": [
-          "emotion",
-          "question"
+          "luck",
+          "banter"
         ]
       },
       {
         "id": "nana.hesitation.06",
-        "text": "我剛剛也差點催你，後來覺得催沒有用。",
+        "text": "我剛剛也差點催你，後來硬幣叫我安靜。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.hesitation.07",
-        "text": "慢慢來，練習就是允許你停下來。",
+        "text": "慢慢來，運氣也需要排隊。",
         "tags": [
-          "warm"
+          "luck"
         ]
       },
       {
         "id": "nana.hesitation.08",
-        "text": "如果你現在心跳很快，那就更不該急著決定。",
+        "text": "如果你現在心跳很快，那就更該先問今天順不順。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       }
     ],

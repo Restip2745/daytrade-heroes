@@ -61,15 +61,16 @@
       },
       {
         "id": "kai.trend.09",
-        "text": "又拉又殺，這盤在整人。",
+        "text": "老周又在等，等完這段大概只剩回憶。",
         "tags": [
-          "flat"
+          "banter"
         ]
       },
       {
         "id": "kai.trend.10",
-        "text": "趨勢還在，只是走得不夠乾脆。",
+        "text": "娜娜說她看手氣，那這段上漲算誰的功勞？",
         "tags": [
+          "banter",
           "up"
         ]
       }
@@ -138,16 +139,17 @@
       },
       {
         "id": "lin.trend.09",
-        "text": "走勢變慢了，可能在換手，也可能在轉弱。",
+        "text": "阿凱，墊高不等于你可以忽略停損。",
         "tags": [
-          "flat"
+          "banter",
+          "up"
         ]
       },
       {
         "id": "lin.trend.10",
-        "text": "先標出你願意承認看錯的價位。",
+        "text": "娜娜，風水不能替代部位上限。",
         "tags": [
-          "risk"
+          "banter"
         ]
       }
     ],
@@ -372,17 +374,17 @@
       },
       {
         "id": "mei.trend.09",
-        "text": "區間上下緣清楚，中間位置沒有優勢。",
+        "text": "趨勢描述請用高低點。手氣沒有欄位。",
         "tags": [
-          "flat",
+          "banter",
           "data"
         ]
       },
       {
         "id": "mei.trend.10",
-        "text": "我先更新支撐與壓力，再看下一根。",
+        "text": "阿凱說有節奏，我只看到波動變大。",
         "tags": [
-          "data"
+          "banter"
         ]
       }
     ],
@@ -452,95 +454,98 @@
       },
       {
         "id": "zhe.trend.09",
-        "text": "我先不站隊，站隊的人比較好被洗。",
+        "text": "全員看多的時候，我負責當那個掃興的人。",
         "tags": [
-          "flat",
-          "skeptic"
+          "banter"
         ]
       },
       {
         "id": "zhe.trend.10",
-        "text": "趨勢很明顯？明顯的時候最貴。",
+        "text": "娜娜的吊飾今天若失靈，請不要怪K線。",
         "tags": [
-          "skeptic"
+          "banter"
         ]
       }
     ],
     "nana": [
       {
         "id": "nana.trend.01",
-        "text": "它一直漲，我看了好想跟著開心。",
+        "text": "它一直漲，一定是我早上走對邊的路。",
         "tags": [
           "up",
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.trend.02",
-        "text": "每次回檔我都嚇一下，結果又上去。",
+        "text": "回檔沒關係，我的吊飾還沒晃到反面。",
         "tags": [
           "up",
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.trend.03",
-        "text": "一直跌，我胸口悶悶的。",
+        "text": "一直跌……可能是我剛剛眨眼的方式不對。",
         "tags": [
           "down",
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.trend.04",
-        "text": "反彈一下我又燃起希望，然後又掉。",
+        "text": "反彈一下，我當它在跟我打招呼。",
         "tags": [
           "down",
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.trend.05",
-        "text": "它都不走，我等到有點煩。",
+        "text": "都不走，大概是今天風水普通。",
         "tags": [
           "flat",
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.trend.06",
-        "text": "上下跳，我情緒也跟著跳。",
+        "text": "上下刷，像我的心情，也像我的勝率。",
         "tags": [
           "flat",
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.trend.07",
-        "text": "這段好漂亮，漂亮到我想截圖。",
+        "text": "這段好順，我宣布今日幸運物生效。",
         "tags": [
-          "up"
+          "up",
+          "luck",
+          "banter"
         ]
       },
       {
         "id": "nana.trend.08",
-        "text": "跌成這樣，我都不敢大聲說話。",
+        "text": "跌成這樣，我開始懷疑出門踩到什麼。",
         "tags": [
-          "down"
+          "down",
+          "luck"
         ]
       },
       {
         "id": "nana.trend.09",
-        "text": "盤整好磨人，我開始坐不住。",
+        "text": "盤整好磨人，我再擲一次好了。",
         "tags": [
-          "flat"
+          "flat",
+          "luck"
         ]
       },
       {
         "id": "nana.trend.10",
-        "text": "我知道要冷靜，可是線在動我就冷靜不了。",
+        "text": "你們看量，我看感覺。感覺說先不要動。",
         "tags": [
-          "emotion"
+          "luck"
         ]
       }
     ],

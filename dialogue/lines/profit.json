@@ -105,16 +105,17 @@
       },
       {
         "id": "lin.profit.07",
-        "text": "賺了就讓它留在紀錄裡，不要立刻拿去賭更大。",
+        "text": "有獲利很好。請先把得意和加碼衝動分開。",
         "tags": [
+          "banter",
           "risk"
         ]
       },
       {
         "id": "lin.profit.08",
-        "text": "好結果也要檢討過程，下次才複製得了。",
+        "text": "娜娜可以開心，但下一筆仍要算風險。",
         "tags": [
-          "learn"
+          "banter"
         ]
       }
     ],
@@ -283,16 +284,17 @@
       },
       {
         "id": "mei.profit.07",
-        "text": "這筆效率尚可，後續不必為了更高點否定出場。",
+        "text": "本筆實現獲利。手氣不是可重複因子。",
         "tags": [
+          "banter",
           "data"
         ]
       },
       {
         "id": "mei.profit.08",
-        "text": "數據面支持這是一次完成的交易，不是未結束的幻想。",
+        "text": "請把成功條件寫成規則，不要寫成吉時。",
         "tags": [
-          "data"
+          "banter"
         ]
       }
     ],
@@ -341,76 +343,82 @@
       },
       {
         "id": "zhe.profit.07",
-        "text": "有賺就好。得意可以，加碼衝動先關起來。",
+        "text": "賺了？阿凱先別開慶功宴，娜娜也先別謝神。",
         "tags": [
-          "skeptic"
+          "banter"
         ]
       },
       {
         "id": "zhe.profit.08",
-        "text": "這次市場站你這邊。它沒有義務次次如此。",
+        "text": "這筆有賺，不代表吊飾升官，也不代表你變預言家。",
         "tags": [
-          "skeptic"
+          "banter"
         ]
       }
     ],
     "nana": [
       {
         "id": "nana.profit.01",
-        "text": "賺了賺了！我真的好想拍手。",
+        "text": "賺了賺了！我就說今天的籤很準。",
         "tags": [
           "happy",
-          "emotion"
+          "luck"
         ]
       },
       {
         "id": "nana.profit.02",
-        "text": "有獲利的感覺好亮，我整個人都輕了。",
+        "text": "有獲利的感覺好亮，一定是幸運色加持。",
         "tags": [
-          "happy"
+          "happy",
+          "luck"
         ]
       },
       {
         "id": "nana.profit.03",
-        "text": "太好了，剛剛那些緊張終於有回報。",
+        "text": "太好了，早上那次擲硬幣沒有白擲。",
         "tags": [
-          "happy"
+          "happy",
+          "luck"
         ]
       },
       {
         "id": "nana.profit.04",
-        "text": "我可以跟著開心，也提醒你先把錢留住。",
+        "text": "我可以跟著開心，也宣布今日手氣合格。",
         "tags": [
           "happy",
-          "risk"
+          "luck"
         ]
       },
       {
         "id": "nana.profit.05",
-        "text": "這筆好漂亮，我看了都想轉圈。",
+        "text": "這筆好漂亮，像抽到我想要的那張。",
         "tags": [
-          "happy"
+          "happy",
+          "luck"
         ]
       },
       {
         "id": "nana.profit.06",
-        "text": "賺錢的時候請允許自己笑，然後再回到規則。",
+        "text": "賺錢的時候請允許我炫耀一下運氣。",
         "tags": [
-          "happy"
+          "happy",
+          "luck",
+          "banter"
         ]
       },
       {
         "id": "nana.profit.07",
-        "text": "哇，這次真的有收到，我好替你高興。",
+        "text": "哇，這次真的有收到，我的預感下班了。",
         "tags": [
-          "happy"
+          "happy",
+          "luck"
         ]
       },
       {
         "id": "nana.profit.08",
-        "text": "開心完記得喝水，不要立刻再衝下一筆。",
+        "text": "開心完記得把幸運物收好，不要立刻再賭下一把。",
         "tags": [
-          "risk"
+          "luck"
         ]
       }
     ],
