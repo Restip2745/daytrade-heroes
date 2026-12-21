@@ -500,6 +500,29 @@ function renderSettlement(snapshot: SessionSnapshot): void {
   $("#ranking-btn").addEventListener("click", () => {
     engine.continueFromSettlement();
   });
+  fitSettlementLog();
+}
+
+function fitSettlementLog(): void {
+  const log = document.querySelector<HTMLElement>("#settlement-log");
+  if (!log) return;
+  log.style.maxHeight = "";
+  const lines = [...log.querySelectorAll<HTMLElement>(".line")];
+  if (!lines.length) return;
+  const logBox = log.getBoundingClientRect();
+  let lastFullBottom = logBox.top;
+  for (const line of lines) {
+    const box = line.getBoundingClientRect();
+    if (box.bottom <= logBox.bottom + 0.5) {
+      lastFullBottom = box.bottom;
+      continue;
+    }
+    break;
+  }
+  const fitted = Math.max(0, lastFullBottom - logBox.top);
+  if (fitted > 0 && fitted < log.clientHeight - 0.5) {
+    log.style.maxHeight = `${fitted}px`;
+  }
 }
 
 function renderRanking(snapshot: SessionSnapshot): void {
@@ -571,6 +594,7 @@ function render(snapshot: SessionSnapshot): void {
   playUi.classList.toggle("hidden", inLobby || inClose);
   actionsEl.classList.toggle("hidden", inLobby || inClose);
   resultEl.classList.toggle("hidden", !(inSettlement || inRanking));
+  resultEl.classList.toggle("settlement-live", inSettlement);
   thoughtEl.classList.toggle("hidden", !inThought);
   phoneEl.classList.toggle("thought-live", inThought);
 

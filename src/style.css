@@ -565,6 +565,12 @@ button.primary {
   overflow: auto;
 }
 
+.result.settlement-live {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .notice {
   color: var(--gold);
   font-size: 12px;
@@ -704,15 +710,20 @@ button.primary {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 430px;
-  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
   margin: 8px 0;
   padding-right: 4px;
+  scroll-snap-type: y proximity;
 }
 
 .settlement-log .line {
   font-size: 12px;
   align-items: center;
+  flex: none;
+  scroll-snap-align: start;
 }
 
 .settlement-log .avatar {
