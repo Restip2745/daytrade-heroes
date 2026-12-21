@@ -264,6 +264,7 @@ function trackMovingCandle(): void {
     placeMovingCandle();
     candleTrack = requestAnimationFrame(tick);
   };
+  placeMovingCandle();
   candleTrack = requestAnimationFrame(tick);
 }
 

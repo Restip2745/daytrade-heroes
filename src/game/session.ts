@@ -355,6 +355,8 @@ export class SessionEngine {
     this.reaction = null;
     this.holdMs = 0;
     this.pushDialogue("segment_play");
+    const first = this.playQueue.shift();
+    if (first) this.revealCandle(first, false);
     this.scheduleNextCandle();
     this.emit();
   }
@@ -382,6 +384,7 @@ export class SessionEngine {
   private revealCandle(candle: Candle, emit: boolean): void {
     this.playingCandle = candle;
     this.revealed.push(candle);
+    this.reaction = null;
     const moment = detectKeyMoment(this.revealed);
     if (moment && !this.shownMoments.has(moment)) {
       this.insertMoment(moment);

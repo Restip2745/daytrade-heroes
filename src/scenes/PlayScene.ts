@@ -33,6 +33,10 @@ export class PlayScene extends Phaser.Scene {
     this.relayout();
   }
 
+  update(): void {
+    if (this.highlightLatest) this.redraw();
+  }
+
   relayout(): void {
     const canvas = this.game?.canvas;
     const parent = canvas?.parentElement;
@@ -103,8 +107,8 @@ export class PlayScene extends Phaser.Scene {
     const left = 28;
     const right = width - 20;
     const plotW = right - left;
-    const slot = plotW / Math.max(this.candles.length, 8);
-    const bodyW = Math.max(4, slot * 0.55);
+    const slot = plotW / Math.max(this.candles.length, 6);
+    const bodyW = Math.min(22, Math.max(5, slot * 0.55));
     const yOf = (price: number) => 12 + ((top - price) / span) * (height - 24);
     return { left, slot, bodyW, yOf };
   }
@@ -116,10 +120,12 @@ export class PlayScene extends Phaser.Scene {
     }
     this.pending = null;
     const grew = snapshot.revealed.length > this.lastDrawn;
+    const highlight = Boolean(snapshot.reaction);
+    const highlightEnded = this.highlightLatest && !highlight;
     this.candles = snapshot.revealed;
     this.cue = snapshot.cameraCue;
     this.shakeIntensity = snapshot.shakeIntensity;
-    this.highlightLatest = Boolean(snapshot.reaction);
+    this.highlightLatest = highlight;
     if (grew) {
       const candle = snapshot.revealed[snapshot.revealed.length - 1];
       if (candle) {
@@ -138,6 +144,11 @@ export class PlayScene extends Phaser.Scene {
     this.lastDrawn = snapshot.revealed.length;
     this.redraw();
     this.applyCamera();
+    if (highlightEnded) {
+      this.time.delayedCall(240, () => {
+        if (!this.highlightLatest) this.redraw();
+      });
+    }
   }
 
   private applyCamera(): void {
@@ -151,22 +162,23 @@ export class PlayScene extends Phaser.Scene {
         const y = (layout.yOf(candle.h) + layout.yOf(candle.l)) / 2;
         cam.centerOn(x, y);
       }
+      if (this.cue === "shake") {
+        cam.shake(180, Math.max(0.004, this.shakeIntensity));
+        cam.zoomTo(1.42, 220);
+        return;
+      }
+      cam.zoomTo(1.55, 280);
+      return;
     }
+
+    cam.centerOn(this.scale.width / 2, this.scale.height / 2);
     if (this.cue === "shake") {
       cam.shake(180, Math.max(0.004, this.shakeIntensity));
-      cam.zoomTo(this.highlightLatest ? 1.28 : 1.12, 180);
-      return;
     }
-    if (this.cue === "zoom_in") {
-      cam.zoomTo(this.highlightLatest ? 1.36 : 1.16, 260);
-      return;
+    if (this.cue === "day_close") {
+      cam.shake(240, 0.004);
     }
-    if (this.cue === "zoom_out" || this.cue === "day_close") {
-      cam.zoomTo(1, 260);
-      if (this.cue === "day_close") cam.shake(240, 0.004);
-      return;
-    }
-    cam.zoomTo(1.04, 120);
+    cam.zoomTo(1, 220);
   }
 
   private redraw(): void {
@@ -201,11 +213,13 @@ export class PlayScene extends Phaser.Scene {
       const yC = yOf(candle.c);
       const bodyTop = Math.min(yO, yC);
       const bodyH = Math.max(2, Math.abs(yC - yO));
+      const pulse = latest ? 1 + Math.sin(this.time.now / 140) * 0.12 : 1;
+      const drawW = bodyW * pulse;
       this.gfx.fillStyle(color, 1);
-      this.gfx.fillRect(x - bodyW / 2, bodyTop, bodyW, bodyH);
+      this.gfx.fillRect(x - drawW / 2, bodyTop, drawW, bodyH);
       if (latest) {
         this.gfx.lineStyle(2, 0xe8c36a, 1);
-        this.gfx.strokeRect(x - bodyW / 2 - 3, bodyTop - 3, bodyW + 6, bodyH + 6);
+        this.gfx.strokeRect(x - drawW / 2 - 3, bodyTop - 3, drawW + 6, bodyH + 6);
       }
     });
   }
