@@ -13,6 +13,8 @@
         "trend",
         "breakout",
         "fakeout",
+        "reversal",
+        "stall",
         "hesitation",
         "buy",
         "sell",
@@ -37,7 +39,8 @@
               "type": "array",
               "items": { "type": "string" }
             },
-            "to": { "type": "string" }
+            "to": { "type": "string" },
+            "overlay": { "type": "boolean" }
           }
         }
       }

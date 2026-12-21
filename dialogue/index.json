@@ -54,6 +54,18 @@
       "when": "突破後迅速收回原區間"
     },
     {
+      "key": "reversal",
+      "label": "反轉",
+      "file": "lines/reversal.json",
+      "when": "價格突然掉頭，前一段方向被否定"
+    },
+    {
+      "key": "stall",
+      "label": "停滯",
+      "file": "lines/stall.json",
+      "when": "價格停住、量縮、盤勢暫時不動"
+    },
+    {
       "key": "hesitation",
       "label": "猶豫",
       "file": "lines/hesitation.json",

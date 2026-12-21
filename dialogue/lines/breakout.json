@@ -8,60 +8,126 @@
         "text": "前高破了！這根有把上面吃掉！",
         "tags": [
           "up",
-          "eager"
-        ]
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "kai.breakout.02",
         "text": "衝出來了，再等回檔可能就沒位置。",
         "tags": [
           "up",
-          "eager"
-        ]
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "kai.breakout.03",
         "text": "壓力被掀開了，我整個人都醒了。",
         "tags": [
           "up",
-          "eager"
-        ]
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "kai.breakout.04",
         "text": "往下貫穿了，支撐沒守住！",
         "tags": [
           "down",
-          "eager"
-        ]
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "kai.breakout.05",
         "text": "這根直接打穿，空方接手得很乾脆。",
         "tags": [
-          "down"
-        ]
+          "down",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "kai.breakout.06",
         "text": "區間被打破了，終於不再磨。",
         "tags": [
-          "eager"
-        ]
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "kai.breakout.07",
         "text": "破了就破了，老周你再數三根，黃花菜都涼了。",
         "tags": [
-          "banter"
-        ]
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "kai.breakout.08",
         "text": "娜娜先別許願，先看它有沒有站穩。",
         "tags": [
-          "banter"
-        ]
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.breakout.09",
+        "text": "破了！這根直接掀桌！",
+        "tags": [
+          "up",
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.breakout.10",
+        "text": "出來了出來了，圖都在抖！",
+        "tags": [
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.breakout.11",
+        "text": "支撐被打穿了，空方接手！",
+        "tags": [
+          "down",
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.breakout.12",
+        "text": "這一根好兇，我整個人彈起來！",
+        "tags": [
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       }
     ],
     "lin": [
@@ -69,61 +135,126 @@
         "id": "lin.breakout.01",
         "text": "突破可以看，但停損要放在突破失敗的位置。",
         "tags": [
-          "risk"
-        ]
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "lin.breakout.02",
         "text": "先確認是收盤站上，還是只有影線刺過去。",
         "tags": [
           "risk",
-          "data"
-        ]
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "lin.breakout.03",
         "text": "向上突破後，追價前先算這筆最多虧多少。",
         "tags": [
           "up",
-          "risk"
-        ]
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "lin.breakout.04",
         "text": "向下跌破時，不要因為跌深就急著接。",
         "tags": [
           "down",
-          "risk"
-        ]
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "lin.breakout.05",
         "text": "突破不是免死金牌，失敗就要認。",
         "tags": [
-          "risk"
-        ]
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "lin.breakout.06",
         "text": "若要跟突破，部位要比平常更小。",
         "tags": [
-          "risk"
-        ]
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "lin.breakout.07",
         "text": "可以興奮，但請先講這筆最多虧多少。",
         "tags": [
           "banter",
-          "risk"
-        ]
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "lin.breakout.08",
         "text": "娜娜，吉時也不能取消停損。",
         "tags": [
-          "banter"
-        ]
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.breakout.09",
+        "text": "突破了。先看停損，再談興奮。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.breakout.10",
+        "text": "這根很猛，部位更要收斂。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.breakout.11",
+        "text": "穿過去不等于可以追滿。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.breakout.12",
+        "text": "先確認收盤，影線不算數。",
+        "tags": [
+          "risk",
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       }
     ],
     "yu": [
@@ -131,59 +262,123 @@
         "id": "yu.breakout.01",
         "text": "它真的過去了嗎？我怕下一根又縮回來。",
         "tags": [
-          "question"
-        ]
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "yu.breakout.02",
         "text": "大家都在說突破，我該相信哪一種？",
         "tags": [
-          "question"
-        ]
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "yu.breakout.03",
         "text": "前高被穿過了……這樣就可以算成功嗎？",
         "tags": [
           "up",
-          "question"
-        ]
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "yu.breakout.04",
         "text": "跌破支撐了，我是不是不該再等反彈？",
         "tags": [
           "down",
-          "question"
-        ]
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "yu.breakout.05",
         "text": "突破好突然，我還沒想好要不要動。",
         "tags": [
-          "nervous"
-        ]
+          "nervous",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "yu.breakout.06",
         "text": "如果這是真的，我現在才看懂會不會太晚？",
         "tags": [
-          "question"
-        ]
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "yu.breakout.07",
         "text": "我看到它離開區間了，可是我還是猶豫。",
         "tags": [
-          "hesitate"
-        ]
+          "hesitate",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "yu.breakout.08",
         "text": "突破的時候好吵，我需要有人講慢一點。",
         "tags": [
-          "nervous"
-        ]
+          "nervous",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.breakout.09",
+        "text": "它真的衝出去了嗎？我眼睛跟不上。",
+        "tags": [
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.breakout.10",
+        "text": "這一根好突然，我還沒眨眼。",
+        "tags": [
+          "nervous",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.breakout.11",
+        "text": "突破的時候圖好亮，我有點慌。",
+        "tags": [
+          "nervous",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.breakout.12",
+        "text": "這樣就算離開區間了嗎？",
+        "tags": [
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       }
     ],
     "zhou": [
@@ -191,59 +386,123 @@
         "id": "zhou.breakout.01",
         "text": "破是破了，我還要看它能不能站穩。",
         "tags": [
-          "patient"
-        ]
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "zhou.breakout.02",
         "text": "真突破會有人追，也會有人回補，量要跟上。",
         "tags": [
-          "data"
-        ]
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "zhou.breakout.03",
         "text": "只刺一下就縮回，那不叫突破，叫試探。",
         "tags": [
-          "patient"
-        ]
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "zhou.breakout.04",
         "text": "向上突破後，我比較想等回測，不愛追第一口。",
         "tags": [
           "up",
-          "patient"
-        ]
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "zhou.breakout.05",
         "text": "向下跌破也一樣，先看賣壓是否持續。",
         "tags": [
           "down",
-          "patient"
-        ]
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "zhou.breakout.06",
         "text": "區間破了只是開始，後面才決定真假。",
         "tags": [
-          "patient"
-        ]
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "zhou.breakout.07",
         "text": "年輕人看到破就衝，我看到破先數三根。",
         "tags": [
-          "patient"
-        ]
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "zhou.breakout.08",
         "text": "突破當下最吵，我反而把音量關小。",
         "tags": [
-          "patient"
-        ]
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.breakout.09",
+        "text": "破是破了，先看它站不站得住。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.breakout.10",
+        "text": "這一根很響，響不等于真。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.breakout.11",
+        "text": "先別鼓掌，下一根再說話。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.breakout.12",
+        "text": "衝出去容易，站住才算數。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       }
     ],
     "mei": [
@@ -252,61 +511,127 @@
         "text": "收盤價站上前高，突破條件初步成立。",
         "tags": [
           "up",
-          "data"
-        ]
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "mei.breakout.02",
         "text": "突破當根量能高於前五根均量。",
         "tags": [
-          "data"
-        ]
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "mei.breakout.03",
         "text": "價格跌破區間下緣，且低點續創新低。",
         "tags": [
           "down",
-          "data"
-        ]
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "mei.breakout.04",
         "text": "前高由壓力轉為觀察支撐，等待回測。",
         "tags": [
           "up",
-          "data"
-        ]
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "mei.breakout.05",
         "text": "若下一根收回區間內，突破有效性下降。",
         "tags": [
-          "data"
-        ]
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "mei.breakout.06",
         "text": "向上突破幅度已超過近期平均波動。",
         "tags": [
           "up",
-          "data"
-        ]
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "mei.breakout.07",
         "text": "突破條件初步成立。許願不列入條件。",
         "tags": [
           "banter",
-          "data"
-        ]
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "mei.breakout.08",
         "text": "請把『衝了』翻譯成收盤價與量能。",
         "tags": [
-          "banter"
-        ]
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.breakout.09",
+        "text": "收盤站上前高，突破條件觸發。",
+        "tags": [
+          "up",
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.breakout.10",
+        "text": "當根量能放大，事件成立。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.breakout.11",
+        "text": "價格跌破區間下緣。",
+        "tags": [
+          "down",
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.breakout.12",
+        "text": "突破價已標記，等待回測。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       }
     ],
     "zhe": [
@@ -314,60 +639,124 @@
         "id": "zhe.breakout.01",
         "text": "破了？先別開香檳，很多突破只負責吸引目光。",
         "tags": [
-          "skeptic"
-        ]
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "zhe.breakout.02",
         "text": "{groupName}都看見的突破，通常不便宜。",
         "tags": [
           "skeptic",
-          "group_name"
-        ]
+          "group_name",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "zhe.breakout.03",
         "text": "它穿過去了，我比較想知道誰在追、誰在倒貨。",
         "tags": [
-          "skeptic"
-        ]
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "zhe.breakout.04",
         "text": "向上突破最常見的結局，是把追價的人留在上面。",
         "tags": [
           "up",
-          "skeptic"
-        ]
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "zhe.breakout.05",
         "text": "跌破也很會演，先嚇下車，再拉回去。",
         "tags": [
           "down",
-          "skeptic"
-        ]
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "zhe.breakout.06",
         "text": "我承認它破了，但我還沒承認它會走遠。",
         "tags": [
-          "skeptic"
-        ]
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "zhe.breakout.07",
         "text": "突破警報響了。阿凱的手也響了。",
         "tags": [
-          "banter"
-        ]
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "zhe.breakout.08",
         "text": "娜娜說吉時到了。我比較想知道誰在出貨。",
         "tags": [
-          "banter"
-        ]
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.breakout.09",
+        "text": "破了？先別開香檳。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.breakout.10",
+        "text": "全場都看見的那一根，通常不便宜。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.breakout.11",
+        "text": "它出去了。我先看誰在追。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.breakout.12",
+        "text": "突破警報響了，陷阱也醒了。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       }
     ],
     "nana": [
@@ -376,60 +765,124 @@
         "text": "破了！一定是我剛剛許願成功。",
         "tags": [
           "up",
-          "luck"
-        ]
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "nana.breakout.02",
         "text": "它衝出去了，我的硬幣果然沒騙我。",
         "tags": [
-          "luck"
-        ]
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "nana.breakout.03",
         "text": "區間被打破，我覺得是吉時到了。",
         "tags": [
-          "luck"
-        ]
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "nana.breakout.04",
         "text": "往下貫穿？那我要把吊飾翻面重新許願。",
         "tags": [
           "down",
-          "luck"
-        ]
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "nana.breakout.05",
         "text": "突破好突然，我還沒來得及問運氣。",
         "tags": [
-          "luck"
-        ]
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "nana.breakout.06",
         "text": "哇它過去了，我決定相信今天的手氣。",
         "tags": [
           "up",
-          "luck"
-        ]
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "nana.breakout.07",
         "text": "先別跟我講量，我現在只想知道這算不算好運。",
         "tags": [
           "luck",
-          "banter"
-        ]
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "nana.breakout.08",
         "text": "這一根好有戲，像抽到隱藏款。",
         "tags": [
-          "luck"
-        ]
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.breakout.09",
+        "text": "哇它衝出去了！我的籤有在上班！",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.breakout.10",
+        "text": "這一根好閃，我心跳漏一拍。",
+        "tags": [
+          "emotion",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.breakout.11",
+        "text": "圖突然炸開，我差點叫出來。",
+        "tags": [
+          "emotion",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.breakout.12",
+        "text": "突破了嗎？我先握緊吊飾。",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       }
     ],
     "guan": [
@@ -437,58 +890,122 @@
         "id": "guan.breakout.01",
         "text": "有人看到突破。請分開講：看到什麼、擔心什麼。",
         "tags": [
-          "host"
-        ]
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "guan.breakout.02",
         "text": "突破是事件，不是命令。",
         "tags": [
-          "host"
-        ]
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "guan.breakout.03",
         "text": "先確認是向上還是向下，再聽各方理由。",
         "tags": [
-          "host"
-        ]
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "guan.breakout.04",
         "text": "{groupName}可以興奮，但不要把興奮傳成催促。",
         "tags": [
           "host",
-          "group_name"
-        ]
+          "group_name",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "guan.breakout.05",
         "text": "請用練習的方式處理：條件、風險、出場。",
         "tags": [
-          "host"
-        ]
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "guan.breakout.06",
         "text": "突破後最容易意見分裂，這正好拿來練。",
         "tags": [
-          "host"
-        ]
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "guan.breakout.07",
         "text": "先讓下一根走完，再決定要不要改看法。",
         "tags": [
-          "host"
-        ]
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       },
       {
         "id": "guan.breakout.08",
         "text": "記住，看到突破的人不一定要立刻動作。",
         "tags": [
-          "host"
-        ]
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.breakout.09",
+        "text": "關鍵一根出現。先看，再決定。",
+        "tags": [
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.breakout.10",
+        "text": "圖上這一擊很重，討論可以熱，催單不行。",
+        "tags": [
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.breakout.11",
+        "text": "這一擊是事件，不是下單命令。",
+        "tags": [
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.breakout.12",
+        "text": "先讓下一根走完，再改看法。",
+        "tags": [
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
       }
     ]
   }

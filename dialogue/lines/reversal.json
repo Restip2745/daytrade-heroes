@@ -1,0 +1,505 @@
+{
+  "situation": "reversal",
+  "label": "反轉",
+  "lines": {
+    "kai": [
+      {
+        "id": "kai.reversal.01",
+        "text": "翻了！剛剛那波直接掉頭！",
+        "tags": [
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.reversal.02",
+        "text": "方向整個轉過來，我頭也跟著轉。",
+        "tags": [
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.reversal.03",
+        "text": "這不是回檔，這是翻面！",
+        "tags": [
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.reversal.04",
+        "text": "它突然反向加速，我差點沒坐穩。",
+        "tags": [
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.reversal.05",
+        "text": "剛才還在衝，現在整段倒回去。",
+        "tags": [
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.reversal.06",
+        "text": "這一轉好狠，圖都換邊了。",
+        "tags": [
+          "eager",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "lin": [
+      {
+        "id": "lin.reversal.01",
+        "text": "方向反轉。先檢查原本的停損還在不在。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.reversal.02",
+        "text": "反轉來了。不要用舊理由硬抱。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.reversal.03",
+        "text": "翻面時最容易凹單，先停。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.reversal.04",
+        "text": "這根把前一段否定了，部位要重算。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.reversal.05",
+        "text": "反轉不是報復的邀請。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.reversal.06",
+        "text": "先承認結構變了，再談下一筆。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "yu": [
+      {
+        "id": "yu.reversal.01",
+        "text": "它怎麼突然往回走了？",
+        "tags": [
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.reversal.02",
+        "text": "剛剛還往上，現在整段掉下來。",
+        "tags": [
+          "confused",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.reversal.03",
+        "text": "這算反轉嗎？我有點看不懂。",
+        "tags": [
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.reversal.04",
+        "text": "圖突然換方向，我心跳也換方向。",
+        "tags": [
+          "nervous",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.reversal.05",
+        "text": "反轉好可怕，我剛剛才看懂前一段。",
+        "tags": [
+          "nervous",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.reversal.06",
+        "text": "我是不是又慢了半拍？",
+        "tags": [
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "zhou": [
+      {
+        "id": "zhou.reversal.01",
+        "text": "轉了。急什麼，先看它轉得乾不乾淨。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.reversal.02",
+        "text": "反轉要有量，沒量的翻面我先當晃。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.reversal.03",
+        "text": "剛剛那波結束了，新的一段才開始。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.reversal.04",
+        "text": "年輕人看到翻面就想追，我先看回測。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.reversal.05",
+        "text": "方向變了，舊劇本可以撕掉。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.reversal.06",
+        "text": "先讓它轉完，再決定要不要跟。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "mei": [
+      {
+        "id": "mei.reversal.01",
+        "text": "擺動高低點被破壞，反轉條件出現。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.reversal.02",
+        "text": "短均線交叉，方向訊號轉弱或轉強。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.reversal.03",
+        "text": "前一段趨勢結構失效。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.reversal.04",
+        "text": "反轉當根量能高於均值。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.reversal.05",
+        "text": "價格重新站回或跌破關鍵均線。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.reversal.06",
+        "text": "我把反轉點標出來，後續用它當分界。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "zhe": [
+      {
+        "id": "zhe.reversal.01",
+        "text": "翻了。剛剛喊到底的人呢？",
+        "tags": [
+          "skeptic",
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.reversal.02",
+        "text": "市場又換臉了，劇本不要背太熟。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.reversal.03",
+        "text": "反轉最會懲罰剛剛最有自信的人。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.reversal.04",
+        "text": "它掉頭了。我先看誰還在用舊理由。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.reversal.05",
+        "text": "恭喜看到反轉。下一題是你有沒有下車。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.reversal.06",
+        "text": "圖一翻臉，{groupName}就開始重新站隊。",
+        "tags": [
+          "skeptic",
+          "banter",
+          "key_moment",
+          "overlay",
+          "group_name"
+        ],
+        "overlay": true
+      }
+    ],
+    "nana": [
+      {
+        "id": "nana.reversal.01",
+        "text": "它掉頭了！我的硬幣也跟著翻面。",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.reversal.02",
+        "text": "剛剛還順，現在整段不對了。",
+        "tags": [
+          "emotion",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.reversal.03",
+        "text": "反轉好突然，我差點把吊飾捏斷。",
+        "tags": [
+          "emotion",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.reversal.04",
+        "text": "圖換邊了，我要重新許願。",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.reversal.05",
+        "text": "這一轉好戲劇，我完全沒準備。",
+        "tags": [
+          "emotion",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.reversal.06",
+        "text": "手氣剛剛還在，現在像請假。",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "guan": [
+      {
+        "id": "guan.reversal.01",
+        "text": "反轉出現。先分開講：看到什麼、原本理由還在不在。",
+        "tags": [
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.reversal.02",
+        "text": "方向變了，舊討論可以放下。",
+        "tags": [
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.reversal.03",
+        "text": "關鍵翻面，不要互相指責。",
+        "tags": [
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.reversal.04",
+        "text": "先確認這是反轉，還是一次深回檔。",
+        "tags": [
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.reversal.05",
+        "text": "圖上這一轉很重，決定仍由操作的人做。",
+        "tags": [
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.reversal.06",
+        "text": "反轉後請重寫理由，不要沿用上一句。",
+        "tags": [
+          "host",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ]
+  }
+}
