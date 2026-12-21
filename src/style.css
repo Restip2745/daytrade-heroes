@@ -216,6 +216,15 @@ body {
   font-size: 11px;
 }
 
+.phone.decision-anime #reveal-panel,
+.phone.decision-anime #calls-panel {
+  opacity: 0.42;
+}
+
+.decision-slash {
+  display: none;
+}
+
 .phone.decision-live .actions {
   gap: 6px;
   padding: 8px;
@@ -832,27 +841,51 @@ button.primary {
 }
 
 .phone.decision-anime .actions {
-  margin: 0 -12px calc(-12px - env(safe-area-inset-bottom));
-  padding: 18px 16px calc(12px + env(safe-area-inset-bottom));
-  gap: 6px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 42;
+  margin: 0;
+  padding: 78px 10px calc(12px + env(safe-area-inset-bottom));
+  gap: 8px;
+  overflow: visible;
   border: 0;
   border-radius: 0;
-  background:
-    linear-gradient(180deg, rgba(18, 8, 28, 0.12), rgba(12, 6, 20, 0.97) 16%),
-    linear-gradient(135deg, #3d184c, #140c22 58%, #1a1028);
-  clip-path: polygon(0 22px, 14% 0, 36% 14px, 100% 0, 100% 100%, 0 100%);
-  box-shadow: 0 -18px 40px rgba(232, 195, 106, 0.2);
+  background: transparent;
+  box-shadow: none;
   font-family: "CutIn Sans", "Noto Sans TC", sans-serif;
 }
 
 .phone.decision-anime .actions::before {
   content: "";
   position: absolute;
-  left: 10%;
-  right: 8%;
-  top: 12px;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, var(--gold), #fff3c4, var(--gold), transparent);
+  left: -28px;
+  right: -28px;
+  top: 18px;
+  bottom: -24px;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(255, 92, 122, 0.18), transparent 28%),
+    linear-gradient(128deg, #7a245f 0%, #2a1038 38%, #120816 100%);
+  transform: skewY(-8deg);
+  transform-origin: left top;
+  box-shadow: 0 -18px 36px rgba(0, 0, 0, 0.45);
+}
+
+.phone.decision-anime .decision-slash {
+  display: block;
+  position: absolute;
+  left: -18px;
+  right: -18px;
+  top: 28px;
+  height: 16px;
+  transform: rotate(-8deg);
+  background: linear-gradient(90deg, #ff4d6d, #ffe08a 28%, #fff8dc 50%, #ffe08a 72%, #ff4d6d);
+  box-shadow:
+    0 0 18px rgba(255, 214, 120, 0.9),
+    0 8px 0 rgba(255, 77, 109, 0.35);
+  pointer-events: none;
 }
 
 .phone.decision-anime .action-label,
@@ -860,19 +893,46 @@ button.primary {
   font-family: "CutIn Kai", "Noto Sans TC", sans-serif;
 }
 
-.phone.decision-anime .action-label {
+.phone.decision-anime #action-hint {
+  margin: 0 8px 0 18px;
+  color: #ffe9b0;
   font-size: 15px;
-  letter-spacing: 0.12em;
+  transform: rotate(-2deg);
+  text-shadow: 0 2px 0 #140c22, 0 0 12px #140c22;
+}
+
+.phone.decision-anime .action-label {
+  margin-left: 10px;
+  color: #fff3c4;
+  font-size: 22px;
+  letter-spacing: 0.16em;
+  transform: rotate(-3deg);
+  text-shadow: 0 2px 0 #140c22, 0 0 14px rgba(232, 195, 106, 0.45);
+}
+
+.phone.decision-anime .row {
+  margin: 0 -6px;
+  gap: 10px;
 }
 
 .phone.decision-anime .actions button {
-  transform: skewX(-6deg);
-  border-radius: 4px 16px 4px 16px;
+  min-height: 54px;
+  transform: skewX(-14deg) rotate(-1.5deg);
+  border-radius: 2px 18px 2px 18px;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.28);
 }
 
 .phone.decision-anime .actions button > * {
   display: block;
-  transform: skewX(6deg);
+  transform: skewX(14deg);
+}
+
+.phone.decision-anime .think-chat {
+  margin: 2px 14px 0;
+  min-height: 36px;
+  transform: rotate(-1.5deg);
+  border-style: solid;
+  background: rgba(20, 12, 34, 0.35);
 }
 
 .member .avatar {

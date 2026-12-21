@@ -73,6 +73,7 @@ app.innerHTML = `
       <section class="chat" id="chat"></section>
     </div>
     <section class="actions hidden" id="actions">
+      <div class="decision-slash" aria-hidden="true"></div>
       <div class="muted" id="action-hint">播放中，先看盤。</div>
       <div class="action-block" id="guess-block">
         <div class="action-label">預測方向</div>
