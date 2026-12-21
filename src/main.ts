@@ -21,10 +21,12 @@ import { createChartGame, type PlayScene } from "./scenes/PlayScene";
 import { instrumentLabel, maskSessionDate, money, moneyExact, pct, pctFromPnl, px, quotePx, quoteSize, shares, signed, signedExact } from "./ui/format";
 import { cutInEmotion } from "./game/emotion";
 import { escapeCutInHtml, wrapCutInLineBy } from "./game/cutInWrap";
+import { drawIndicatorPane, indicatorReadout, type IndicatorFlags } from "./ui/indicatorPane";
 
 const catalog = createIexCatalog();
 const effects = createPresentationEffects();
 let art: ArtHook = createPlaceholderArt();
+const indicatorFlags: IndicatorFlags = { kd: false, rsi: false, macd: false };
 
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("missing #app");
@@ -57,6 +59,15 @@ app.innerHTML = `
     </section>
     <div id="play-ui" class="hidden">
       <div class="chart-wrap" id="chart"></div>
+      <div class="indicator-bar" id="indicator-bar">
+        <button type="button" data-indicator="kd" aria-pressed="false">KD</button>
+        <button type="button" data-indicator="rsi" aria-pressed="false">RSI</button>
+        <button type="button" data-indicator="macd" aria-pressed="false">MACD</button>
+      </div>
+      <section class="indicator-pane hidden" id="indicator-pane">
+        <canvas id="indicator-canvas"></canvas>
+        <div class="indicator-readout" id="indicator-readout"></div>
+      </section>
       <section class="stats" id="stats"></section>
       <section class="panel" id="tape-panel">
         <h2>成交</h2>
@@ -118,6 +129,10 @@ const actionsEl = $("#actions");
 const resultEl = $("#result");
 const thoughtEl = $("#thought-screen");
 const chartEl = $("#chart");
+const indicatorBar = $("#indicator-bar");
+const indicatorPane = $("#indicator-pane");
+const indicatorCanvas = $("#indicator-canvas") as HTMLCanvasElement;
+const indicatorReadoutEl = $("#indicator-readout");
 const phasePill = $("#phase-pill");
 const instrumentEl = $("#instrument");
 const statsEl = $("#stats");
@@ -244,6 +259,32 @@ function liveCandle(snapshot: SessionSnapshot): SessionSnapshot["playingCandle"]
 
 function sessionVolume(snapshot: SessionSnapshot): number {
   return snapshot.revealed.reduce((sum, candle) => sum + candle.v, 0);
+}
+
+function renderIndicators(snapshot: SessionSnapshot): void {
+  const anyOn = indicatorFlags.kd || indicatorFlags.rsi || indicatorFlags.macd;
+  phoneEl.classList.toggle("indicator-on", anyOn);
+  indicatorPane.classList.toggle("hidden", !anyOn);
+  indicatorBar.querySelectorAll("button").forEach((button) => {
+    const key = button.getAttribute("data-indicator") as keyof IndicatorFlags | null;
+    const on = Boolean(key && indicatorFlags[key]);
+    button.classList.toggle("on", on);
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  chartEl.dataset.indicators = (["kd", "rsi", "macd"] as const)
+    .filter((key) => indicatorFlags[key])
+    .join(",");
+  if (!anyOn) {
+    indicatorReadoutEl.textContent = "";
+    return;
+  }
+  indicatorReadoutEl.textContent = indicatorReadout(snapshot.revealed, indicatorFlags);
+  drawIndicatorPane(
+    indicatorCanvas,
+    snapshot.revealed,
+    indicatorFlags,
+    snapshot.phase === "decision",
+  );
 }
 
 function renderStats(snapshot: SessionSnapshot): void {
@@ -755,6 +796,7 @@ function render(snapshot: SessionSnapshot): void {
   chart?.scene.applySnapshot(snapshot);
   chartEl.dataset.forecast = snapshot.forecast?.guess ?? "";
   renderMoment(snapshot);
+  renderIndicators(snapshot);
   renderStats(snapshot);
   renderTape(snapshot);
   renderReveal(snapshot);
@@ -855,6 +897,14 @@ async function boot(): Promise<void> {
 
   thinkAgainBtn.addEventListener("click", () => {
     decisionView = "decide";
+    render(engine.snapshot());
+  });
+
+  indicatorBar.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement).closest("button");
+    const key = button?.getAttribute("data-indicator") as keyof IndicatorFlags | null;
+    if (!key || !(key in indicatorFlags)) return;
+    indicatorFlags[key] = !indicatorFlags[key];
     render(engine.snapshot());
   });
 
