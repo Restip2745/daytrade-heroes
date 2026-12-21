@@ -1,0 +1,474 @@
+{
+  "situation": "fakeout",
+  "label": "假突破",
+  "lines": {
+    "kai": [
+      {
+        "id": "kai.fakeout.01",
+        "text": "可惡，剛剛那根是騙人的，又縮回來了。",
+        "tags": [
+          "angry"
+        ]
+      },
+      {
+        "id": "kai.fakeout.02",
+        "text": "我差點跟上，還好它自己露餡。",
+        "tags": [
+          "relief"
+        ]
+      },
+      {
+        "id": "kai.fakeout.03",
+        "text": "假的啦，衝出去又被打回區間。",
+        "tags": [
+          "angry"
+        ]
+      },
+      {
+        "id": "kai.fakeout.04",
+        "text": "這突破撐不到兩根，太假了。",
+        "tags": [
+          "angry"
+        ]
+      },
+      {
+        "id": "kai.fakeout.05",
+        "text": "上面沒人接，一下子就掉回來。",
+        "tags": [
+          "up"
+        ]
+      },
+      {
+        "id": "kai.fakeout.06",
+        "text": "下面也沒守住賣壓，跌破又被拉回。",
+        "tags": [
+          "down"
+        ]
+      },
+      {
+        "id": "kai.fakeout.07",
+        "text": "被耍了，早知道再等一根。",
+        "tags": [
+          "regret"
+        ]
+      },
+      {
+        "id": "kai.fakeout.08",
+        "text": "這種來回最煩，害我熱血一半。",
+        "tags": [
+          "angry"
+        ]
+      }
+    ],
+    "lin": [
+      {
+        "id": "lin.fakeout.01",
+        "text": "假突破最傷的是追價後沒停損。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.fakeout.02",
+        "text": "收回區間了，原本的突破理由失效。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.fakeout.03",
+        "text": "若已進場，現在該檢查停損有沒有被碰到。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.fakeout.04",
+        "text": "這種走法提醒我們：條件消失就要降風險。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.fakeout.05",
+        "text": "假突破後常見加速反向，部位要更小心。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.fakeout.06",
+        "text": "不要為了扳回假突破的面子再加一筆。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.fakeout.07",
+        "text": "先承認看錯，比凹單便宜。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.fakeout.08",
+        "text": "下次同類訊號，等收盤確認會比較乾淨。",
+        "tags": [
+          "risk"
+        ]
+      }
+    ],
+    "yu": [
+      {
+        "id": "yu.fakeout.01",
+        "text": "咦，它又回來了？那剛剛算什麼？",
+        "tags": [
+          "question"
+        ]
+      },
+      {
+        "id": "yu.fakeout.02",
+        "text": "我剛剛真的以為要起飛了……",
+        "tags": [
+          "confused"
+        ]
+      },
+      {
+        "id": "yu.fakeout.03",
+        "text": "假突破好可怕，我完全分不出來。",
+        "tags": [
+          "nervous"
+        ]
+      },
+      {
+        "id": "yu.fakeout.04",
+        "text": "所以我剛才沒動，是不是反而比較好？",
+        "tags": [
+          "question"
+        ]
+      },
+      {
+        "id": "yu.fakeout.05",
+        "text": "它騙上去又摔回來，我心跳漏一拍。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "yu.fakeout.06",
+        "text": "跌破又拉回，我更亂了。",
+        "tags": [
+          "confused"
+        ]
+      },
+      {
+        "id": "yu.fakeout.07",
+        "text": "以後我是不是都要再等一下才相信？",
+        "tags": [
+          "question"
+        ]
+      },
+      {
+        "id": "yu.fakeout.08",
+        "text": "原來突破也會收回去，我學到了。",
+        "tags": [
+          "learn"
+        ]
+      }
+    ],
+    "zhou": [
+      {
+        "id": "zhou.fakeout.01",
+        "text": "看吧，沒站穩的突破，多半是來收學費的。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.fakeout.02",
+        "text": "刺出去又收回，這就是我要等的原因。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.fakeout.03",
+        "text": "假突破不可怕，可怕的是你已經追進去。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.fakeout.04",
+        "text": "量不夠的突破，我本來就不信。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "zhou.fakeout.05",
+        "text": "它回區間了，盤整可能還沒結束。",
+        "tags": [
+          "flat"
+        ]
+      },
+      {
+        "id": "zhou.fakeout.06",
+        "text": "這種騙線我看很多年了，還是會出現。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.fakeout.07",
+        "text": "先別急著反向做，假突破後也常再磨一段。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.fakeout.08",
+        "text": "市場最愛懲罰搶第一口的人。",
+        "tags": [
+          "patient"
+        ]
+      }
+    ],
+    "mei": [
+      {
+        "id": "mei.fakeout.01",
+        "text": "價格回到區間內，突破條件取消。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.fakeout.02",
+        "text": "突破當根後續量能衰退，延續性不足。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.fakeout.03",
+        "text": "上影線過長，收盤未能守住前高。",
+        "tags": [
+          "up",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.fakeout.04",
+        "text": "下影線過長，收盤重新站回支撐上方。",
+        "tags": [
+          "down",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.fakeout.05",
+        "text": "假突破後，原區間上下緣重新有效。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.fakeout.06",
+        "text": "我把剛才的突破標記改為失敗。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.fakeout.07",
+        "text": "收回速度很快，顯示反向流動性充足。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.fakeout.08",
+        "text": "下一觀察點回到區間中軸與邊界。",
+        "tags": [
+          "data"
+        ]
+      }
+    ],
+    "zhe": [
+      {
+        "id": "zhe.fakeout.01",
+        "text": "我就說吧，這突破聞起來就很便宜。",
+        "tags": [
+          "skeptic",
+          "smug"
+        ]
+      },
+      {
+        "id": "zhe.fakeout.02",
+        "text": "歡迎回來，追價旅行團。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.fakeout.03",
+        "text": "假突破本人到場，掌聲可以停了。",
+        "tags": [
+          "skeptic",
+          "smug"
+        ]
+      },
+      {
+        "id": "zhe.fakeout.04",
+        "text": "它出去晃一圈，專門接那些等不及的人。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.fakeout.05",
+        "text": "向上假突破負責收多，向下假突破負責收空。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.fakeout.06",
+        "text": "看，市場又發了一次免費教材。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.fakeout.07",
+        "text": "我不是神，我只是比較不愛排隊追。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.fakeout.08",
+        "text": "下次再全員喊突破，記得先看它回不回得來。",
+        "tags": [
+          "skeptic"
+        ]
+      }
+    ],
+    "nana": [
+      {
+        "id": "nana.fakeout.01",
+        "text": "啊？怎麼又回來了！我剛剛超緊張。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.fakeout.02",
+        "text": "假的喔……我心情被它耍了一輪。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.fakeout.03",
+        "text": "衝出去又摔回來，我整個人都空了。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.fakeout.04",
+        "text": "還好我沒衝動，不然現在一定很懊惱。",
+        "tags": [
+          "relief"
+        ]
+      },
+      {
+        "id": "nana.fakeout.05",
+        "text": "這種走法最討厭，給希望又收回去。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.fakeout.06",
+        "text": "我剛剛真的相信了，現在有點生氣。",
+        "tags": [
+          "angry"
+        ]
+      },
+      {
+        "id": "nana.fakeout.07",
+        "text": "假突破比直接跌還折磨人。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.fakeout.08",
+        "text": "好啦，我承認我被騙到表情管理失敗。",
+        "tags": [
+          "emotion"
+        ]
+      }
+    ],
+    "guan": [
+      {
+        "id": "guan.fakeout.01",
+        "text": "這次突破沒站住。把它當成教材，不要當成仇。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.fakeout.02",
+        "text": "假突破出現時，先檢查有沒有人已經進場。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.fakeout.03",
+        "text": "看法錯了可以改，重點是有沒有按規則處理。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.fakeout.04",
+        "text": "請不要互相嘲笑，假突破本來就難辨。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.fakeout.05",
+        "text": "收回區間後，原本的討論要重來。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.fakeout.06",
+        "text": "這就是為什麼我們要求先講失效條件。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.fakeout.07",
+        "text": "練習的價值就在這裡：被騙一次，下次慢一點。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.fakeout.08",
+        "text": "好，情緒放下，繼續看下一段。",
+        "tags": [
+          "host"
+        ]
+      }
+    ]
+  }
+}

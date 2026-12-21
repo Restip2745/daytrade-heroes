@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Daytrade Heroes dialogue bank",
+  "type": "object",
+  "required": ["situation", "label", "lines"],
+  "properties": {
+    "situation": {
+      "type": "string",
+      "enum": [
+        "session_start",
+        "trend",
+        "breakout",
+        "fakeout",
+        "hesitation",
+        "buy",
+        "sell",
+        "profit",
+        "loss",
+        "end_of_day",
+        "reply"
+      ]
+    },
+    "label": { "type": "string" },
+    "lines": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "text"],
+          "properties": {
+            "id": { "type": "string" },
+            "text": { "type": "string" },
+            "tags": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "to": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,491 @@
+{
+  "situation": "breakout",
+  "label": "突破",
+  "lines": {
+    "kai": [
+      {
+        "id": "kai.breakout.01",
+        "text": "前高破了！這根有把上面吃掉！",
+        "tags": [
+          "up",
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.breakout.02",
+        "text": "衝出來了，再等回檔可能就沒位置。",
+        "tags": [
+          "up",
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.breakout.03",
+        "text": "壓力被掀開了，我整個人都醒了。",
+        "tags": [
+          "up",
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.breakout.04",
+        "text": "往下貫穿了，支撐沒守住！",
+        "tags": [
+          "down",
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.breakout.05",
+        "text": "這根直接打穿，空方接手得很乾脆。",
+        "tags": [
+          "down"
+        ]
+      },
+      {
+        "id": "kai.breakout.06",
+        "text": "區間被打破了，終於不再磨。",
+        "tags": [
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.breakout.07",
+        "text": "突破當下最熱，我手已經放在旁邊了。",
+        "tags": [
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.breakout.08",
+        "text": "它離開盤整區了，這才像要做事。",
+        "tags": [
+          "eager"
+        ]
+      }
+    ],
+    "lin": [
+      {
+        "id": "lin.breakout.01",
+        "text": "突破可以看，但停損要放在突破失敗的位置。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.breakout.02",
+        "text": "先確認是收盤站上，還是只有影線刺過去。",
+        "tags": [
+          "risk",
+          "data"
+        ]
+      },
+      {
+        "id": "lin.breakout.03",
+        "text": "向上突破後，追價前先算這筆最多虧多少。",
+        "tags": [
+          "up",
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.breakout.04",
+        "text": "向下跌破時，不要因為跌深就急著接。",
+        "tags": [
+          "down",
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.breakout.05",
+        "text": "突破不是免死金牌，失敗就要認。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.breakout.06",
+        "text": "若要跟突破，部位要比平常更小。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.breakout.07",
+        "text": "剛突破最容易滑價，別用情緒下單。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.breakout.08",
+        "text": "我接受突破，但不接受沒有出場計畫的突破。",
+        "tags": [
+          "risk"
+        ]
+      }
+    ],
+    "yu": [
+      {
+        "id": "yu.breakout.01",
+        "text": "它真的過去了嗎？我怕下一根又縮回來。",
+        "tags": [
+          "question"
+        ]
+      },
+      {
+        "id": "yu.breakout.02",
+        "text": "大家都在說突破，我該相信哪一種？",
+        "tags": [
+          "question"
+        ]
+      },
+      {
+        "id": "yu.breakout.03",
+        "text": "前高被穿過了……這樣就可以算成功嗎？",
+        "tags": [
+          "up",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.breakout.04",
+        "text": "跌破支撐了，我是不是不該再等反彈？",
+        "tags": [
+          "down",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.breakout.05",
+        "text": "突破好突然，我還沒想好要不要動。",
+        "tags": [
+          "nervous"
+        ]
+      },
+      {
+        "id": "yu.breakout.06",
+        "text": "如果這是真的，我現在才看懂會不會太晚？",
+        "tags": [
+          "question"
+        ]
+      },
+      {
+        "id": "yu.breakout.07",
+        "text": "我看到它離開區間了，可是我還是猶豫。",
+        "tags": [
+          "hesitate"
+        ]
+      },
+      {
+        "id": "yu.breakout.08",
+        "text": "突破的時候好吵，我需要有人講慢一點。",
+        "tags": [
+          "nervous"
+        ]
+      }
+    ],
+    "zhou": [
+      {
+        "id": "zhou.breakout.01",
+        "text": "破是破了，我還要看它能不能站穩。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.breakout.02",
+        "text": "真突破會有人追，也會有人回補，量要跟上。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "zhou.breakout.03",
+        "text": "只刺一下就縮回，那不叫突破，叫試探。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.breakout.04",
+        "text": "向上突破後，我比較想等回測，不愛追第一口。",
+        "tags": [
+          "up",
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.breakout.05",
+        "text": "向下跌破也一樣，先看賣壓是否持續。",
+        "tags": [
+          "down",
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.breakout.06",
+        "text": "區間破了只是開始，後面才決定真假。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.breakout.07",
+        "text": "年輕人看到破就衝，我看到破先數三根。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.breakout.08",
+        "text": "突破當下最吵，我反而把音量關小。",
+        "tags": [
+          "patient"
+        ]
+      }
+    ],
+    "mei": [
+      {
+        "id": "mei.breakout.01",
+        "text": "收盤價站上前高，突破條件初步成立。",
+        "tags": [
+          "up",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.breakout.02",
+        "text": "突破當根量能高於前五根均量。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.breakout.03",
+        "text": "價格跌破區間下緣，且低點續創新低。",
+        "tags": [
+          "down",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.breakout.04",
+        "text": "前高由壓力轉為觀察支撐，等待回測。",
+        "tags": [
+          "up",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.breakout.05",
+        "text": "若下一根收回區間內，突破有效性下降。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.breakout.06",
+        "text": "向上突破幅度已超過近期平均波動。",
+        "tags": [
+          "up",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.breakout.07",
+        "text": "跌破後反彈未回到原支撐上方。",
+        "tags": [
+          "down",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.breakout.08",
+        "text": "我把突破價標出來，後續用它當分界。",
+        "tags": [
+          "data"
+        ]
+      }
+    ],
+    "zhe": [
+      {
+        "id": "zhe.breakout.01",
+        "text": "破了？先別開香檳，很多突破只負責吸引目光。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.breakout.02",
+        "text": "全群都看見的突破，通常不便宜。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.breakout.03",
+        "text": "它穿過去了，我比較想知道誰在追、誰在倒貨。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.breakout.04",
+        "text": "向上突破最常見的結局，是把追價的人留在上面。",
+        "tags": [
+          "up",
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.breakout.05",
+        "text": "跌破也很會演，先嚇下車，再拉回去。",
+        "tags": [
+          "down",
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.breakout.06",
+        "text": "我承認它破了，但我還沒承認它會走遠。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.breakout.07",
+        "text": "突破警報響了。我的第一反應是檢查陷阱。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.breakout.08",
+        "text": "恭喜看到突破。下一題是：你買在誰的出場點？",
+        "tags": [
+          "skeptic"
+        ]
+      }
+    ],
+    "nana": [
+      {
+        "id": "nana.breakout.01",
+        "text": "哇它真的衝出去了！我差點叫出來。",
+        "tags": [
+          "up",
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.breakout.02",
+        "text": "突破這一刻好刺激，我手心全是汗。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.breakout.03",
+        "text": "它離開那個悶區間了，我終於能呼吸。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.breakout.04",
+        "text": "往下破的時候我整個人縮了一下。",
+        "tags": [
+          "down",
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.breakout.05",
+        "text": "好快，快到我還沒準備好情緒。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.breakout.06",
+        "text": "看到突破我會興奮，興奮完又開始怕。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.breakout.07",
+        "text": "它真的過去了耶，我眼睛都亮了。",
+        "tags": [
+          "up",
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.breakout.08",
+        "text": "這一根好有戲，我完全移不開視線。",
+        "tags": [
+          "emotion"
+        ]
+      }
+    ],
+    "guan": [
+      {
+        "id": "guan.breakout.01",
+        "text": "有人看到突破。請分開講：看到什麼、擔心什麼。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.breakout.02",
+        "text": "突破是事件，不是命令。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.breakout.03",
+        "text": "先確認是向上還是向下，再聽各方理由。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.breakout.04",
+        "text": "群組可以興奮，但不要把興奮傳成催促。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.breakout.05",
+        "text": "請用練習的方式處理：條件、風險、出場。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.breakout.06",
+        "text": "突破後最容易意見分裂，這正好拿來練。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.breakout.07",
+        "text": "先讓下一根走完，再決定要不要改看法。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.breakout.08",
+        "text": "記住，看到突破的人不一定要立刻動作。",
+        "tags": [
+          "host"
+        ]
+      }
+    ]
+  }
+}

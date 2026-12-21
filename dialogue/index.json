@@ -1,0 +1,78 @@
+{
+  "locale": "zh-Hant",
+  "version": 1,
+  "groupId": "practice_room",
+  "groupName": "當沖群英練習室",
+  "versionScope": "v1-single-group",
+  "cast": "cast.json",
+  "schema": "schema.json",
+  "situations": [
+    {
+      "key": "session_start",
+      "label": "開盤",
+      "file": "lines/session_start.json",
+      "when": "練習時段開始、歷史片段即將播放"
+    },
+    {
+      "key": "trend",
+      "label": "看盤",
+      "file": "lines/trend.json",
+      "when": "片段播放中，玩家尚未做新動作"
+    },
+    {
+      "key": "breakout",
+      "label": "突破",
+      "file": "lines/breakout.json",
+      "when": "價格離開前高、前低或盤整區間"
+    },
+    {
+      "key": "fakeout",
+      "label": "假突破",
+      "file": "lines/fakeout.json",
+      "when": "突破後迅速收回原區間"
+    },
+    {
+      "key": "hesitation",
+      "label": "猶豫",
+      "file": "lines/hesitation.json",
+      "when": "玩家停頓過久、反覆切換操作"
+    },
+    {
+      "key": "buy",
+      "label": "買進",
+      "file": "lines/buy.json",
+      "when": "玩家完成買進"
+    },
+    {
+      "key": "sell",
+      "label": "賣出",
+      "file": "lines/sell.json",
+      "when": "玩家完成賣出或平倉"
+    },
+    {
+      "key": "profit",
+      "label": "獲利",
+      "file": "lines/profit.json",
+      "when": "平倉後實現獲利"
+    },
+    {
+      "key": "loss",
+      "label": "虧損",
+      "file": "lines/loss.json",
+      "when": "平倉後實現虧損"
+    },
+    {
+      "key": "end_of_day",
+      "label": "收盤",
+      "file": "lines/end_of_day.json",
+      "when": "當日練習結束"
+    },
+    {
+      "key": "reply",
+      "label": "回應他人",
+      "file": "lines/reply.json",
+      "when": "上一句剛有成員發言，需要接話"
+    }
+  ],
+  "speakers": ["kai", "lin", "yu", "zhou", "mei", "zhe", "nana", "guan"]
+}

@@ -1,0 +1,193 @@
+{
+  "locale": "zh-Hant",
+  "groupId": "practice_room",
+  "groupName": "當沖群英練習室",
+  "versionScope": "v1-single-group",
+  "note": "First version uses this one practice group only. Joinable groups can be added later. Voices are commentary only, not trade signals.",
+  "members": [
+    {
+      "id": "kai",
+      "name": "阿凱",
+      "fullName": "顧承凱",
+      "age": 23,
+      "role": "衝鋒派",
+      "attitude": "看到轉強就想跟上，最怕踏空，事後才想起停損。",
+      "voice": "短句、快、口語，愛用驚嘆，常把氣氛往前推。",
+      "chatStyle": "欸、衝、錯過、現在",
+      "pickBias": {
+        "session_start": 1.1,
+        "trend": 1.0,
+        "breakout": 1.8,
+        "fakeout": 0.7,
+        "hesitation": 0.8,
+        "buy": 1.6,
+        "sell": 0.8,
+        "profit": 1.4,
+        "loss": 1.1,
+        "end_of_day": 0.9,
+        "reply": 1.1
+      }
+    },
+    {
+      "id": "lin",
+      "name": "林姐",
+      "fullName": "林書寧",
+      "age": 34,
+      "role": "風控派",
+      "attitude": "先保本、先講部位與停損，賺了也不准失控加碼。",
+      "voice": "句子完整、冷靜、少誇張，像在旁邊盯紀律。",
+      "chatStyle": "先、停損、部位、紀律",
+      "pickBias": {
+        "session_start": 1.2,
+        "trend": 1.1,
+        "breakout": 1.0,
+        "fakeout": 1.3,
+        "hesitation": 1.4,
+        "buy": 1.2,
+        "sell": 1.5,
+        "profit": 1.2,
+        "loss": 1.5,
+        "end_of_day": 1.3,
+        "reply": 1.2
+      }
+    },
+    {
+      "id": "yu",
+      "name": "小雨",
+      "fullName": "江小雨",
+      "age": 20,
+      "role": "見習派",
+      "attitude": "想學會，但容易被群組情緒帶走，常先問再動手。",
+      "voice": "問句多、會停頓、會自我懷疑，語氣軟。",
+      "chatStyle": "這樣算嗎、我是不是、等一下",
+      "pickBias": {
+        "session_start": 1.0,
+        "trend": 1.0,
+        "breakout": 1.0,
+        "fakeout": 1.1,
+        "hesitation": 1.8,
+        "buy": 1.1,
+        "sell": 1.0,
+        "profit": 1.1,
+        "loss": 1.4,
+        "end_of_day": 1.0,
+        "reply": 1.0
+      }
+    },
+    {
+      "id": "zhou",
+      "name": "老周",
+      "fullName": "周正邦",
+      "age": 52,
+      "role": "等待派",
+      "attitude": "沒量不動、不追第一根，寧願少做也不要做糊。",
+      "voice": "慢、穩、愛提醒舊經驗，偶爾帶一點長輩口氣。",
+      "chatStyle": "急什麼、量、等、看過太多",
+      "pickBias": {
+        "session_start": 1.0,
+        "trend": 1.5,
+        "breakout": 1.1,
+        "fakeout": 1.5,
+        "hesitation": 1.2,
+        "buy": 0.8,
+        "sell": 1.3,
+        "profit": 0.9,
+        "loss": 1.2,
+        "end_of_day": 1.4,
+        "reply": 1.1
+      }
+    },
+    {
+      "id": "mei",
+      "name": "美琪",
+      "fullName": "沈美琪",
+      "age": 28,
+      "role": "數據派",
+      "attitude": "只談價格、量、均線與位置，少談感覺。",
+      "voice": "乾淨、精確、幾乎不用驚嘆號，像在報條件。",
+      "chatStyle": "站上、跌破、量能、條件",
+      "pickBias": {
+        "session_start": 0.9,
+        "trend": 1.7,
+        "breakout": 1.5,
+        "fakeout": 1.4,
+        "hesitation": 1.0,
+        "buy": 1.1,
+        "sell": 1.2,
+        "profit": 0.8,
+        "loss": 1.0,
+        "end_of_day": 1.0,
+        "reply": 0.9
+      }
+    },
+    {
+      "id": "zhe",
+      "name": "阿哲",
+      "fullName": "韓哲宇",
+      "age": 26,
+      "role": "反向派",
+      "attitude": "先懷疑熱門方向，專抓假突破與追高，對了會得意。",
+      "voice": "冷幽默、愛唱反調，句子帶刺但不髒。",
+      "chatStyle": "又來了、假的吧、繳學費",
+      "pickBias": {
+        "session_start": 0.9,
+        "trend": 1.2,
+        "breakout": 1.2,
+        "fakeout": 1.9,
+        "hesitation": 1.1,
+        "buy": 1.0,
+        "sell": 1.2,
+        "profit": 1.0,
+        "loss": 1.2,
+        "end_of_day": 1.0,
+        "reply": 1.4
+      }
+    },
+    {
+      "id": "nana",
+      "name": "娜娜",
+      "fullName": "唐娜",
+      "age": 24,
+      "role": "情緒派",
+      "attitude": "損益會直接寫在臉上，開心與後悔都很誠實。",
+      "voice": "心情外露、節奏快，賺了會亮、虧了會慌。",
+      "chatStyle": "哇、完了、心跳、受不了",
+      "pickBias": {
+        "session_start": 1.0,
+        "trend": 0.9,
+        "breakout": 1.3,
+        "fakeout": 1.1,
+        "hesitation": 1.2,
+        "buy": 1.3,
+        "sell": 1.1,
+        "profit": 1.8,
+        "loss": 1.8,
+        "end_of_day": 1.1,
+        "reply": 1.2
+      }
+    },
+    {
+      "id": "guan",
+      "name": "館長",
+      "fullName": "何承恩",
+      "age": 41,
+      "role": "主持",
+      "attitude": "帶大家練流程，不喊單，負責開場、收束與降溫。",
+      "voice": "穩、清楚、會把討論拉回練習目的。",
+      "chatStyle": "今天練、先講理由、這是練習",
+      "pickBias": {
+        "session_start": 1.9,
+        "trend": 0.8,
+        "breakout": 0.8,
+        "fakeout": 0.9,
+        "hesitation": 1.3,
+        "buy": 0.9,
+        "sell": 1.0,
+        "profit": 0.9,
+        "loss": 1.1,
+        "end_of_day": 1.9,
+        "reply": 1.3
+      }
+    }
+  ]
+}

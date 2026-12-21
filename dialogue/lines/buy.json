@@ -1,0 +1,474 @@
+{
+  "situation": "buy",
+  "label": "買進",
+  "lines": {
+    "kai": [
+      {
+        "id": "kai.buy.01",
+        "text": "買了！這筆就是要跟那段轉強。",
+        "tags": [
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.buy.02",
+        "text": "進場了，接下來就看它能不能續走。",
+        "tags": [
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.buy.03",
+        "text": "好，上車。現在最重要的是別被洗出去。",
+        "tags": [
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.buy.04",
+        "text": "這一買很乾脆，我喜歡。",
+        "tags": [
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.buy.05",
+        "text": "買在轉折附近，後面要有量跟上。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "kai.buy.06",
+        "text": "進了就盯停損，不要買完才開始想。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "kai.buy.07",
+        "text": "這筆若走對，早盤就有戲。",
+        "tags": [
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.buy.08",
+        "text": "買進完成。接下來請它給面子。",
+        "tags": [
+          "eager"
+        ]
+      }
+    ],
+    "lin": [
+      {
+        "id": "lin.buy.01",
+        "text": "已買進。請立刻確認停損價有沒有設好。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.buy.02",
+        "text": "進場不是結束，風險從這一刻才開始算。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.buy.03",
+        "text": "買了就按計畫看，不要因為賺一點就改規則。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.buy.04",
+        "text": "這筆的最大虧損你剛剛有算過吧？",
+        "tags": [
+          "risk",
+          "question"
+        ]
+      },
+      {
+        "id": "lin.buy.05",
+        "text": "部位若偏大，後面波動會放大情緒。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.buy.06",
+        "text": "買進後先看失效條件，不要先幻想目標。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.buy.07",
+        "text": "進場理由還在嗎？在就抱，不在就準備走。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.buy.08",
+        "text": "好，單子出去了。現在開始練的是抱單紀律。",
+        "tags": [
+          "risk"
+        ]
+      }
+    ],
+    "yu": [
+      {
+        "id": "yu.buy.01",
+        "text": "買了……我現在反而更緊張。",
+        "tags": [
+          "nervous"
+        ]
+      },
+      {
+        "id": "yu.buy.02",
+        "text": "進場之後要看什麼？我怕自己看錯重點。",
+        "tags": [
+          "question"
+        ]
+      },
+      {
+        "id": "yu.buy.03",
+        "text": "這一買是對的嗎？我還在回想理由。",
+        "tags": [
+          "question"
+        ]
+      },
+      {
+        "id": "yu.buy.04",
+        "text": "好，我買了。接下來請不要突然殺下來。",
+        "tags": [
+          "nervous"
+        ]
+      },
+      {
+        "id": "yu.buy.05",
+        "text": "買進的瞬間好安靜，安靜得我心跳很大聲。",
+        "tags": [
+          "nervous"
+        ]
+      },
+      {
+        "id": "yu.buy.06",
+        "text": "我有照自己的理由買，不是只聽群組。",
+        "tags": [
+          "learn"
+        ]
+      },
+      {
+        "id": "yu.buy.07",
+        "text": "如果等等跌回去，我是不是該照停損走？",
+        "tags": [
+          "question",
+          "risk"
+        ]
+      },
+      {
+        "id": "yu.buy.08",
+        "text": "買了就買了，我試著不要一直後悔。",
+        "tags": [
+          "nervous"
+        ]
+      }
+    ],
+    "zhou": [
+      {
+        "id": "zhou.buy.01",
+        "text": "買了就買了，接下來少看群組，多看結構。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.buy.02",
+        "text": "進場後最忌諱的，是每一根都想重新決定。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.buy.03",
+        "text": "這筆若是等到回測才買，位置會比較舒服。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.buy.04",
+        "text": "買在拉升中段，就要接受比較差的價格。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "zhou.buy.05",
+        "text": "好，有單了。先讓它走，不要急著證明自己。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.buy.06",
+        "text": "買進不是勝利，出場才是。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.buy.07",
+        "text": "我看這位置還行，但後面要有承接。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "zhou.buy.08",
+        "text": "進場後把理由留著，錯了才知道錯在哪。",
+        "tags": [
+          "learn"
+        ]
+      }
+    ],
+    "mei": [
+      {
+        "id": "mei.buy.01",
+        "text": "買進成交。進場價已記錄。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.buy.02",
+        "text": "目前價格仍在進場理由的有效區間內。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.buy.03",
+        "text": "買進後觀察：是否守住前低與短均線。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.buy.04",
+        "text": "若跌回突破位下方，原買進條件轉弱。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.buy.05",
+        "text": "這筆的風險距離等於進場價減停損價。",
+        "tags": [
+          "data",
+          "risk"
+        ]
+      },
+      {
+        "id": "mei.buy.06",
+        "text": "量能若無法延續，上漲效率會下降。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.buy.07",
+        "text": "我把買點標在圖上，方便之後檢討。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.buy.08",
+        "text": "進場完成。下一筆資料更新後再評估。",
+        "tags": [
+          "data"
+        ]
+      }
+    ],
+    "zhe": [
+      {
+        "id": "zhe.buy.01",
+        "text": "買了。希望你買的是結構，不是氣氛。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.buy.02",
+        "text": "進場容易，難的是承認這筆可能立刻錯。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.buy.03",
+        "text": "恭喜成為多單持有人，市場開始認識你了。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.buy.04",
+        "text": "買點若太靠近熱鬧區，後面會比較顛。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.buy.05",
+        "text": "我先保留意見，讓後面幾根說話。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.buy.06",
+        "text": "買了就別再找人幫你壯膽，壯膽不能當停損。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.buy.07",
+        "text": "這筆可以做，但別把它講成一定會漲。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.buy.08",
+        "text": "好，單子在了。現在輪到行情出考題。",
+        "tags": [
+          "skeptic"
+        ]
+      }
+    ],
+    "nana": [
+      {
+        "id": "nana.buy.01",
+        "text": "買了！我比你還緊張。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.buy.02",
+        "text": "進場了，拜託走穩一點。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.buy.03",
+        "text": "這一按下去，我感覺空氣都變了。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.buy.04",
+        "text": "好，有部位了，我開始不敢滑走。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.buy.05",
+        "text": "買進好刺激，可是刺激完就要面對波動。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.buy.06",
+        "text": "我在心裡幫你加油，也提醒你看停損。",
+        "tags": [
+          "emotion",
+          "risk"
+        ]
+      },
+      {
+        "id": "nana.buy.07",
+        "text": "買了之後每一根都好有感。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "nana.buy.08",
+        "text": "希望這筆讓你收工時是笑的。",
+        "tags": [
+          "warm"
+        ]
+      }
+    ],
+    "guan": [
+      {
+        "id": "guan.buy.01",
+        "text": "買進已記錄。請說明這筆的理由與失效條件。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.buy.02",
+        "text": "進場了。群組接下來評論走勢，不評論人格。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.buy.03",
+        "text": "好，練習單成立。請按自己的規則管理。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.buy.04",
+        "text": "買進後請把注意力放回圖，不要放回掌聲。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.buy.05",
+        "text": "這是練習帳戶，但流程要當成真的在做。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.buy.06",
+        "text": "已買進。若條件消失，請練習果斷處理。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.buy.07",
+        "text": "記錄完成。我們繼續看後續，不預支結果。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.buy.08",
+        "text": "進場只是流程中的一步，後面還有持有與出場。",
+        "tags": [
+          "host"
+        ]
+      }
+    ]
+  }
+}
