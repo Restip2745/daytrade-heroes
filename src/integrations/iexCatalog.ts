@@ -113,7 +113,7 @@ export async function loadIexDays(): Promise<TradingDay[] | null> {
   const manifest = JSON.parse(raw) as SampleManifest;
   if (!manifest.sessions?.length) return null;
 
-  const days: TradingDay[] = [];
+  const days: LoadedDay[] = [];
   for (const session of manifest.sessions) {
     const csv = await readText(`./data/sample/${session.bars_path}`);
     if (!csv) continue;
@@ -126,12 +126,45 @@ export async function loadIexDays(): Promise<TradingDay[] | null> {
       symbol: session.symbol,
       companyName: session.company?.trim() || undefined,
       sessionDate: session.session_date,
-      label: `練習盤 · ${session.symbol}`,
+      label: `${session.symbol}`,
       source: "historical",
       segments,
+      sessionCandles: candles,
     });
   }
-  return days.length ? days : null;
+  const playable = attachPriorDays(days);
+  return playable.length ? playable : null;
+}
+
+type LoadedDay = TradingDay & { sessionCandles?: Candle[] };
+
+export function attachPriorDays(days: LoadedDay[]): TradingDay[] {
+  const playable: TradingDay[] = [];
+  for (const day of days) {
+    if (!day.sessionDate) continue;
+    const prior = days
+      .filter(
+        (other) =>
+          other.symbol === day.symbol &&
+          Boolean(other.sessionDate) &&
+          other.sessionDate! < day.sessionDate!,
+      )
+      .sort((a, b) => a.sessionDate!.localeCompare(b.sessionDate!))
+      .at(-1);
+    if (!prior?.sessionCandles?.length) continue;
+    playable.push({
+      id: day.id,
+      symbol: day.symbol,
+      companyName: day.companyName,
+      sessionDate: day.sessionDate,
+      label: day.label,
+      source: day.source,
+      segments: day.segments,
+      priorCandles: prior.sessionCandles,
+      priorSessionDate: prior.sessionDate,
+    });
+  }
+  return playable;
 }
 
 export function createIexCatalog(): DayCatalog {

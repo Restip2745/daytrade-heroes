@@ -103,20 +103,37 @@ body {
 
 .instrument {
   display: flex;
-  flex-direction: column;
-  gap: 1px;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
   min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .instrument strong {
-  font-size: 16px;
-  letter-spacing: 0.06em;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  flex: none;
 }
 
 .instrument span,
 .muted {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
+}
+
+.instrument .clock,
+.instrument .remain {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.instrument span:nth-of-type(1) {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .topbar .pill {
@@ -131,14 +148,44 @@ body {
   font-size: 11px;
 }
 
+.chart-stage {
+  position: relative;
+  flex: none;
+}
+
 .chart-wrap {
   position: relative;
-  height: 148px;
+  height: 168px;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--line);
   background: #140c22;
   flex: none;
+  touch-action: none;
+}
+
+.chart-tools {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  z-index: 36;
+  display: flex;
+  gap: 4px;
+}
+
+.phone.decision-anime .chart-stage,
+.phone.moment-live .chart-stage {
+  z-index: 36;
+}
+
+.chart-tools button {
+  min-height: 24px;
+  width: 24px;
+  padding: 0;
+  border-radius: 8px;
+  font-size: 16px;
+  background: rgba(26, 16, 40, 0.82);
+  border: 1px solid var(--line);
 }
 
 .chart-fx {
@@ -162,6 +209,10 @@ body {
   min-height: 248px;
 }
 
+.phone.moment-live .chart-stage {
+  z-index: 28;
+}
+
 .phone.moment-live .stats,
 .phone.moment-live .panel,
 .phone.moment-live .chat,
@@ -176,16 +227,20 @@ body {
   flex: none;
 }
 
+.indicator-bar {
+  flex-wrap: wrap;
+}
+
 .indicator-bar button {
-  flex: 1;
-  min-height: 28px;
+  flex: 1 1 18%;
+  min-height: 26px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: #1a1028;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
 }
 
 .indicator-bar button.on {
@@ -222,7 +277,7 @@ body {
 }
 
 .phone.indicator-on:not(.decision-anime):not(.moment-live) .chart-wrap {
-  height: 120px;
+  height: 132px;
 }
 
 .phone.decision-anime.indicator-on .chart-wrap {
@@ -233,7 +288,6 @@ body {
   padding: 3px 6px 4px;
 }
 
-.phone.decision-anime.indicator-on #reveal-panel,
 .phone.decision-anime.indicator-on #calls-panel,
 .phone.decision-anime.indicator-on #tape-panel h2 {
   display: none;
@@ -254,7 +308,7 @@ body {
 }
 
 .phone.decision-live .chart-wrap {
-  height: 108px;
+  height: 120px;
 }
 
 .phone.decision-live .panel,
@@ -264,7 +318,6 @@ body {
 }
 
 .phone.decision-live #tape-panel h2,
-.phone.decision-live #reveal-panel h2,
 .phone.decision-live #calls-panel h2 {
   margin-bottom: 2px;
 }
@@ -274,12 +327,11 @@ body {
 }
 
 .phone.decision-anime .chart-wrap {
-  height: 108px;
+  height: 120px;
   z-index: 28;
 }
 
 .phone.decision-anime #tape-panel,
-.phone.decision-anime #reveal-panel,
 .phone.decision-anime #calls-panel {
   padding: 5px 8px;
 }
@@ -301,7 +353,6 @@ body {
   font-size: 11px;
 }
 
-.phone.day-end-live #reveal-panel,
 .phone.day-end-live #calls-panel {
   display: none;
 }
@@ -321,7 +372,6 @@ body {
   display: none;
 }
 
-.phone.decision-anime #reveal-panel,
 .phone.decision-anime #calls-panel {
   opacity: 0.42;
 }
@@ -356,10 +406,15 @@ body {
 }
 
 #tape-panel h2,
-#reveal-panel h2,
-#calls-panel h2 {
+#calls-panel h2,
+#chat h2 {
   margin-bottom: 4px;
   font-size: 14px;
+}
+
+#chat h2 {
+  color: var(--gold);
+  font-size: 13px;
 }
 
 .candle-window {

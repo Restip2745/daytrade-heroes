@@ -81,6 +81,7 @@ export function drawIndicatorPane(
   candles: Candle[],
   flags: IndicatorFlags,
   compact = false,
+  view?: { start: number; count: number },
 ): void {
   const parent = canvas.parentElement;
   const width = parent?.clientWidth || 360;
@@ -100,10 +101,13 @@ export function drawIndicatorPane(
   if (!rows || !candles.length) return;
 
   const closes = candles.map((candle) => candle.c);
+  const start = Math.max(0, view?.start ?? 0);
+  const count = Math.max(1, Math.min(view?.count ?? candles.length, candles.length - start));
   const left = 28;
   const right = width - 12;
   const plotW = Math.max(1, right - left);
-  const xOf = (index: number) => left + ((index + 0.5) / Math.max(candles.length, 1)) * plotW;
+  const xOf = (index: number) => left + ((index - start + 0.5) / count) * plotW;
+  const visible = <T,>(series: T[]) => series.slice(start, start + count);
   let row = 0;
 
   const pane = (label: string, draw: (top: number, paneH: number) => void) => {
@@ -122,8 +126,8 @@ export function drawIndicatorPane(
       const yOf = (value: number) => top + ((100 - value) / 100) * paneH;
       drawGuide(ctx, yOf(80), width, "rgba(232,195,106,0.35)");
       drawGuide(ctx, yOf(20), width, "rgba(232,195,106,0.35)");
-      strokeSeries(ctx, series.k, xOf, yOf, "#e8c36a");
-      strokeSeries(ctx, series.d, xOf, yOf, "#7ea0d6");
+      strokeSeries(ctx, visible(series.k), (index) => xOf(start + index), yOf, "#e8c36a");
+      strokeSeries(ctx, visible(series.d), (index) => xOf(start + index), yOf, "#7ea0d6");
     });
   }
   if (flags.rsi) {
@@ -132,7 +136,7 @@ export function drawIndicatorPane(
       const yOf = (value: number) => top + ((100 - value) / 100) * paneH;
       drawGuide(ctx, yOf(70), width, "rgba(232,195,106,0.35)");
       drawGuide(ctx, yOf(30), width, "rgba(232,195,106,0.35)");
-      strokeSeries(ctx, series, xOf, yOf, "#c9a0ff");
+      strokeSeries(ctx, visible(series), (index) => xOf(start + index), yOf, "#c9a0ff");
     });
   }
   if (flags.macd) {
@@ -144,16 +148,16 @@ export function drawIndicatorPane(
       const max = Math.max(0.01, ...values.map((value) => Math.abs(value)));
       const yOf = (value: number) => top + ((max - value) / (max * 2)) * paneH;
       drawGuide(ctx, yOf(0), width, "rgba(183,166,204,0.35)");
-      series.hist.forEach((value, index) => {
+      visible(series.hist).forEach((value, index) => {
         if (value == null) return;
-        const x = xOf(index);
+        const x = xOf(start + index);
         const y = yOf(value);
         const zero = yOf(0);
         ctx.fillStyle = value >= 0 ? "#2fbf71" : "#e24b4b";
         ctx.fillRect(x - 2, Math.min(y, zero), 4, Math.max(1, Math.abs(zero - y)));
       });
-      strokeSeries(ctx, series.macd, xOf, yOf, "#e8c36a");
-      strokeSeries(ctx, series.signal, xOf, yOf, "#7ea0d6");
+      strokeSeries(ctx, visible(series.macd), (index) => xOf(start + index), yOf, "#e8c36a");
+      strokeSeries(ctx, visible(series.signal), (index) => xOf(start + index), yOf, "#7ea0d6");
     });
   }
 }

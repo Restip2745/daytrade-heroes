@@ -53,7 +53,7 @@
     "lin": [
       {
         "id": "lin.join.01",
-        "text": "請先加入{groupName}。沒加入就不能開始今天的練習。",
+        "text": "請先加入{groupName}。沒加入就不能開始今天的交易。",
         "tags": [
           "join",
           "group_name"
@@ -138,7 +138,7 @@
       },
       {
         "id": "yu.join.06",
-        "text": "如果不加入，是不是就不能開始今天的練習？",
+        "text": "如果不加入，是不是就不能開始今天的交易？",
         "tags": [
           "join",
           "question"
@@ -281,7 +281,7 @@
       },
       {
         "id": "zhe.join.06",
-        "text": "不加入也可以，只是今天的練習不會開始。",
+        "text": "不加入也可以，只是今天的盤不會開始。",
         "tags": [
           "join"
         ]
@@ -341,7 +341,7 @@
     "guan": [
       {
         "id": "guan.join.01",
-        "text": "歡迎。開始練習前，請先加入{groupName}。",
+        "text": "歡迎。開盤前，請先加入{groupName}。",
         "tags": [
           "teacher",
           "group_name"

@@ -4,7 +4,7 @@ export const DEFAULT_GROUP_NAME = "當沖同學會";
 /** Offered names from the dialogue bank. 當沖同學會 stays first. */
 export const DEFAULT_GROUP_NAMES = [
   "當沖同學會",
-  "早盤練習群",
+  "早盤當沖群",
   "今日當沖室",
   "紅K觀察站",
   "收盤檢討群",

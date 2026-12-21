@@ -19,17 +19,21 @@ export const MACD_FAST = 12;
 export const MACD_SLOW = 26;
 export const MACD_SIGNAL = 9;
 
-function sma(values: number[], end: number, period: number): number | null {
+function smaAt(values: number[], end: number, period: number): number | null {
   if (end + 1 < period) return null;
   let sum = 0;
   for (let i = end - period + 1; i <= end; i += 1) sum += values[i]!;
   return sum / period;
 }
 
+export function sma(values: number[], period: number): IndicatorPoint[] {
+  return values.map((_, index) => smaAt(values, index, period));
+}
+
 export function ema(values: number[], period: number): IndicatorPoint[] {
   const out: IndicatorPoint[] = Array.from({ length: values.length }, () => null);
   if (values.length < period) return out;
-  const seed = sma(values, period - 1, period);
+  const seed = smaAt(values, period - 1, period);
   if (seed == null) return out;
   out[period - 1] = seed;
   const alpha = 2 / (period + 1);

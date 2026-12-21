@@ -25,6 +25,9 @@ export type TradingDay = {
   label: string;
   source: "historical" | "placeholder";
   segments: Segment[];
+  /** Previous trading day's bars for the same instrument. Used as indicator history, not played. */
+  priorCandles?: Candle[];
+  priorSessionDate?: string;
 };
 
 export type Phase =
@@ -186,7 +189,11 @@ export type SessionSnapshot = {
   day: TradingDay | null;
   segmentIndex: number;
   revealed: Candle[];
+  priorCandles: Candle[];
+  indicatorCandles: Candle[];
   playingCandle: Candle | null;
+  sessionClock: string | null;
+  remainingToSettle: string | null;
   cash: number;
   position: number;
   avgPrice: number;

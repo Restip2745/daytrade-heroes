@@ -2,15 +2,33 @@ import Phaser from "phaser";
 import type { CandleEffectHook } from "../integrations/contracts";
 import type { CandleEffectLayout, PresentationEffects } from "../integrations/candleEffects";
 import { candleChangePct, forecastPath, isKeyCandle } from "../game/market";
+import { movingAverages, vwapSeries, chartLevels, levelPrices, type ChartLevels } from "../game/levels";
 import type { CameraCue, Candle, ForecastLine, SessionSnapshot } from "../game/types";
 
 const UP = 0x2fbf71;
 const DOWN = 0xe24b4b;
 const FLAT = 0xd7c7a3;
+const MIN_VISIBLE = 8;
+const MAX_VISIBLE = 90;
+const DEFAULT_VISIBLE = 28;
+
+export type OverlayFlags = {
+  ma: boolean;
+  levels: boolean;
+  vwap: boolean;
+  volume: boolean;
+};
+
+export type ChartView = {
+  start: number;
+  count: number;
+  followLatest: boolean;
+};
 
 export class PlayScene extends Phaser.Scene {
   private gfx!: Phaser.GameObjects.Graphics;
   private candles: Candle[] = [];
+  private priorCount = 0;
   private cue: CameraCue = "follow";
   private shakeIntensity = 0;
   private effects: CandleEffectHook | null = null;
@@ -20,6 +38,13 @@ export class PlayScene extends Phaser.Scene {
   private highlightLatest = false;
   private highlightStarted = 0;
   private forecast: ForecastLine | null = null;
+  private overlays: OverlayFlags = { ma: true, levels: true, vwap: true, volume: true };
+  private levels: ChartLevels = { prior: null, session: null };
+  private viewCount = DEFAULT_VISIBLE;
+  private viewStart = 0;
+  private followLatest = true;
+  private dragX: number | null = null;
+  private pinchDist: number | null = null;
 
   constructor() {
     super("play");
@@ -33,10 +58,24 @@ export class PlayScene extends Phaser.Scene {
     this.fxCanvas = canvas;
   }
 
+  setOverlays(flags: OverlayFlags): void {
+    this.overlays = { ...flags };
+    this.redraw();
+  }
+
+  chartView(): ChartView {
+    return { start: this.viewStart, count: this.viewCount, followLatest: this.followLatest };
+  }
+
+  zoomBy(delta: number): void {
+    this.setVisibleCount(this.viewCount + delta);
+  }
+
   create(): void {
     this.gfx = this.add.graphics();
     this.cameras.main.setBackgroundColor("#140c22");
     this.scale.on("resize", () => this.redraw());
+    this.bindChartInput();
     if (this.pending) this.applySnapshot(this.pending);
     this.relayout();
   }
@@ -60,7 +99,8 @@ export class PlayScene extends Phaser.Scene {
     const layout = this.plotLayout();
     const candle = this.candles[this.candles.length - 1];
     if (!layout || !candle) return null;
-    const index = this.candles.length - 1;
+    const index = this.candles.length - 1 - layout.start;
+    if (index < 0 || index >= layout.count) return null;
     const x = layout.left + layout.slot * index + layout.slot / 2;
     const yO = layout.yOf(candle.o);
     const yC = layout.yOf(candle.c);
@@ -118,7 +158,11 @@ export class PlayScene extends Phaser.Scene {
     const index = this.candles.length - 1;
     const candle = this.candles[index];
     if (!candle) return null;
-    const x = layout.left + layout.slot * index + layout.slot / 2;
+    const local = index - layout.start;
+    const x =
+      local >= 0 && local < layout.count
+        ? layout.left + layout.slot * local + layout.slot / 2
+        : this.scale.width - 42;
     const yHigh = layout.yOf(candle.h);
     const yLow = layout.yOf(candle.l);
     const mid = (yHigh + yLow) / 2;
@@ -144,6 +188,79 @@ export class PlayScene extends Phaser.Scene {
     };
   }
 
+  private bindChartInput(): void {
+    this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+      this.dragX = pointer.x;
+    });
+    this.input.on("pointerup", () => {
+      this.dragX = null;
+      this.pinchDist = null;
+    });
+    this.input.on("pointerupoutside", () => {
+      this.dragX = null;
+      this.pinchDist = null;
+    });
+    this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
+      const first = this.input.pointer1;
+      const second = this.input.pointer2;
+      if (first?.isDown && second?.isDown) {
+        const dist = Phaser.Math.Distance.Between(first.x, first.y, second.x, second.y);
+        if (this.pinchDist != null) {
+          const delta = this.pinchDist - dist;
+          if (Math.abs(delta) > 6) {
+            this.setVisibleCount(this.viewCount + (delta > 0 ? 2 : -2));
+            this.pinchDist = dist;
+          }
+        } else {
+          this.pinchDist = dist;
+        }
+        return;
+      }
+      if (!pointer.isDown || this.dragX == null) return;
+      const layout = this.plotLayout();
+      if (!layout) return;
+      const dx = pointer.x - this.dragX;
+      if (Math.abs(dx) < layout.slot * 0.45) return;
+      const shift = dx > 0 ? -1 : 1;
+      this.panBy(shift);
+      this.dragX = pointer.x;
+    });
+    this.input.on(
+      "wheel",
+      (
+        _pointer: Phaser.Input.Pointer,
+        _over: unknown,
+        _dx: number,
+        dy: number,
+      ) => {
+        this.setVisibleCount(this.viewCount + (dy > 0 ? 2 : -2));
+      },
+    );
+  }
+
+  private panBy(bars: number): void {
+    const maxStart = Math.max(0, this.candles.length - this.viewCount);
+    this.viewStart = Math.max(0, Math.min(maxStart, this.viewStart + bars));
+    this.followLatest = this.viewStart >= maxStart;
+    this.redraw();
+  }
+
+  private setVisibleCount(next: number): void {
+    const maxCount = Math.max(MIN_VISIBLE, Math.min(MAX_VISIBLE, this.candles.length || DEFAULT_VISIBLE));
+    this.viewCount = Math.max(MIN_VISIBLE, Math.min(maxCount, next));
+    this.syncView();
+    this.redraw();
+  }
+
+  private syncView(): void {
+    const total = this.candles.length;
+    const maxCount = Math.max(MIN_VISIBLE, Math.min(MAX_VISIBLE, total || DEFAULT_VISIBLE));
+    this.viewCount = Math.max(MIN_VISIBLE, Math.min(maxCount, this.viewCount));
+    const maxStart = Math.max(0, total - this.viewCount);
+    if (this.followLatest) this.viewStart = maxStart;
+    else this.viewStart = Math.max(0, Math.min(maxStart, this.viewStart));
+  }
+
   private worldToScreen(x: number, y: number): { x: number; y: number } {
     const cam = this.cameras?.main;
     if (!cam) return { x, y };
@@ -158,12 +275,23 @@ export class PlayScene extends Phaser.Scene {
     left: number;
     slot: number;
     bodyW: number;
+    start: number;
+    count: number;
+    priceBottom: number;
     yOf: (price: number) => number;
   } | null {
     if (!this.candles.length) return null;
+    this.syncView();
     const { width, height } = this.scale;
-    const highs = this.candles.map((c) => c.h);
-    const lows = this.candles.map((c) => c.l);
+    const start = this.viewStart;
+    const count = Math.min(this.viewCount, this.candles.length - start);
+    const visible = this.candles.slice(start, start + count);
+    const highs = visible.map((c) => c.h);
+    const lows = visible.map((c) => c.l);
+    if (this.overlays.levels || this.overlays.vwap) {
+      highs.push(...levelPrices(this.levels));
+      lows.push(...levelPrices(this.levels));
+    }
     if (this.forecast) {
       const path = forecastPath(this.forecast.guess, this.forecast.startPrice, this.forecast.bars);
       highs.push(this.forecast.startPrice, ...path);
@@ -179,13 +307,15 @@ export class PlayScene extends Phaser.Scene {
     const right = width - (this.highlightLatest ? 78 : 20);
     const plotW = right - left;
     const reserved = this.forecast
-      ? this.forecast.startIndex + this.forecast.bars
-      : this.candles.length;
-    const slots = Math.max(this.candles.length, reserved);
-    const slot = plotW / Math.max(slots, 6);
+      ? Math.max(count, this.forecast.startIndex + this.forecast.bars - start)
+      : count;
+    const slots = Math.max(count, reserved, 6);
+    const slot = plotW / slots;
     const bodyW = Math.min(22, Math.max(5, slot * 0.55));
-    const yOf = (price: number) => 12 + ((top - price) / span) * (height - 24);
-    return { left, slot, bodyW, yOf };
+    const volumeH = this.overlays.volume ? Math.max(22, height * 0.18) : 0;
+    const priceBottom = height - 12 - volumeH;
+    const yOf = (price: number) => 12 + ((top - price) / span) * (priceBottom - 12);
+    return { left, slot, bodyW, start, count, priceBottom, yOf };
   }
 
   applySnapshot(snapshot: SessionSnapshot): void {
@@ -194,11 +324,17 @@ export class PlayScene extends Phaser.Scene {
       return;
     }
     this.pending = null;
+    const prior = snapshot.priorCandles ?? [];
+    const next = [...prior, ...snapshot.revealed];
     const grew = snapshot.revealed.length > this.lastDrawn;
     const highlight = Boolean(snapshot.reaction);
     const highlightEnded = this.highlightLatest && !highlight;
-    this.candles = snapshot.revealed;
-    this.forecast = snapshot.forecast;
+    this.priorCount = prior.length;
+    this.candles = next;
+    this.levels = chartLevels(prior, snapshot.revealed);
+    this.forecast = snapshot.forecast
+      ? { ...snapshot.forecast, startIndex: snapshot.forecast.startIndex + prior.length }
+      : null;
     this.cue = snapshot.cameraCue;
     this.shakeIntensity = snapshot.shakeIntensity;
     if (highlight && !this.highlightLatest) this.highlightStarted = performance.now();
@@ -218,8 +354,10 @@ export class PlayScene extends Phaser.Scene {
     }
     if (snapshot.revealed.length === 0) {
       this.effects?.clear?.();
+      this.followLatest = true;
     }
     this.lastDrawn = snapshot.revealed.length;
+    this.syncView();
     this.redraw();
     this.applyCamera();
     if (highlightEnded) {
@@ -287,6 +425,7 @@ export class PlayScene extends Phaser.Scene {
   private drawForecast(
     left: number,
     slot: number,
+    start: number,
     yOf: (price: number) => number,
   ): void {
     if (!this.forecast || !this.candles.length) return;
@@ -294,12 +433,12 @@ export class PlayScene extends Phaser.Scene {
     const color =
       this.forecast.guess === "up" ? 0x7dcea0 : this.forecast.guess === "down" ? 0xf1948a : 0xe8c36a;
     const origin = Math.max(0, this.forecast.startIndex - 1);
-    const startX = left + slot * origin + slot / 2;
+    const startX = left + slot * (origin - start) + slot / 2;
     let prevX = startX;
     let prevY = yOf(this.forecast.startPrice);
     this.gfx.lineStyle(3, color, 0.95);
     path.forEach((price, index) => {
-      const x = left + slot * (this.forecast!.startIndex + index) + slot / 2;
+      const x = left + slot * (this.forecast!.startIndex + index - start) + slot / 2;
       const y = yOf(price);
       this.strokeDashed(prevX, prevY, x, y);
       this.gfx.fillStyle(color, 1);
@@ -327,6 +466,46 @@ export class PlayScene extends Phaser.Scene {
     }
   }
 
+  private drawHLine(
+    price: number,
+    yOf: (price: number) => number,
+    width: number,
+    color: number,
+    label: string,
+  ): void {
+    const y = yOf(price);
+    this.gfx.lineStyle(1, color, 0.85);
+    this.gfx.lineBetween(8, y, width - 8, y);
+    void label;
+  }
+
+  private drawSeries(
+    series: Array<number | null>,
+    start: number,
+    count: number,
+    left: number,
+    slot: number,
+    yOf: (price: number) => number,
+    color: number,
+  ): void {
+    this.gfx.lineStyle(1.6, color, 0.95);
+    let prevX: number | null = null;
+    let prevY: number | null = null;
+    for (let i = 0; i < count; i += 1) {
+      const value = series[start + i];
+      if (value == null) {
+        prevX = null;
+        prevY = null;
+        continue;
+      }
+      const x = left + slot * i + slot / 2;
+      const y = yOf(value);
+      if (prevX != null && prevY != null) this.gfx.lineBetween(prevX, prevY, x, y);
+      prevX = x;
+      prevY = y;
+    }
+  }
+
   private redraw(): void {
     if (!this.gfx) return;
     const { width, height } = this.scale;
@@ -346,25 +525,67 @@ export class PlayScene extends Phaser.Scene {
 
     const layout = this.plotLayout();
     if (!layout) return;
-    const { left, slot, bodyW, yOf } = layout;
+    const { left, slot, bodyW, start, count, priceBottom, yOf } = layout;
 
-    this.candles.forEach((candle, index) => {
+    if (this.overlays.levels && this.levels.prior) {
+      this.drawHLine(this.levels.prior.high, yOf, width, 0xe8c36a, "昨高");
+      this.drawHLine(this.levels.prior.low, yOf, width, 0x7ea0d6, "昨低");
+      this.drawHLine(this.levels.prior.close, yOf, width, 0xc9a0ff, "昨收");
+    }
+    if (this.overlays.levels && this.levels.session) {
+      this.drawHLine(this.levels.session.high, yOf, width, 0x2fbf71, "今高");
+      this.drawHLine(this.levels.session.low, yOf, width, 0xe24b4b, "今低");
+    }
+
+    if (this.overlays.volume) {
+      const visible = this.candles.slice(start, start + count);
+      const maxVol = Math.max(1, ...visible.map((candle) => candle.v));
+      const volTop = priceBottom + 4;
+      const volH = Math.max(8, height - 8 - volTop);
+      visible.forEach((candle, index) => {
+        const x = left + slot * index + slot / 2;
+        const h = Math.max(1, (candle.v / maxVol) * volH);
+        const up = candle.c >= candle.o;
+        this.gfx.fillStyle(up ? UP : DOWN, index < this.priorCount - start ? 0.28 : 0.7);
+        this.gfx.fillRect(x - bodyW / 2, volTop + volH - h, bodyW, h);
+      });
+    }
+
+    this.candles.slice(start, start + count).forEach((candle, index) => {
       const x = left + slot * index + slot / 2;
       const up = candle.c >= candle.o;
       const color = candle.c === candle.o ? FLAT : up ? UP : DOWN;
+      const prior = start + index < this.priorCount;
       const yHigh = yOf(candle.h);
       const yLow = yOf(candle.l);
-      this.gfx.lineStyle(2, color, 1);
+      this.gfx.lineStyle(2, color, prior ? 0.4 : 1);
       this.gfx.lineBetween(x, yHigh, x, yLow);
       const yO = yOf(candle.o);
       const yC = yOf(candle.c);
       const bodyMid = (yO + yC) / 2;
       const bodyH = Math.max(2, Math.abs(yC - yO));
-      this.gfx.fillStyle(color, 1);
+      this.gfx.fillStyle(color, prior ? 0.4 : 1);
       this.gfx.fillRect(x - bodyW / 2, bodyMid - bodyH / 2, bodyW, bodyH);
     });
 
-    this.drawForecast(left, slot, yOf);
+    if (this.overlays.ma) {
+      const closes = this.candles.map((candle) => candle.c);
+      const mas = movingAverages(closes);
+      this.drawSeries(mas.fast, start, count, left, slot, yOf, 0xe8c36a);
+      this.drawSeries(mas.mid, start, count, left, slot, yOf, 0x7ea0d6);
+      this.drawSeries(mas.slow, start, count, left, slot, yOf, 0xc9a0ff);
+    }
+    if (this.overlays.vwap) {
+      const session = this.candles.slice(this.priorCount);
+      const vwap = vwapSeries(session);
+      const padded: Array<number | null> = [
+        ...Array.from({ length: this.priorCount }, () => null),
+        ...vwap,
+      ];
+      this.drawSeries(padded, start, count, left, slot, yOf, 0xf0d48a);
+    }
+
+    this.drawForecast(left, slot, start, yOf);
 
     const live = this.highlightLatest ? this.liveCandleDraw() : null;
     if (live) {
@@ -381,7 +602,9 @@ export class PlayScene extends Phaser.Scene {
       );
     } else if (this.candles.length) {
       const candle = this.candles[this.candles.length - 1]!;
-      const x = left + slot * (this.candles.length - 1) + slot / 2;
+      const local = this.candles.length - 1 - start;
+      const inView = local >= 0 && local < count;
+      const x = inView ? left + slot * local + slot / 2 : this.scale.width - 42;
       const up = candle.c >= candle.o;
       const color = candle.c === candle.o ? FLAT : up ? UP : DOWN;
       this.gfx.lineStyle(2, color, 1);
