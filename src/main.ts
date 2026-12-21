@@ -283,20 +283,14 @@ function holeClip(
   return `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${left}px ${top}px, ${right}px ${top}px, ${right}px ${bottom}px, ${left}px ${bottom}px, ${left}px ${top}px)`;
 }
 
-function placeCutInCopy(holeLeft: number, holeRight: number, phoneWidth: number): void {
+function placeCutInCopy(): void {
   const copy = momentStage.querySelector<HTMLElement>(".moment-copy");
   if (!copy) return;
-  const spaceLeft = holeLeft;
-  const spaceRight = phoneWidth - holeRight;
-  if (spaceRight >= spaceLeft) {
-    copy.style.left = "auto";
-    copy.style.right = "16px";
-    copy.style.textAlign = "right";
-  } else {
-    copy.style.left = "16px";
-    copy.style.right = "auto";
-    copy.style.textAlign = "left";
-  }
+  copy.style.left = "16px";
+  copy.style.right = "16px";
+  copy.style.top = "328px";
+  copy.style.bottom = "auto";
+  copy.style.textAlign = "left";
 }
 
 function placeMovingCandle(): void {
@@ -335,7 +329,7 @@ function placeMovingCandle(): void {
       holeBottom,
     );
   }
-  placeCutInCopy(holeLeft, holeRight, phoneRect.width);
+  placeCutInCopy();
 }
 
 function renderMoment(snapshot: SessionSnapshot): void {

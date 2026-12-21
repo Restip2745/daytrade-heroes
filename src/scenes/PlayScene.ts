@@ -50,22 +50,31 @@ export class PlayScene extends Phaser.Scene {
 
   latestCandleFrame(): { x: number; y: number; width: number; height: number } | null {
     if (!this.candles.length || !this.scale) return null;
+    const live = this.highlightLatest ? this.liveCandleDraw() : null;
+    if (live) {
+      const pad = 10;
+      return {
+        x: Math.max(0, live.x - live.bodyW / 2 - pad),
+        y: Math.max(0, live.mid - live.half - pad),
+        width: live.bodyW + pad * 2,
+        height: Math.max(28, live.half * 2 + pad * 2),
+      };
+    }
     const layout = this.plotLayout();
     if (!layout) return null;
     const index = this.candles.length - 1;
     const candle = this.candles[index];
     if (!candle) return null;
     const x = layout.left + layout.slot * index + layout.slot / 2;
-    const scale = this.liveScale();
     const yHigh = layout.yOf(candle.h);
     const yLow = layout.yOf(candle.l);
     const mid = (yHigh + yLow) / 2;
-    const half = (Math.abs(yLow - yHigh) / 2) * scale;
+    const half = Math.abs(yLow - yHigh) / 2;
     const pad = 12;
     const world = {
-      x: x - (layout.bodyW * scale) / 2 - pad,
+      x: x - layout.bodyW / 2 - pad,
       y: mid - half - pad,
-      width: layout.bodyW * scale + pad * 2,
+      width: layout.bodyW + pad * 2,
       height: Math.max(28, half * 2 + pad * 2),
     };
     const topLeft = this.worldToScreen(world.x, world.y);
@@ -109,7 +118,7 @@ export class PlayScene extends Phaser.Scene {
     const bottom = min - pad;
     const span = Math.max(0.01, top - bottom);
     const left = 28;
-    const right = width - 20;
+    const right = width - (this.highlightLatest ? 78 : 20);
     const plotW = right - left;
     const slot = plotW / Math.max(this.candles.length, 6);
     const bodyW = Math.min(22, Math.max(5, slot * 0.55));
@@ -160,11 +169,42 @@ export class PlayScene extends Phaser.Scene {
   private liveScale(): number {
     if (!this.highlightLatest) return 1;
     const elapsed = Math.max(0, (this.time?.now ?? 0) - this.highlightStarted);
-    const t = Math.min(1, elapsed / 280);
+    const t = Math.min(1, elapsed / 700);
     const eased = 1 - (1 - t) * (1 - t);
-    const zoom = 1 + 0.55 * eased;
-    const pulse = 1 + Math.sin((this.time?.now ?? 0) / 140) * 0.08;
+    const zoom = 1 + 1.15 * eased;
+    const pulse = 1 + Math.sin((this.time?.now ?? 0) / 120) * 0.12;
     return zoom * pulse;
+  }
+
+  private liveCandleDraw(): {
+    x: number;
+    mid: number;
+    half: number;
+    bodyW: number;
+    bodyH: number;
+    bodyMid: number;
+    color: number;
+  } | null {
+    const candle = this.candles[this.candles.length - 1];
+    const layout = this.plotLayout();
+    if (!candle || !layout) return null;
+    const scale = this.liveScale();
+    const yHigh = layout.yOf(candle.h);
+    const yLow = layout.yOf(candle.l);
+    const baseHalf = Math.max(22, Math.abs(yLow - yHigh) / 2);
+    const half = Math.min(92, baseHalf * scale);
+    const yO = layout.yOf(candle.o);
+    const yC = layout.yOf(candle.c);
+    const up = candle.c >= candle.o;
+    return {
+      x: this.scale.width - 42,
+      mid: 18 + half,
+      half,
+      bodyW: Math.min(28, 12 * scale),
+      bodyH: Math.max(10, Math.abs(yC - yO) * 0.55 * scale),
+      bodyMid: 18 + half,
+      color: candle.c === candle.o ? FLAT : up ? UP : DOWN,
+    };
   }
 
   private applyCamera(): void {
@@ -203,29 +243,50 @@ export class PlayScene extends Phaser.Scene {
     const { left, slot, bodyW, yOf } = layout;
 
     this.candles.forEach((candle, index) => {
+      const latest = this.highlightLatest && index === this.candles.length - 1;
+      if (latest) return;
       const x = left + slot * index + slot / 2;
       const up = candle.c >= candle.o;
       const color = candle.c === candle.o ? FLAT : up ? UP : DOWN;
-      const latest = this.highlightLatest && index === this.candles.length - 1;
-      const scale = latest ? this.liveScale() : 1;
       const yHigh = yOf(candle.h);
       const yLow = yOf(candle.l);
-      const mid = (yHigh + yLow) / 2;
-      const half = (Math.abs(yLow - yHigh) / 2) * scale;
-      this.gfx.lineStyle(latest ? 3 : 2, latest ? 0xe8c36a : color, 1);
-      this.gfx.lineBetween(x, mid - half, x, mid + half);
+      this.gfx.lineStyle(2, color, 1);
+      this.gfx.lineBetween(x, yHigh, x, yLow);
       const yO = yOf(candle.o);
       const yC = yOf(candle.c);
       const bodyMid = (yO + yC) / 2;
-      const bodyH = Math.max(2, Math.abs(yC - yO)) * scale;
-      const drawW = bodyW * scale;
+      const bodyH = Math.max(2, Math.abs(yC - yO));
       this.gfx.fillStyle(color, 1);
-      this.gfx.fillRect(x - drawW / 2, bodyMid - bodyH / 2, drawW, bodyH);
-      if (latest) {
-        this.gfx.lineStyle(2, 0xe8c36a, 1);
-        this.gfx.strokeRect(x - drawW / 2 - 4, bodyMid - bodyH / 2 - 4, drawW + 8, bodyH + 8);
-      }
+      this.gfx.fillRect(x - bodyW / 2, bodyMid - bodyH / 2, bodyW, bodyH);
     });
+
+    const live = this.highlightLatest ? this.liveCandleDraw() : null;
+    if (live) {
+      this.gfx.lineStyle(3, 0xe8c36a, 1);
+      this.gfx.lineBetween(live.x, live.mid - live.half, live.x, live.mid + live.half);
+      this.gfx.fillStyle(live.color, 1);
+      this.gfx.fillRect(live.x - live.bodyW / 2, live.bodyMid - live.bodyH / 2, live.bodyW, live.bodyH);
+      this.gfx.lineStyle(2, 0xe8c36a, 1);
+      this.gfx.strokeRect(
+        live.x - live.bodyW / 2 - 4,
+        live.bodyMid - live.bodyH / 2 - 4,
+        live.bodyW + 8,
+        live.bodyH + 8,
+      );
+    } else if (this.candles.length) {
+      const candle = this.candles[this.candles.length - 1]!;
+      const x = left + slot * (this.candles.length - 1) + slot / 2;
+      const up = candle.c >= candle.o;
+      const color = candle.c === candle.o ? FLAT : up ? UP : DOWN;
+      this.gfx.lineStyle(2, color, 1);
+      this.gfx.lineBetween(x, yOf(candle.h), x, yOf(candle.l));
+      const yO = yOf(candle.o);
+      const yC = yOf(candle.c);
+      const bodyMid = (yO + yC) / 2;
+      const bodyH = Math.max(2, Math.abs(yC - yO));
+      this.gfx.fillStyle(color, 1);
+      this.gfx.fillRect(x - bodyW / 2, bodyMid - bodyH / 2, bodyW, bodyH);
+    }
   }
 }
 

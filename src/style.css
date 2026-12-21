@@ -141,10 +141,10 @@ body {
 
 .phone.moment-live .chart-wrap {
   position: relative;
-  z-index: 20;
-  flex: 1;
-  height: auto;
-  min-height: 320px;
+  z-index: 28;
+  flex: none;
+  height: 248px;
+  min-height: 248px;
 }
 
 .phone.moment-live .stats,
@@ -194,7 +194,7 @@ body {
   left: 0;
   right: auto;
   top: auto;
-  bottom: 232px;
+  bottom: 8px;
   width: 100%;
   height: auto;
   max-width: none;
@@ -210,7 +210,7 @@ body {
   inset: auto;
   left: 0;
   top: auto;
-  bottom: 232px;
+  bottom: 8px;
   width: 100%;
   height: auto;
   max-width: none;
@@ -233,20 +233,22 @@ body {
 
 .moment-copy {
   position: absolute;
-  left: 18px;
-  right: auto;
-  bottom: 248px;
+  left: 16px;
+  right: 16px;
+  top: 328px;
+  bottom: auto;
   z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  width: min(54%, 210px);
-  max-width: 54%;
+  width: auto;
+  max-width: none;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
+  text-align: left;
 }
 
 .moment-kind,
@@ -291,10 +293,10 @@ body {
   letter-spacing: 0.01em;
 }
 
-.emotion-eager .moment-speaker { font-size: 18px; }
+.emotion-eager .moment-speaker { font-size: 20px; }
 .emotion-eager .moment-line {
-  font-size: 28px;
-  line-height: 1.2;
+  font-size: 34px;
+  line-height: 1.18;
 }
 
 .emotion-panic .moment-speaker,
@@ -306,13 +308,13 @@ body {
 }
 
 .emotion-panic .moment-speaker,
-.emotion-angry .moment-speaker { font-size: 17px; }
+.emotion-angry .moment-speaker { font-size: 19px; }
 .emotion-panic .moment-line,
 .emotion-angry .moment-line {
-  font-size: 26px;
-  line-height: 1.22;
+  font-size: 32px;
+  line-height: 1.2;
   transform: rotate(-1.4deg);
-  transform-origin: left bottom;
+  transform-origin: right bottom;
 }
 
 .emotion-playful .moment-speaker,
@@ -321,10 +323,10 @@ body {
   font-weight: 400;
 }
 
-.emotion-playful .moment-speaker { font-size: 17px; }
+.emotion-playful .moment-speaker { font-size: 19px; }
 .emotion-playful .moment-line {
-  font-size: 24px;
-  line-height: 1.28;
+  font-size: 30px;
+  line-height: 1.24;
 }
 
 .emotion-teasing .moment-speaker,
@@ -333,10 +335,10 @@ body {
   font-weight: 500;
 }
 
-.emotion-teasing .moment-speaker { font-size: 16px; }
+.emotion-teasing .moment-speaker { font-size: 18px; }
 .emotion-teasing .moment-line {
-  font-size: 22px;
-  line-height: 1.3;
+  font-size: 28px;
+  line-height: 1.26;
   font-style: italic;
 }
 
@@ -346,10 +348,10 @@ body {
   font-weight: 500;
 }
 
-.emotion-unsure .moment-speaker { font-size: 15px; }
+.emotion-unsure .moment-speaker { font-size: 17px; }
 .emotion-unsure .moment-line {
-  font-size: 18px;
-  line-height: 1.4;
+  font-size: 26px;
+  line-height: 1.32;
 }
 
 .emotion-calm .moment-speaker,
@@ -364,26 +366,26 @@ body {
 }
 
 .emotion-calm .moment-speaker,
-.emotion-host .moment-speaker { font-size: 15px; font-weight: 600; }
+.emotion-host .moment-speaker { font-size: 17px; font-weight: 600; }
 .emotion-calm .moment-line,
 .emotion-host .moment-line {
-  font-size: 17px;
-  line-height: 1.45;
+  font-size: 26px;
+  line-height: 1.32;
   font-weight: 600;
   letter-spacing: 0.04em;
 }
 
-.emotion-precise .moment-speaker { font-size: 14px; font-weight: 500; }
+.emotion-precise .moment-speaker { font-size: 16px; font-weight: 500; }
 .emotion-precise .moment-line {
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 24px;
+  line-height: 1.34;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
-.emotion-patient .moment-speaker { font-size: 15px; font-weight: 500; }
+.emotion-patient .moment-speaker { font-size: 16px; font-weight: 500; }
 .emotion-patient .moment-line {
-  font-size: 16px;
+  font-size: 24px;
   line-height: 1.5;
   font-weight: 500;
   letter-spacing: 0.06em;
