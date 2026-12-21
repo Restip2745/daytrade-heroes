@@ -24,6 +24,7 @@ export type CandleEffectPayload = {
 export type CandleEffectHook = {
   onCandle(payload: CandleEffectPayload): void;
   clear?(): void;
+  isActive?(now?: number): boolean;
 };
 
 export type ArtHook = {

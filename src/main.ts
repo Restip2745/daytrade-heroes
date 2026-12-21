@@ -3,6 +3,7 @@ import "./style.css";
 import { CAST, callLabel } from "./game/group";
 import {
   DEFAULT_GROUP_NAME,
+  DEFAULT_GROUP_NAMES,
   loadStoredGroupName,
   saveGroupName,
 } from "./game/groupName";
@@ -15,14 +16,14 @@ import type { ArtHook } from "./integrations/contracts";
 import { createIexCatalog, IEX_ATTRIBUTION } from "./integrations/iexCatalog";
 import { pickRandomDay } from "./integrations/placeholderData";
 import { loadDialogueHook } from "./integrations/dialogueBank";
-import { createPlaceholderEffects } from "./integrations/placeholderEffects";
+import { createPresentationEffects } from "./integrations/candleEffects";
 import { createChartGame, type PlayScene } from "./scenes/PlayScene";
 import { money, pct, px, signed } from "./ui/format";
 import { cutInEmotion } from "./game/emotion";
 import { escapeCutInHtml, wrapCutInLineBy } from "./game/cutInWrap";
 
 const catalog = createIexCatalog();
-const effects = createPlaceholderEffects();
+const effects = createPresentationEffects();
 let art: ArtHook = createPlaceholderArt();
 
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -148,8 +149,9 @@ function portrait(id: string): string {
 }
 
 function renderNameDefaults(): void {
-  $("#name-defaults").innerHTML =
-    `<button type="button" class="chip" data-default-name="${DEFAULT_GROUP_NAME}">${DEFAULT_GROUP_NAME}</button>`;
+  $("#name-defaults").innerHTML = DEFAULT_GROUP_NAMES.map(
+    (name) => `<button type="button" class="chip" data-default-name="${name}">${name}</button>`,
+  ).join("");
 }
 
 function renderLobby(snapshot: SessionSnapshot): void {
@@ -183,6 +185,13 @@ function renderLobby(snapshot: SessionSnapshot): void {
 function ensureChart(): void {
   if (chart) return;
   chart = createChartGame(chartEl, effects);
+  let fx = chartEl.querySelector<HTMLCanvasElement>("canvas.chart-fx");
+  if (!fx) {
+    fx = document.createElement("canvas");
+    fx.className = "chart-fx";
+    chartEl.appendChild(fx);
+  }
+  chart.scene.setFxCanvas(fx);
 }
 
 function currentSegmentCandles(snapshot: SessionSnapshot) {
@@ -457,7 +466,7 @@ function renderResult(snapshot: SessionSnapshot): void {
   const source =
     result.source === "placeholder"
       ? "示範合成盤（非正式歷史資料）"
-      : `IEX 歷史重播 · ${snapshot.day?.symbol ?? "美股"}。${IEX_ATTRIBUTION}`;
+      : `IEX 歷史重播 · ${snapshot.day?.symbol ?? "美股"}。${IEX_ATTRIBUTION.replace(/\.$/, "")}`;
   resultEl.innerHTML = `
     <h1>${snapshot.groupName} · 收盤結算 · ${result.grade}</h1>
     <p>總分 <b>${result.score}</b></p>
@@ -529,14 +538,20 @@ async function boot(): Promise<void> {
     lock?: (orientation: string) => Promise<void>;
   };
   void orientation.lock?.("portrait").catch(() => undefined);
-  art = await loadArtHook();
-  preloadActionArt();
-  const dialogue = await loadDialogueHook();
-  engine = new SessionEngine({
-    dialogue,
-    candleMs: 280,
-    groupName: loadStoredGroupName(),
-  });
+  try {
+    art = await loadArtHook();
+    preloadActionArt();
+    const dialogue = await loadDialogueHook();
+    engine = new SessionEngine({
+      dialogue,
+      candleMs: 280,
+      groupName: loadStoredGroupName(),
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "素材載入失敗";
+    lobbyNoticeEl.textContent = message;
+    throw error;
+  }
 
   renderNameDefaults();
   nameInput.value = engine.snapshot().groupName || DEFAULT_GROUP_NAME;
@@ -569,6 +584,8 @@ async function boot(): Promise<void> {
     try {
       const days = await catalog.listDays();
       engine.startDay(pickRandomDay(days));
+    } catch (error) {
+      noticeEl.textContent = error instanceof Error ? error.message : "行情載入失敗";
     } finally {
       startBtn.disabled = false;
     }

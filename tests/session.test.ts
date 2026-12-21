@@ -155,7 +155,7 @@ describe("key chart moments", () => {
     c: number,
   ): Candle => ({ t, o, h, l, c, v: 1000 });
 
-  it("classifies breakout, reversal, and stall", () => {
+  it("classifies breakout, fakeout, reversal, and stall", () => {
     expect(
       detectKeyMoment([
         candle("1", 100, 100.4, 99.8, 100.2),
@@ -198,7 +198,7 @@ describe("key chart moments", () => {
       session.setGuess("flat");
       session.choose("wait");
     }
-    expect(seen.has("breakout")).toBe(true);
+    expect(seen.has("breakout") || seen.has("fakeout")).toBe(true);
     expect(seen.has("reversal")).toBe(true);
     expect(seen.has("stall")).toBe(true);
     expect(session.snapshot().moments.length).toBeGreaterThan(0);

@@ -1,6 +1,6 @@
 import type { Candle, Segment, TradingDay } from "../game/types";
 import type { DayCatalog } from "./contracts";
-import { createPlaceholderCatalog, PLACEHOLDER_DAYS } from "./placeholderData";
+import { createPlaceholderCatalog } from "./placeholderData";
 
 type ManifestSession = {
   session_id: string;
@@ -117,7 +117,10 @@ export function createIexCatalog(): DayCatalog {
   return {
     async listDays() {
       const days = await loadIexDays();
-      return days ?? PLACEHOLDER_DAYS;
+      if (!days?.length) {
+        throw new Error("IEX sample is missing. Expected data/sample/manifest.json.");
+      }
+      return days;
     },
   };
 }

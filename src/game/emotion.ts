@@ -93,7 +93,11 @@ export function cutInEmotion(
   for (const tag of TAG_PRIORITY) {
     if (tags.includes(tag) && TAG_EMOTION[tag]) return TAG_EMOTION[tag];
   }
-  if (kind === "reversal" && line?.speakerId !== "lin" && line?.speakerId !== "mei") {
+  if (
+    (kind === "reversal" || kind === "fakeout") &&
+    line?.speakerId !== "lin" &&
+    line?.speakerId !== "mei"
+  ) {
     return "panic";
   }
   if (kind === "stall" && (line?.speakerId === "zhou" || line?.speakerId === "guan")) {

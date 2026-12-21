@@ -418,7 +418,7 @@ export class SessionEngine {
     } else {
       this.cameraCue = kind === "breakout" ? "zoom_in" : "shake";
       this.shakeIntensity =
-        kind === "reversal"
+        kind === "reversal" || kind === "fakeout"
           ? Math.min(0.02, 0.008 + Math.abs(candleChangePct(this.revealed[this.revealed.length - 1]!)))
           : 0.006;
     }

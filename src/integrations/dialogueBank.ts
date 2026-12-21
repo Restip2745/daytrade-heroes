@@ -5,8 +5,6 @@ import type {
   DialogueLine,
   DialogueSituation,
 } from "../game/types";
-import { createPlaceholderDialogue } from "./placeholderDialogue";
-
 type CastFile = {
   groupId: string;
   groupName: string;
@@ -61,6 +59,8 @@ function situationFor(context: DialogueContext): DialogueSituation {
       return Math.abs(context.changePct) >= 0.012 ? "breakout" : "trend";
     case "breakout":
       return "breakout";
+    case "fakeout":
+      return "fakeout";
     case "reversal":
       return "reversal";
     case "stall":
@@ -123,14 +123,18 @@ export async function loadDialogueHook(
   rng: () => number = Math.random,
 ): Promise<DialogueHook> {
   const cast = await readJson<CastFile>("./dialogue/cast.json");
-  if (!cast?.members?.length) return createPlaceholderDialogue();
+  if (!cast?.members?.length) {
+    throw new Error("Dialogue bank is missing. Expected dialogue/cast.json.");
+  }
 
   const banks = new Map<DialogueSituation, SituationFile>();
   for (const key of SITUATION_FILES) {
     const file = await readJson<SituationFile>(`./dialogue/lines/${key}.json`);
     if (file?.lines) banks.set(key, file);
   }
-  if (!banks.size) return createPlaceholderDialogue();
+  if (!banks.size) {
+    throw new Error("Dialogue lines are missing. Expected dialogue/lines/*.json.");
+  }
 
   const names = new Map(cast.members.map((member) => [member.id, member.name]));
   for (const member of CAST) {
@@ -148,7 +152,10 @@ export async function loadDialogueHook(
     const pool = banks.get(situation)?.lines[speakerId] ?? [];
     const unused = pool.filter((line) => !used.has(line.id));
     const overlayPool =
-      situation === "breakout" || situation === "reversal" || situation === "stall"
+      situation === "breakout" ||
+      situation === "fakeout" ||
+      situation === "reversal" ||
+      situation === "stall"
         ? unused.filter(
             (line) => line.overlay || line.tags?.includes("overlay") || line.tags?.includes("key_moment"),
           )
@@ -174,7 +181,7 @@ export async function loadDialogueHook(
       );
       if (!speaker) return [];
       const chosen = pickLine(situation, speaker.id, context.changePct);
-      if (!chosen) return createPlaceholderDialogue().linesFor(context);
+      if (!chosen) return [];
 
       used.add(chosen.id);
       if (lastSpeaker === speaker.id) lastSpeakerCount += 1;

@@ -10,12 +10,14 @@ const LOOKBACK = 6;
 
 export const MOMENT_LABEL: Record<KeyMomentKind, string> = {
   breakout: "突破",
+  fakeout: "假突破",
   reversal: "反轉",
   stall: "停滯",
 };
 
 export const MOMENT_REACTION: Record<KeyMomentKind, string> = {
   breakout: "喊住",
+  fakeout: "收回",
   reversal: "愣住",
   stall: "盯盤",
 };
@@ -35,6 +37,20 @@ function isBreakout(candles: Candle[]): boolean {
     (current.c > priorHigh && body >= BREAKOUT_BODY) ||
     (current.c < priorLow && body <= -BREAKOUT_BODY)
   );
+}
+
+function isFakeout(candles: Candle[]): boolean {
+  if (candles.length < 3) return false;
+  const current = candles[candles.length - 1];
+  const previous = candles.slice(0, -1);
+  if (!current || !isBreakout(previous)) return false;
+  const prior = priorWindow(previous);
+  if (!prior.length) return false;
+  const priorHigh = Math.max(...prior.map((candle) => candle.h));
+  const priorLow = Math.min(...prior.map((candle) => candle.l));
+  const brokeUp = previous[previous.length - 1]!.c > priorHigh;
+  if (brokeUp) return current.c <= priorHigh;
+  return current.c >= priorLow;
 }
 
 function isReversal(candles: Candle[]): boolean {
@@ -67,9 +83,10 @@ function isStall(candles: Candle[]): boolean {
   return Math.abs(last.c - first.o) / first.o >= STALL_PRIOR_MOVE;
 }
 
-/** Classify the latest revealed candle. Reversal wins over breakout, then stall. */
+/** Classify the latest revealed candle. Fakeout wins, then reversal, breakout, stall. */
 export function detectKeyMoment(candles: Candle[]): KeyMomentKind | null {
   if (candles.length < 2) return null;
+  if (isFakeout(candles)) return "fakeout";
   if (isReversal(candles)) return "reversal";
   if (isBreakout(candles)) return "breakout";
   if (isStall(candles)) return "stall";

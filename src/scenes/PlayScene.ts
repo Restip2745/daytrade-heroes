@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import type { CandleEffectHook } from "../integrations/contracts";
+import type { CandleEffectLayout, PresentationEffects } from "../integrations/candleEffects";
 import { candleChangePct, isKeyCandle } from "../game/market";
 import type { CameraCue, Candle, SessionSnapshot } from "../game/types";
 
@@ -13,6 +14,7 @@ export class PlayScene extends Phaser.Scene {
   private cue: CameraCue = "follow";
   private shakeIntensity = 0;
   private effects: CandleEffectHook | null = null;
+  private fxCanvas: HTMLCanvasElement | null = null;
   private lastDrawn = 0;
   private pending: SessionSnapshot | null = null;
   private highlightLatest = false;
@@ -26,6 +28,10 @@ export class PlayScene extends Phaser.Scene {
     this.effects = effects;
   }
 
+  setFxCanvas(canvas: HTMLCanvasElement): void {
+    this.fxCanvas = canvas;
+  }
+
   create(): void {
     this.gfx = this.add.graphics();
     this.cameras.main.setBackgroundColor("#140c22");
@@ -35,7 +41,53 @@ export class PlayScene extends Phaser.Scene {
   }
 
   update(): void {
-    if (this.highlightLatest) this.redraw();
+    if (this.highlightLatest || this.effects?.isActive?.()) this.redraw();
+    this.drawEffects();
+  }
+
+  candleEffectLayout(): CandleEffectLayout | null {
+    const live = this.highlightLatest ? this.liveCandleDraw() : null;
+    if (live) {
+      return {
+        x: live.x,
+        wickTop: live.mid - live.half,
+        bodyTop: live.bodyMid - live.bodyH / 2,
+        bodyBottom: live.bodyMid + live.bodyH / 2,
+        bodyWidth: live.bodyW,
+      };
+    }
+    const layout = this.plotLayout();
+    const candle = this.candles[this.candles.length - 1];
+    if (!layout || !candle) return null;
+    const index = this.candles.length - 1;
+    const x = layout.left + layout.slot * index + layout.slot / 2;
+    const yO = layout.yOf(candle.o);
+    const yC = layout.yOf(candle.c);
+    return {
+      x,
+      wickTop: layout.yOf(candle.h),
+      bodyTop: Math.min(yO, yC),
+      bodyBottom: Math.max(yO, yC),
+      bodyWidth: layout.bodyW,
+    };
+  }
+
+  private drawEffects(): void {
+    const canvas = this.fxCanvas;
+    const effects = this.effects as PresentationEffects | null;
+    if (!canvas || !effects?.draw) return;
+    const width = this.scale?.width || canvas.clientWidth || 360;
+    const height = this.scale?.height || canvas.clientHeight || 220;
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, width, height);
+    const layout = this.candleEffectLayout();
+    if (!layout) return;
+    effects.draw(ctx, layout, performance.now());
   }
 
   relayout(): void {

@@ -38,7 +38,7 @@ export type CameraCue =
   | "shake"
   | "day_close";
 
-export type KeyMomentKind = "breakout" | "reversal" | "stall";
+export type KeyMomentKind = "breakout" | "fakeout" | "reversal" | "stall";
 
 export type DialogueEvent =
   | "name_group"
@@ -47,6 +47,7 @@ export type DialogueEvent =
   | "segment_play"
   | "key_candle"
   | "breakout"
+  | "fakeout"
   | "reversal"
   | "stall"
   | "reveal"

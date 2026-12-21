@@ -24,7 +24,7 @@ export const CAST: CastSeed[] = [
   { id: "zhou", name: "老周", role: "等待派", style: "wait", styleLabel: "等待" },
   { id: "mei", name: "美琪", role: "數據派", style: "data", styleLabel: "數據" },
   { id: "zhe", name: "阿哲", role: "反向派", style: "contrarian", styleLabel: "反向" },
-  { id: "nana", name: "娜娜", role: "情緒派", style: "luck", styleLabel: "運氣" },
+  { id: "nana", name: "娜娜", role: "運氣派", style: "luck", styleLabel: "運氣" },
   { id: "guan", name: "館長", role: "主持", style: "host", styleLabel: "主持" },
 ];
 

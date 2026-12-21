@@ -28,7 +28,11 @@ function folderAssets(route: string, folder: string, contentType?: string): Plug
                 ? "image/webp"
                 : file.endsWith(".json")
                   ? "application/json; charset=utf-8"
-                  : "application/octet-stream");
+                  : file.endsWith(".csv")
+                    ? "text/csv; charset=utf-8"
+                    : file.endsWith(".txt")
+                      ? "text/plain; charset=utf-8"
+                      : "application/octet-stream");
         res.setHeader("Content-Type", type);
         void import("node:fs").then(({ createReadStream }) => {
           createReadStream(file).pipe(res);

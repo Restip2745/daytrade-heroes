@@ -31,7 +31,7 @@ async function readManifest(): Promise<ArtManifest | null> {
 function cutinReaction(memberId: string, kind: KeyMomentKind): "shout" | "tease" | "panic" | "luck" {
   if (memberId === "nana") return "luck";
   if (kind === "breakout") return "shout";
-  if (kind === "reversal") return "panic";
+  if (kind === "reversal" || kind === "fakeout") return "panic";
   return "tease";
 }
 
@@ -53,7 +53,9 @@ function actionPath(
 export async function loadArtHook(): Promise<ArtHook> {
   const fallback = createPlaceholderArt();
   const manifest = await readManifest();
-  if (!manifest?.characters) return fallback;
+  if (!manifest?.characters) {
+    throw new Error("Character art is missing. Expected art/manifest.json.");
+  }
 
   return {
     portraitFor(memberId: string) {

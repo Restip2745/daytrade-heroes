@@ -1,0 +1,105 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { CAST } from "../src/game/group";
+import { DEFAULT_GROUP_NAME, DEFAULT_GROUP_NAMES } from "../src/game/groupName";
+import { detectKeyMoment } from "../src/game/moments";
+import { aggregateFiveMinute, cutSegments } from "../src/integrations/iexCatalog";
+import type { Candle } from "../src/game/types";
+
+const root = resolve(__dirname, "..");
+
+function readJson<T>(path: string): T {
+  return JSON.parse(readFileSync(resolve(root, path), "utf8")) as T;
+}
+
+describe("integrated assets", () => {
+  it("ships the locked cast, default group names, and luck-only 娜娜", () => {
+    const cast = readJson<{
+      defaultGroupName: string;
+      defaultGroupNames: string[];
+      members: { id: string; name: string; luckOnly?: boolean }[];
+    }>("dialogue/cast.json");
+    expect(cast.defaultGroupName).toBe(DEFAULT_GROUP_NAME);
+    expect(cast.defaultGroupNames).toEqual([...DEFAULT_GROUP_NAMES]);
+    expect(cast.members.map((member) => member.name)).toEqual(CAST.map((member) => member.name));
+    expect(cast.members.find((member) => member.id === "nana")?.luckOnly).toBe(true);
+    expect(CAST.find((member) => member.id === "nana")?.role).toBe("運氣派");
+  });
+
+  it("keeps group mentions on the {groupName} token", () => {
+    const join = readJson<{ lines: Record<string, { text: string }[]> }>("dialogue/lines/join.json");
+    const texts = Object.values(join.lines).flat().map((line) => line.text);
+    expect(texts.some((text) => text.includes("{groupName}"))).toBe(true);
+    expect(texts.some((text) => text.includes("當沖同學會"))).toBe(false);
+  });
+
+  it("loads real cut-in art for every cast member", () => {
+    const manifest = readJson<{
+      characters: Record<string, { portrait?: string; cutins?: Record<string, string> }>;
+    }>("art/manifest.json");
+    for (const member of CAST) {
+      const character = manifest.characters[member.id];
+      expect(character?.portrait).toBeTruthy();
+      expect(existsSync(resolve(root, character!.portrait!))).toBe(true);
+      for (const reaction of ["shout", "tease", "panic", "luck"]) {
+        const path = character?.cutins?.[reaction];
+        expect(path).toBeTruthy();
+        expect(existsSync(resolve(root, path!))).toBe(true);
+      }
+    }
+  });
+
+  it("replays the US IEX sample into five-minute segments", () => {
+    const manifest = readJson<{
+      attribution: string;
+      sessions: { bars_path: string; symbol: string }[];
+    }>("data/sample/manifest.json");
+    expect(manifest.attribution).toMatch(/IEX/);
+    expect(manifest.sessions.length).toBeGreaterThan(0);
+    const session = manifest.sessions[0]!;
+    const csv = readFileSync(resolve(root, "data/sample", session.bars_path), "utf8");
+    const bars = csv
+      .trim()
+      .split(/\r?\n/)
+      .slice(1)
+      .map((line: string) => {
+        const [time, open, high, low, close, volume] = line.split(",");
+        return {
+          t: (time ?? "").slice(11, 16),
+          stamp: time ?? "",
+          o: Number(open),
+          h: Number(high),
+          l: Number(low),
+          c: Number(close),
+          v: Number(volume),
+        };
+      });
+    expect(bars).toHaveLength(390);
+    const five = aggregateFiveMinute(bars);
+    expect(five.length).toBeGreaterThan(70);
+    expect(cutSegments(five).length).toBeGreaterThan(8);
+    expect(session.symbol).toMatch(/^[A-Z]+$/);
+  });
+});
+
+describe("fakeout key moment", () => {
+  const candle = (t: string, o: number, h: number, l: number, c: number): Candle => ({
+    t,
+    o,
+    h,
+    l,
+    c,
+    v: 1000,
+  });
+
+  it("detects a breakout that closes back inside the prior range", () => {
+    expect(
+      detectKeyMoment([
+        candle("1", 100, 100.4, 99.8, 100.2),
+        candle("2", 100.2, 100.9, 100.1, 100.8),
+        candle("3", 100.8, 100.85, 100.1, 100.3),
+      ]),
+    ).toBe("fakeout");
+  });
+});

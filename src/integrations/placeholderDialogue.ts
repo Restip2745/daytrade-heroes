@@ -61,6 +61,11 @@ export function createPlaceholderDialogue(): DialogueHook {
             ),
             line("lin", "先確認是不是真的離開區間，別只看熱鬧。", ["risk"]),
           ];
+        case "fakeout":
+          return [
+            line("zhe", "{groupName}先看清楚，這根又收回去了。", ["skeptic"]),
+            line("lin", "假突破先當沒發生，部位不要跟著衝。", ["risk"]),
+          ];
         case "reversal":
           return [
             line("zhe", "方向翻了。剛才追的人，現在要不要先停？", ["skeptic"]),
