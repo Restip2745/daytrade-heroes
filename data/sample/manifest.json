@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T03:31:44.291622+00:00",
+  "generated_at": "2026-12-21T10:22:54.438130+00:00",
   "source": "IEX HIST TOPS 1.6",
   "source_url": "https://storage.googleapis.com/iex/data/feeds/",
   "license": "IEX Historical Data Terms of Use",
@@ -8,9 +8,25 @@
   "interval": "1m",
   "timezone": "America/New_York",
   "regular_hours": "09:30-16:00 America/New_York",
+  "fields": [
+    "time",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "trade_count",
+    "bid",
+    "ask",
+    "bid_size",
+    "ask_size"
+  ],
   "notes": [
     "Bars use IEX-only trades, about 2-3% of consolidated US volume.",
     "Minutes with no IEX trade are omitted; prices are not filled forward.",
+    "volume is the sum of IEX trade sizes in that minute; trade_count is the number of IEX trade reports.",
+    "bid, ask, bid_size, and ask_size are the last IEX TOPS top-of-book quote at or before the end of that minute.",
+    "TOPS does not include a full order book or depth beyond the best bid and ask.",
     "Extended-hours prints are excluded. Odd lots are included.",
     "This sample is for offline replay. It is not investment advice."
   ],

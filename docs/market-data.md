@@ -20,10 +20,10 @@
 來源是 **IEX Exchange HIST** 的 **TOPS**（Top of Book）歷史擷取檔。
 
 - 交易所：Investors Exchange LLC（IEX）
-- 內容：IEX 上的成交回報，聚合成 1 分鐘 K 線
+- 內容：IEX 上的成交回報與最佳買賣報價，聚合成 1 分鐘資料
 - 公開物件位置：`https://storage.googleapis.com/iex/data/feeds/{YYYYMMDD}/{YYYYMMDD}_IEXTP1_TOPS1.6.pcap.gz`
 - 條款：<https://www.iex.io/legal/hist-data-terms>
-- 規格：IEX TOPS，協定識別碼 `0x8003`，成交回報訊息型別 `0x54`
+- 規格：IEX TOPS，協定識別碼 `0x8003`，成交回報訊息型別 `0x54`，報價更新訊息型別 `0x51`
 
 IEX 網站目前寫明 HIST pcap 暫不提供直接下載頁面。管線改讀仍可公開取得的歷史物件。保留天數會變動；以 2026-12-21 查核時，可讀到約 2026-11-17 至 2026-12-18 的交易日。單日壓縮檔大約 10–20 GB，所以管線是串流解析，不把原始 pcap 存進倉庫。
 
@@ -85,6 +85,13 @@ IEX Historical Data Terms of Use 允許散布、販售、出借或以其他方�
 | `low` | 該分鐘最低成交價 |
 | `close` | 該分鐘最後一筆納入的 IEX 成交價 |
 | `volume` | 該分鐘 IEX 成交股數合計 |
+| `trade_count` | 該分鐘納入的 IEX 成交回報筆數 |
+| `bid` | 該分鐘結束前最後一筆 IEX TOPS 最佳買價 |
+| `ask` | 該分鐘結束前最後一筆 IEX TOPS 最佳賣價 |
+| `bid_size` | 該筆最佳買價的申報股數 |
+| `ask_size` | 該筆最佳賣價的申報股數 |
+
+TOPS 只有最佳一檔買賣價與數量，沒有完整委託簿，也沒有更深的買賣檔。樣本不補造深度資料。若某分鐘結束前還沒有任何報價，`bid`、`ask`、`bid_size`、`ask_size` 會留空。
 
 處理規則：
 
@@ -94,6 +101,8 @@ IEX Historical Data Terms of Use 允許散布、販售、出借或以其他方�
 4. 零股成交仍計入，因為 IEX 本身量能已偏低。
 5. 某一分鐘若沒有 IEX 成交，就不產生該根 K 線，也不用前一根收盤價補值。重播時看到的是實際有成交的分鐘，中間可能跳過空分鐘。
 6. 時間戳必須嚴格遞增；開高低收必須滿足 `low ≤ open, close ≤ high`，且價格為正。
+7. `trade_count` 是該分鐘實際成交回報筆數，不是合併市場的成交筆數。
+8. 最佳買賣價取該分鐘結束前最後一筆 TOPS 報價；若該分鐘沒有新報價，沿用先前最後一筆，不自行估算。
 
 清單 `manifest.json` 另外記錄來源、授權連結、引用文字、每場的 `session_id`、商品、日期、根數與相對路徑。
 
@@ -108,7 +117,7 @@ IEX Historical Data Terms of Use 允許散布、販售、出借或以其他方�
 5. 抽樣單位預設是「場」，不是「根」。先隨機選一場，再把該場切成有序片段。這樣同一場裡的後續片段會接續同一天的走勢，符合「直到這個交易日結束」。
 6. 也可以只抽其中一段，供除錯或單段練習。同一亂數種子會得到同一結果。
 
-預設 15 根與最少 5 根都可以在呼叫時改。片段裡的每一根仍是 `time, open, high, low, close, volume`。
+預設 15 根與最少 5 根都可以在呼叫時改。片段裡的每一根包含 `time, open, high, low, close, volume, trade_count, bid, ask, bid_size, ask_size`。
 
 ## 如何使用
 
@@ -142,7 +151,7 @@ session = pick_random_session()
 segment = pick_random_segment()
 ```
 
-回傳的每根 K 線都有 `time`、`open`、`high`、`low`、`close`、`volume`。
+回傳的每根資料都有 `time`、`open`、`high`、`low`、`close`、`volume`、`trade_count`、`bid`、`ask`、`bid_size`、`ask_size`。
 
 ## 限制
 
