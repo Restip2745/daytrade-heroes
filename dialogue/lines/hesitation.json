@@ -1,0 +1,482 @@
+{
+  "situation": "hesitation",
+  "label": "猶豫",
+  "lines": {
+    "kai": [
+      {
+        "id": "kai.hesitation.01",
+        "text": "再猶豫，這段可能就走掉了。",
+        "tags": [
+          "impatient"
+        ]
+      },
+      {
+        "id": "kai.hesitation.02",
+        "text": "你停這麼久，是在等更好的價，還是不敢？",
+        "tags": [
+          "impatient",
+          "question"
+        ]
+      },
+      {
+        "id": "kai.hesitation.03",
+        "text": "想做就做，不想做就放手，卡在中間最累。",
+        "tags": [
+          "impatient"
+        ]
+      },
+      {
+        "id": "kai.hesitation.04",
+        "text": "我懂你在看，可是行情不會一直停著等。",
+        "tags": [
+          "impatient"
+        ]
+      },
+      {
+        "id": "kai.hesitation.05",
+        "text": "猶豫本身也是決定，只是通常比較貴。",
+        "tags": [
+          "impatient"
+        ]
+      },
+      {
+        "id": "kai.hesitation.06",
+        "text": "要不要先講你卡在哪，我聽完比較好接話。",
+        "tags": [
+          "question"
+        ]
+      },
+      {
+        "id": "kai.hesitation.07",
+        "text": "你滑來滑去，我看得比你還緊張。",
+        "tags": [
+          "impatient"
+        ]
+      },
+      {
+        "id": "kai.hesitation.08",
+        "text": "如果理由還沒成形，那就繼續等，不要假裝要按。",
+        "tags": [
+          "wait"
+        ]
+      }
+    ],
+    "lin": [
+      {
+        "id": "lin.hesitation.01",
+        "text": "猶豫不可恥。沒寫停損才比較危險。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.hesitation.02",
+        "text": "你現在卡住，通常是風險還沒算清楚。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.hesitation.03",
+        "text": "先回答三件事：為什麼做、錯了怎麼辦、對了拿到哪。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.hesitation.04",
+        "text": "不確定就縮小部位，不要用滿倉治療猶豫。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.hesitation.05",
+        "text": "等待可以，但不要邊等邊改規則。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.hesitation.06",
+        "text": "如果你發現自己在找理由說服自己，先停。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.hesitation.07",
+        "text": "猶豫時最該做的是回到計畫，不是問{groupName}要勇氣。",
+        "tags": [
+          "risk",
+          "group_name"
+        ]
+      },
+      {
+        "id": "lin.hesitation.08",
+        "text": "可以不做。空手離開也是合格的練習。",
+        "tags": [
+          "risk"
+        ]
+      }
+    ],
+    "yu": [
+      {
+        "id": "yu.hesitation.01",
+        "text": "我也好猶豫……到底要等確認，還是等錯過？",
+        "tags": [
+          "nervous",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.hesitation.02",
+        "text": "我手指放上去又拿開，已經第三次了。",
+        "tags": [
+          "nervous"
+        ]
+      },
+      {
+        "id": "yu.hesitation.03",
+        "text": "如果做錯怎麼辦？如果錯過又怎麼辦？",
+        "tags": [
+          "nervous",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.hesitation.04",
+        "text": "我不是不想學，我是怕一按就後悔。",
+        "tags": [
+          "nervous"
+        ]
+      },
+      {
+        "id": "yu.hesitation.05",
+        "text": "大家意見不一樣，我更不知道聽誰的。",
+        "tags": [
+          "confused"
+        ]
+      },
+      {
+        "id": "yu.hesitation.06",
+        "text": "我可以再看兩根嗎？我還沒準備好。",
+        "tags": [
+          "wait",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.hesitation.07",
+        "text": "猶豫的時候好安靜，安靜得我更慌。",
+        "tags": [
+          "nervous"
+        ]
+      },
+      {
+        "id": "yu.hesitation.08",
+        "text": "我想先把理由講出來，講不清楚就先不要動。",
+        "tags": [
+          "wait"
+        ]
+      }
+    ],
+    "zhou": [
+      {
+        "id": "zhou.hesitation.01",
+        "text": "猶豫通常是好事，代表你還沒被氣氛綁架。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.hesitation.02",
+        "text": "看不清楚就不要做，這句我講了二十年。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.hesitation.03",
+        "text": "你不是慢，你是在等證據。證據不夠就繼續等。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.hesitation.04",
+        "text": "真正可惜的不是錯過，是糊里糊塗進場。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.hesitation.05",
+        "text": "手癢的時候，先離開螢幕喝口水。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.hesitation.06",
+        "text": "行情每天都有，本金跟心情沒有每天重來。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.hesitation.07",
+        "text": "你停下來想，比急著證明自己勇敢有用。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.hesitation.08",
+        "text": "等，也是一種操作。只是比較不熱鬧。",
+        "tags": [
+          "patient"
+        ]
+      }
+    ],
+    "mei": [
+      {
+        "id": "mei.hesitation.01",
+        "text": "目前條件未齊，猶豫與資料狀態一致。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.hesitation.02",
+        "text": "缺少的是確認，不是勇氣。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.hesitation.03",
+        "text": "若進場理由無法寫成可檢查的條件，建議觀望。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.hesitation.04",
+        "text": "價格仍在區間中段，優勢不明顯。",
+        "tags": [
+          "flat",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.hesitation.05",
+        "text": "等待下一根收盤，能減少一部分雜訊。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.hesitation.06",
+        "text": "你卡住的點，可能是停損距離過遠。",
+        "tags": [
+          "data",
+          "risk"
+        ]
+      },
+      {
+        "id": "mei.hesitation.07",
+        "text": "把不確定寫下來：方向、位置、量，哪一項不足？",
+        "tags": [
+          "data",
+          "question"
+        ]
+      },
+      {
+        "id": "mei.hesitation.08",
+        "text": "資料還在更新，現在下結論偏早。",
+        "tags": [
+          "data"
+        ]
+      }
+    ],
+    "zhe": [
+      {
+        "id": "zhe.hesitation.01",
+        "text": "猶豫很好，至少比被{groupName}抬轎安全。",
+        "tags": [
+          "skeptic",
+          "group_name"
+        ]
+      },
+      {
+        "id": "zhe.hesitation.02",
+        "text": "你現在不敢按，通常是身體比嘴巴誠實。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.hesitation.03",
+        "text": "大家都催的時候，更值得再停三秒。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.hesitation.04",
+        "text": "錯過一段，總比參加一場自己沒看懂的戲好。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.hesitation.05",
+        "text": "猶豫不是膽小，亂按才是把帳戶當玩具。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.hesitation.06",
+        "text": "你在等完美點？完美點通常出現在事後截圖裡。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.hesitation.07",
+        "text": "先問自己：我是真的有把握，還是怕別人先賺？",
+        "tags": [
+          "skeptic",
+          "question"
+        ]
+      },
+      {
+        "id": "zhe.hesitation.08",
+        "text": "卡住就卡住，市場不會因為你尷尬就變清楚。",
+        "tags": [
+          "skeptic"
+        ]
+      }
+    ],
+    "nana": [
+      {
+        "id": "nana.hesitation.01",
+        "text": "我也會猶豫，猶豫時我就問硬幣。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.hesitation.02",
+        "text": "你停住的時候，我也在等今天的手氣給答案。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.hesitation.03",
+        "text": "好難喔，做也怕、不做也怕，那就再擲一次。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.hesitation.04",
+        "text": "我懂那種想按又收回來的感覺，通常這時我就不做。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.hesitation.05",
+        "text": "要不要先把幸運物拿出來？有時比看圖快。",
+        "tags": [
+          "luck",
+          "banter"
+        ]
+      },
+      {
+        "id": "nana.hesitation.06",
+        "text": "我剛剛也差點催你，後來硬幣叫我安靜。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.hesitation.07",
+        "text": "慢慢來，運氣也需要排隊。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.hesitation.08",
+        "text": "如果你現在心跳很快，那就更該先問今天順不順。",
+        "tags": [
+          "luck"
+        ]
+      }
+    ],
+    "guan": [
+      {
+        "id": "guan.hesitation.01",
+        "text": "停下來很好。請用這段時間把理由說完整。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.hesitation.02",
+        "text": "猶豫時{groupName}請降低音量，不要催單。",
+        "tags": [
+          "teacher",
+          "group_name"
+        ]
+      },
+      {
+        "id": "guan.hesitation.03",
+        "text": "你可以選擇等待、買進或賣出，三種都合法。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.hesitation.04",
+        "text": "先問操作的人卡在哪，再給意見。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.hesitation.05",
+        "text": "練習允許錯過，不允許沒想清楚就出手。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.hesitation.06",
+        "text": "如果理由互相打架，那就先不做。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.hesitation.07",
+        "text": "把猶豫講出來，比假裝很有把握更有用。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.hesitation.08",
+        "text": "時間還在走，但決定權一直都在你手上。",
+        "tags": [
+          "teacher"
+        ]
+      }
+    ]
+  }
+}

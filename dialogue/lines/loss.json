@@ -1,0 +1,485 @@
+{
+  "situation": "loss",
+  "label": "虧損",
+  "lines": {
+    "kai": [
+      {
+        "id": "kai.loss.01",
+        "text": "這筆虧了，可惡，方向看錯了。",
+        "tags": [
+          "angry"
+        ]
+      },
+      {
+        "id": "kai.loss.02",
+        "text": "停損有出去就好，至少沒凹成更大的洞。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "kai.loss.03",
+        "text": "虧損很煩，但現在追回來通常更煩。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "kai.loss.04",
+        "text": "這筆我也不爽，先讓情緒過一下。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "kai.loss.05",
+        "text": "錯了就認，下一筆不要帶著報復心。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "kai.loss.06",
+        "text": "被巴了。早知道再等確認。",
+        "tags": [
+          "regret"
+        ]
+      },
+      {
+        "id": "kai.loss.07",
+        "text": "虧了不代表今天報銷，亂做才會。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "kai.loss.08",
+        "text": "這下痛，痛完要把理由重看。",
+        "tags": [
+          "learn"
+        ]
+      }
+    ],
+    "lin": [
+      {
+        "id": "lin.loss.01",
+        "text": "虧損發生了。先確認有沒有超出單筆上限。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.loss.02",
+        "text": "停損出場是成本，不是懲罰。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.loss.03",
+        "text": "現在最重要的是停止擴大，不是立刻扳回。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.loss.04",
+        "text": "請檢查：是規則內的虧，還是規則外的虧。",
+        "tags": [
+          "risk",
+          "learn"
+        ]
+      },
+      {
+        "id": "lin.loss.05",
+        "text": "連續虧損時，今天可以選擇停手。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.loss.06",
+        "text": "帳上減少很難受，但紀律就是為這種時候準備的。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.loss.07",
+        "text": "虧損發生了。報復性進場和改戴耳環都先停。",
+        "tags": [
+          "banter",
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.loss.08",
+        "text": "先確認有沒有守規則。玄學檢討排後面。",
+        "tags": [
+          "banter"
+        ]
+      }
+    ],
+    "yu": [
+      {
+        "id": "yu.loss.01",
+        "text": "虧了……我是不是根本還沒準備好？",
+        "tags": [
+          "sad",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.loss.02",
+        "text": "這筆讓我好挫折，我想先靜一下。",
+        "tags": [
+          "sad"
+        ]
+      },
+      {
+        "id": "yu.loss.03",
+        "text": "我有停損，可是還是很難過。",
+        "tags": [
+          "sad"
+        ]
+      },
+      {
+        "id": "yu.loss.04",
+        "text": "是我看錯，還是本來就有可能錯？",
+        "tags": [
+          "question"
+        ]
+      },
+      {
+        "id": "yu.loss.05",
+        "text": "虧損好真實，練習也會痛。",
+        "tags": [
+          "sad"
+        ]
+      },
+      {
+        "id": "yu.loss.06",
+        "text": "我想知道錯在哪，不想只聽到安慰。",
+        "tags": [
+          "learn",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.loss.07",
+        "text": "我怕下一筆又錯，手會更抖。",
+        "tags": [
+          "nervous"
+        ]
+      },
+      {
+        "id": "yu.loss.08",
+        "text": "可以陪我把這筆重看一次嗎？",
+        "tags": [
+          "learn",
+          "question"
+        ]
+      }
+    ],
+    "zhou": [
+      {
+        "id": "zhou.loss.01",
+        "text": "虧損是學費，但學費要換到教訓，不能只換到懊惱。",
+        "tags": [
+          "learn"
+        ]
+      },
+      {
+        "id": "zhou.loss.02",
+        "text": "做久了都有這種日子，差別在有沒有失控。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.loss.03",
+        "text": "這筆錯了就錯了，市場不接受討價還價。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.loss.04",
+        "text": "先停一下。帶著火氣做下一筆，通常再繳一次。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.loss.05",
+        "text": "會停損的人，才有資格繼續練。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "zhou.loss.06",
+        "text": "我年輕時也這樣被洗過，後來才學會慢。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.loss.07",
+        "text": "虧損是學費。阿凱，這堂課不便宜。",
+        "tags": [
+          "banter"
+        ]
+      },
+      {
+        "id": "zhou.loss.08",
+        "text": "娜娜，換幸運物之前，先讓自己停三十秒。",
+        "tags": [
+          "banter"
+        ]
+      }
+    ],
+    "mei": [
+      {
+        "id": "mei.loss.01",
+        "text": "本筆實現虧損，幅度仍在預設停損附近。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.loss.02",
+        "text": "進場理由在持有期間失效，出場與條件一致。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.loss.03",
+        "text": "若虧損超過原定風險，代表執行出現偏差。",
+        "tags": [
+          "data",
+          "risk"
+        ]
+      },
+      {
+        "id": "mei.loss.04",
+        "text": "我已記錄這筆的最大不利波動。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.loss.05",
+        "text": "虧損樣本同樣有價值，請保留進出點。",
+        "tags": [
+          "data",
+          "learn"
+        ]
+      },
+      {
+        "id": "mei.loss.06",
+        "text": "價格朝不利方向延伸，原假設不成立。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.loss.07",
+        "text": "本筆報酬為負，但不改變下一筆應重新計算風險。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.loss.08",
+        "text": "建議把失效條件標回圖上，確認是否延遲出場。",
+        "tags": [
+          "data",
+          "learn"
+        ]
+      }
+    ],
+    "zhe": [
+      {
+        "id": "zhe.loss.01",
+        "text": "虧了。歡迎來到大多數人都會經過的那一站。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.loss.02",
+        "text": "這筆錯了不可怕，可怕的是你開始找人怪。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.loss.03",
+        "text": "市場收了你一筆，收據請自己看。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.loss.04",
+        "text": "停損有做，這虧就還算乾淨。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "zhe.loss.05",
+        "text": "現在最貴的念頭叫：我要立刻賺回來。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.loss.06",
+        "text": "我不會笑你。我笑的是那些虧了還加碼的人。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.loss.07",
+        "text": "虧了。阿凱的熱血跟娜娜的籤，今天一起下班。",
+        "tags": [
+          "banter"
+        ]
+      },
+      {
+        "id": "zhe.loss.08",
+        "text": "市場收了你一筆。請不要再去問硬幣怎麼辦。",
+        "tags": [
+          "banter"
+        ]
+      }
+    ],
+    "nana": [
+      {
+        "id": "nana.loss.01",
+        "text": "虧了……一定是我今天出門的方向不對。",
+        "tags": [
+          "sad",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.loss.02",
+        "text": "我知道這是練習，可是紅字還是像抽到下下籤。",
+        "tags": [
+          "sad",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.loss.03",
+        "text": "先讓自己難過一下，然後換一個幸運物。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.loss.04",
+        "text": "這筆痛，痛完我還是比較想再問一次運氣。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.loss.05",
+        "text": "我想安慰你，也想承認今天手氣普通。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.loss.06",
+        "text": "虧損的時候最需要換邊走回家，我是認真的。",
+        "tags": [
+          "luck",
+          "banter"
+        ]
+      },
+      {
+        "id": "nana.loss.07",
+        "text": "唉，這次沒走成。我的硬幣可能需要休息。",
+        "tags": [
+          "sad",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.loss.08",
+        "text": "你不是一個人在面對這筆，運氣不好的我也在。",
+        "tags": [
+          "luck"
+        ]
+      }
+    ],
+    "guan": [
+      {
+        "id": "guan.loss.01",
+        "text": "本筆虧損。請先分開兩件事：結果，以及是否守規則。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.loss.02",
+        "text": "虧損可以檢討，不可以羞辱。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.loss.03",
+        "text": "若已觸及今日虧損上限，建議結束操作。",
+        "tags": [
+          "teacher",
+          "risk"
+        ]
+      },
+      {
+        "id": "guan.loss.04",
+        "text": "請說明這筆錯在判斷、時機，還是執行。",
+        "tags": [
+          "teacher",
+          "learn"
+        ]
+      },
+      {
+        "id": "guan.loss.05",
+        "text": "練習帳戶的意義，就是讓錯誤停在可承受範圍。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.loss.06",
+        "text": "{groupName}現在給的是檢討，不是情緒審判。",
+        "tags": [
+          "teacher",
+          "group_name"
+        ]
+      },
+      {
+        "id": "guan.loss.07",
+        "text": "先休息三十秒，再決定要不要繼續。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.loss.08",
+        "text": "錯誤被看見，才有機會下次變小。",
+        "tags": [
+          "teacher"
+        ]
+      }
+    ]
+  }
+}

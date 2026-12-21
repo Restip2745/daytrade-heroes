@@ -1,0 +1,513 @@
+{
+  "situation": "stall",
+  "label": "停滯",
+  "lines": {
+    "kai": [
+      {
+        "id": "kai.stall.01",
+        "text": "怎麼停住了？剛剛那股勁呢？",
+        "tags": [
+          "impatient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.stall.02",
+        "text": "它不動了，我整個人還在衝。",
+        "tags": [
+          "impatient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.stall.03",
+        "text": "卡住了。這種盤最磨人。",
+        "tags": [
+          "impatient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.stall.04",
+        "text": "量縮成這樣，我看得都想跺腳。",
+        "tags": [
+          "flat",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.stall.05",
+        "text": "停在半空，上不去也下不來。",
+        "tags": [
+          "flat",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.stall.06",
+        "text": "它在裝死，我可不想一起裝。",
+        "tags": [
+          "impatient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "lin": [
+      {
+        "id": "lin.stall.01",
+        "text": "停頓了。沒方向時，空手也是部位。",
+        "tags": [
+          "risk",
+          "flat",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.stall.02",
+        "text": "盤停住，不代表你一定要找事做。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.stall.03",
+        "text": "這種磨盤最容易做出多餘的單。",
+        "tags": [
+          "risk",
+          "flat",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.stall.04",
+        "text": "先把停損留著，不要因為無聊就改規則。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.stall.05",
+        "text": "停滯時請降低頻率。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.stall.06",
+        "text": "看不懂就等，這也是紀律。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "yu": [
+      {
+        "id": "yu.stall.01",
+        "text": "它怎麼不動了？我是不是看漏了什麼？",
+        "tags": [
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.stall.02",
+        "text": "停在這裡好久，我開始懷疑自己。",
+        "tags": [
+          "nervous",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.stall.03",
+        "text": "這樣算盤整，還是它累了？",
+        "tags": [
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.stall.04",
+        "text": "圖突然安靜，我反而更緊張。",
+        "tags": [
+          "nervous",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.stall.05",
+        "text": "都不走的時候，我該看哪裡？",
+        "tags": [
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.stall.06",
+        "text": "停頓好磨人，我手指又放上去了。",
+        "tags": [
+          "hesitate",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "zhou": [
+      {
+        "id": "zhou.stall.01",
+        "text": "停了。市場在休息，你也可以休息。",
+        "tags": [
+          "patient",
+          "flat",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.stall.02",
+        "text": "沒量的停頓，我當它在換氣。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.stall.03",
+        "text": "急什麼，它還沒想好要去哪。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.stall.04",
+        "text": "磨盤洗的就是沒耐心的人。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.stall.05",
+        "text": "先喝茶。它表態前，我不動。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.stall.06",
+        "text": "停住不等于結束，只是還沒選邊。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "mei": [
+      {
+        "id": "mei.stall.01",
+        "text": "波動收斂，進入停滯。",
+        "tags": [
+          "flat",
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.stall.02",
+        "text": "成交量低於均值，方向可信度下降。",
+        "tags": [
+          "flat",
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.stall.03",
+        "text": "高低點收窄，暫無突破條件。",
+        "tags": [
+          "flat",
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.stall.04",
+        "text": "價格停在區間中軸附近。",
+        "tags": [
+          "flat",
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.stall.05",
+        "text": "停滯期間，訊號雜訊比上升。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.stall.06",
+        "text": "我先更新區間上下緣，等待表態。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "zhe": [
+      {
+        "id": "zhe.stall.01",
+        "text": "停了。熱鬧散場，剩下耐心考試。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.stall.02",
+        "text": "它不動，不代表它善良。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.stall.03",
+        "text": "盤一停，{groupName}就開始找戲。",
+        "tags": [
+          "skeptic",
+          "banter",
+          "key_moment",
+          "overlay",
+          "group_name"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.stall.04",
+        "text": "這種安靜最會騙人，兩邊都能講理由。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.stall.05",
+        "text": "停頓時最貴的，是手癢。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.stall.06",
+        "text": "它在裝死。先別急著幫它寫結局。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "nana": [
+      {
+        "id": "nana.stall.01",
+        "text": "怎麼停住了？我的硬幣也卡住了。",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.stall.02",
+        "text": "圖突然安靜，我反而坐不住。",
+        "tags": [
+          "emotion",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.stall.03",
+        "text": "停成這樣，大概是今天風水普通。",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.stall.04",
+        "text": "停在這裡好久，我開始跟吊飾對看。",
+        "tags": [
+          "luck",
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.stall.05",
+        "text": "它不動，我心跳倒是很快。",
+        "tags": [
+          "emotion",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.stall.06",
+        "text": "這種磨盤最消耗我的耐心。",
+        "tags": [
+          "emotion",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "guan": [
+      {
+        "id": "guan.stall.01",
+        "text": "盤勢停住。現在練的是等待。",
+        "tags": [
+          "teacher",
+          "flat",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.stall.02",
+        "text": "停滯時請降低音量，不要催單。",
+        "tags": [
+          "teacher",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.stall.03",
+        "text": "沒方向也可以討論，但不要硬做。",
+        "tags": [
+          "teacher",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.stall.04",
+        "text": "關鍵停頓。先各自記下觀察。",
+        "tags": [
+          "teacher",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.stall.05",
+        "text": "圖安靜下來，不代表這堂課結束。",
+        "tags": [
+          "teacher",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.stall.06",
+        "text": "等它表態。看不懂就說看不懂。",
+        "tags": [
+          "teacher",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ]
+  }
+}

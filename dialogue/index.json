@@ -1,0 +1,142 @@
+{
+  "locale": "zh-Hant",
+  "version": 1,
+  "groupId": "practice_room",
+  "defaultGroupName": "當沖同學會",
+  "defaultGroupNames": [
+    "當沖同學會",
+    "早盤練習群",
+    "今日當沖室",
+    "紅K觀察站",
+    "收盤檢討群"
+  ],
+  "groupNamePlaceholder": "{groupName}",
+  "playerNamesGroupOnFirstEntry": true,
+  "versionScope": "v1-single-group",
+  "joinRequired": true,
+  "cast": "cast.json",
+  "schema": "schema.json",
+  "situations": [
+    {
+      "key": "name_group",
+      "label": "命名群組",
+      "file": "lines/name_group.json",
+      "when": "玩家第一次進入，尚未為群組命名"
+    },
+    {
+      "key": "join",
+      "label": "加入群組",
+      "file": "lines/join.json",
+      "when": "群組已命名，但玩家尚未加入"
+    },
+    {
+      "key": "session_start",
+      "label": "開盤",
+      "file": "lines/session_start.json",
+      "when": "練習時段開始、歷史片段即將播放"
+    },
+    {
+      "key": "trend",
+      "label": "看盤",
+      "file": "lines/trend.json",
+      "when": "片段播放中，玩家尚未做新動作"
+    },
+    {
+      "key": "breakout",
+      "label": "突破",
+      "file": "lines/breakout.json",
+      "when": "價格離開前高、前低或盤整區間"
+    },
+    {
+      "key": "fakeout",
+      "label": "假突破",
+      "file": "lines/fakeout.json",
+      "when": "突破後迅速收回原區間"
+    },
+    {
+      "key": "reversal",
+      "label": "反轉",
+      "file": "lines/reversal.json",
+      "when": "價格突然掉頭，前一段方向被否定"
+    },
+    {
+      "key": "stall",
+      "label": "停滯",
+      "file": "lines/stall.json",
+      "when": "價格停住、量縮、盤勢暫時不動"
+    },
+    {
+      "key": "hesitation",
+      "label": "猶豫",
+      "file": "lines/hesitation.json",
+      "when": "玩家停頓過久、反覆切換操作"
+    },
+    {
+      "key": "buy",
+      "label": "買進",
+      "file": "lines/buy.json",
+      "when": "玩家完成買進"
+    },
+    {
+      "key": "sell",
+      "label": "賣出",
+      "file": "lines/sell.json",
+      "when": "玩家完成賣出或平倉"
+    },
+    {
+      "key": "profit",
+      "label": "獲利",
+      "file": "lines/profit.json",
+      "when": "平倉後實現獲利"
+    },
+    {
+      "key": "loss",
+      "label": "虧損",
+      "file": "lines/loss.json",
+      "when": "平倉後實現虧損"
+    },
+    {
+      "key": "end_of_day",
+      "label": "收盤",
+      "file": "lines/end_of_day.json",
+      "when": "當日練習結束"
+    },
+    {
+      "key": "reply",
+      "label": "回應他人",
+      "file": "lines/reply.json",
+      "when": "上一句剛有成員發言，需要接話"
+    },
+    {
+      "key": "player",
+      "label": "玩家",
+      "file": "lines/player.json",
+      "when": "玩家買進、賣出，或收盤回報今日結果"
+    },
+    {
+      "key": "orders",
+      "label": "出示買賣單",
+      "file": "lines/orders.json",
+      "when": "成員完成買進或賣出，必須在群組出示"
+    },
+    {
+      "key": "settlement_report",
+      "label": "收盤回報",
+      "file": "lines/settlement_report.json",
+      "when": "收盤後每位成員回報今日結果"
+    },
+    {
+      "key": "settlement_banter",
+      "label": "收盤互虧",
+      "file": "lines/settlement_banter.json",
+      "when": "全員回報之後的互相吐槽"
+    },
+    {
+      "key": "inner_thought",
+      "label": "收盤心聲",
+      "file": "lines/inner_thought.json",
+      "when": "排名之後、隔日開盤之前的一句內心話"
+    }
+  ],
+  "speakers": ["kai", "lin", "yu", "zhou", "mei", "zhe", "nana", "guan"]
+}

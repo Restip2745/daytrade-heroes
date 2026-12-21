@@ -1,0 +1,992 @@
+{
+  "situation": "fakeout",
+  "label": "假突破",
+  "lines": {
+    "kai": [
+      {
+        "id": "kai.fakeout.01",
+        "text": "可惡，剛剛那根是騙人的，又縮回來了。",
+        "tags": [
+          "angry",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.fakeout.02",
+        "text": "我差點跟上，還好它自己露餡。",
+        "tags": [
+          "relief",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.fakeout.03",
+        "text": "假的啦，衝出去又被打回區間。",
+        "tags": [
+          "angry",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.fakeout.04",
+        "text": "這突破撐不到兩根，太假了。",
+        "tags": [
+          "angry",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.fakeout.05",
+        "text": "上面沒人接，一下子就掉回來。",
+        "tags": [
+          "up",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.fakeout.06",
+        "text": "下面也沒守住賣壓，跌破又被拉回。",
+        "tags": [
+          "down",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.fakeout.07",
+        "text": "可惡，被耍了。阿哲你先不要笑那麼大聲。",
+        "tags": [
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.fakeout.08",
+        "text": "娜娜你的籤也不準嘛，我們扯平。",
+        "tags": [
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.fakeout.09",
+        "text": "可惡，又縮回來了！",
+        "tags": [
+          "angry",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.fakeout.10",
+        "text": "假的！剛剛那根是騙人的！",
+        "tags": [
+          "angry",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.fakeout.11",
+        "text": "衝出去又摔回來，太陰了。",
+        "tags": [
+          "angry",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "kai.fakeout.12",
+        "text": "被耍了，圖剛剛還在笑。",
+        "tags": [
+          "angry",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "lin": [
+      {
+        "id": "lin.fakeout.01",
+        "text": "假突破最傷的是追價後沒停損。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.fakeout.02",
+        "text": "收回區間了，原本的突破理由失效。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.fakeout.03",
+        "text": "若已進場，現在該檢查停損有沒有被碰到。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.fakeout.04",
+        "text": "這種走法提醒我們：條件消失就要降風險。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.fakeout.05",
+        "text": "假突破後常見加速反向，部位要更小心。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.fakeout.06",
+        "text": "不要為了扳回假突破的面子再加一筆。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.fakeout.07",
+        "text": "先承認看錯，比凹單便宜。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.fakeout.08",
+        "text": "下次同類訊號，等收盤確認會比較乾淨。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.fakeout.09",
+        "text": "收回去了。突破理由失效。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.fakeout.10",
+        "text": "假突破。先檢查停損。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.fakeout.11",
+        "text": "條件消失，風險要降下來。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "lin.fakeout.12",
+        "text": "不要為了面子再追一次。",
+        "tags": [
+          "risk",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "yu": [
+      {
+        "id": "yu.fakeout.01",
+        "text": "咦，它又回來了？那剛剛算什麼？",
+        "tags": [
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.fakeout.02",
+        "text": "我剛剛真的以為要起飛了……",
+        "tags": [
+          "confused",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.fakeout.03",
+        "text": "假突破好可怕，我完全分不出來。",
+        "tags": [
+          "nervous",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.fakeout.04",
+        "text": "所以我剛才沒動，是不是反而比較好？",
+        "tags": [
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.fakeout.05",
+        "text": "它騙上去又摔回來，我心跳漏一拍。",
+        "tags": [
+          "emotion",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.fakeout.06",
+        "text": "跌破又拉回，我更亂了。",
+        "tags": [
+          "confused",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.fakeout.07",
+        "text": "以後我是不是都要再等一下才相信？",
+        "tags": [
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.fakeout.08",
+        "text": "原來突破也會收回去，我學到了。",
+        "tags": [
+          "learn",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.fakeout.09",
+        "text": "咦，它又回來了？",
+        "tags": [
+          "question",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.fakeout.10",
+        "text": "剛剛那一下是假的嗎？",
+        "tags": [
+          "confused",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.fakeout.11",
+        "text": "圖怎麼突然縮回去了？",
+        "tags": [
+          "confused",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "yu.fakeout.12",
+        "text": "我剛剛真的以為要飛了。",
+        "tags": [
+          "emotion",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "zhou": [
+      {
+        "id": "zhou.fakeout.01",
+        "text": "看吧，沒站穩的突破，多半是來收學費的。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.fakeout.02",
+        "text": "刺出去又收回，這就是我要等的原因。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.fakeout.03",
+        "text": "假突破不可怕，可怕的是你已經追進去。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.fakeout.04",
+        "text": "量不夠的突破，我本來就不信。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.fakeout.05",
+        "text": "它回區間了，盤整可能還沒結束。",
+        "tags": [
+          "flat",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.fakeout.06",
+        "text": "這種騙線我看很多年了，還是會出現。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.fakeout.07",
+        "text": "看吧，沒站穩的突破。阿凱，茶還沒涼。",
+        "tags": [
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.fakeout.08",
+        "text": "娜娜要換耳環可以，換完請看它有沒有收回區間。",
+        "tags": [
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.fakeout.09",
+        "text": "看吧，沒站住。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.fakeout.10",
+        "text": "刺一下就回，這叫試探。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.fakeout.11",
+        "text": "假突破本人到場。",
+        "tags": [
+          "patient",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhou.fakeout.12",
+        "text": "茶還沒涼，它已經回家了。",
+        "tags": [
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "mei": [
+      {
+        "id": "mei.fakeout.01",
+        "text": "價格回到區間內，突破條件取消。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.fakeout.02",
+        "text": "突破當根後續量能衰退，延續性不足。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.fakeout.03",
+        "text": "上影線過長，收盤未能守住前高。",
+        "tags": [
+          "up",
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.fakeout.04",
+        "text": "下影線過長，收盤重新站回支撐上方。",
+        "tags": [
+          "down",
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.fakeout.05",
+        "text": "假突破後，原區間上下緣重新有效。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.fakeout.06",
+        "text": "我把剛才的突破標記改為失敗。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.fakeout.07",
+        "text": "突破條件取消。吊飾翻面不會改寫收盤價。",
+        "tags": [
+          "banter",
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.fakeout.08",
+        "text": "請把剛才的『衝了』改記為失敗樣本。",
+        "tags": [
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.fakeout.09",
+        "text": "價格回到區間內，條件取消。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.fakeout.10",
+        "text": "突破失敗，標記改為無效。",
+        "tags": [
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.fakeout.11",
+        "text": "收盤未守住前高。",
+        "tags": [
+          "up",
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "mei.fakeout.12",
+        "text": "下影收回，支撐重新有效。",
+        "tags": [
+          "down",
+          "data",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "zhe": [
+      {
+        "id": "zhe.fakeout.01",
+        "text": "我就說吧，這突破聞起來就很便宜。",
+        "tags": [
+          "skeptic",
+          "smug",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.fakeout.02",
+        "text": "歡迎回來，追價旅行團。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.fakeout.03",
+        "text": "假突破本人到場，掌聲可以停了。",
+        "tags": [
+          "skeptic",
+          "smug",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.fakeout.04",
+        "text": "它出去晃一圈，專門接那些等不及的人。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.fakeout.05",
+        "text": "向上假突破負責收多，向下假突破負責收空。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.fakeout.06",
+        "text": "看，市場又發了一次免費教材。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.fakeout.07",
+        "text": "歡迎回來，追價旅行團。阿凱，座位還熱著。",
+        "tags": [
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.fakeout.08",
+        "text": "娜娜，上上籤沒過期，是突破先過期。",
+        "tags": [
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.fakeout.09",
+        "text": "我就說吧。歡迎回來。",
+        "tags": [
+          "skeptic",
+          "smug",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.fakeout.10",
+        "text": "假突破到場，掌聲可以停了。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.fakeout.11",
+        "text": "它出去晃一圈，專門嚇人。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "zhe.fakeout.12",
+        "text": "圖剛剛演很大，現在很小。",
+        "tags": [
+          "skeptic",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "nana": [
+      {
+        "id": "nana.fakeout.01",
+        "text": "啊？又回來了！我的上上籤是不是過期了。",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.fakeout.02",
+        "text": "假突破喔……看來今天要改戴另一邊耳環。",
+        "tags": [
+          "luck",
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.fakeout.03",
+        "text": "衝出去又摔回來，運氣也會騙人嗎？",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.fakeout.04",
+        "text": "還好我是看手氣，不是看那根假的。",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.fakeout.05",
+        "text": "這種走法最討厭，害我以為幸運物罷工。",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.fakeout.06",
+        "text": "我剛剛真的相信了，現在想重新擲一次。",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.fakeout.07",
+        "text": "假突破比直接跌還傷，傷的是我的信心玄學。",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.fakeout.08",
+        "text": "好啦，我承認剛才的預感失敗，下一把再問運氣。",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.fakeout.09",
+        "text": "啊？怎麼又回來了！",
+        "tags": [
+          "emotion",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.fakeout.10",
+        "text": "假的喔，我的預感翻車了。",
+        "tags": [
+          "luck",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.fakeout.11",
+        "text": "圖剛剛給希望，現在收回去。",
+        "tags": [
+          "emotion",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "nana.fakeout.12",
+        "text": "我的吊飾也愣住了。",
+        "tags": [
+          "luck",
+          "banter",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ],
+    "guan": [
+      {
+        "id": "guan.fakeout.01",
+        "text": "這次突破沒站住。把它當成考題，不要當成仇。",
+        "tags": [
+          "teacher",
+          "overlay",
+          "key_moment"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.fakeout.02",
+        "text": "假突破出現時，先檢查有沒有人已經進場。",
+        "tags": [
+          "teacher",
+          "overlay",
+          "key_moment"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.fakeout.03",
+        "text": "看法錯了可以改，重點是有沒有按規則處理。",
+        "tags": [
+          "teacher",
+          "overlay",
+          "key_moment"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.fakeout.04",
+        "text": "請不要互相嘲笑。假突破本來就難辨。",
+        "tags": [
+          "teacher",
+          "overlay",
+          "key_moment"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.fakeout.05",
+        "text": "收回區間後，原本的討論要重寫。",
+        "tags": [
+          "teacher",
+          "overlay",
+          "key_moment"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.fakeout.06",
+        "text": "這就是為什麼老師要求先講失效條件。",
+        "tags": [
+          "teacher",
+          "overlay",
+          "key_moment"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.fakeout.07",
+        "text": "練習的價值就在這裡：被騙一次，下次慢一點。",
+        "tags": [
+          "teacher",
+          "overlay",
+          "key_moment"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.fakeout.08",
+        "text": "好，情緒放下，繼續看下一段。",
+        "tags": [
+          "teacher",
+          "overlay",
+          "key_moment"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.fakeout.09",
+        "text": "這次沒站住。把它當教材。",
+        "tags": [
+          "teacher",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.fakeout.10",
+        "text": "假突破出現，先看有沒有人已進場。",
+        "tags": [
+          "teacher",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.fakeout.11",
+        "text": "看法可以改，規則不能丟。",
+        "tags": [
+          "teacher",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      },
+      {
+        "id": "guan.fakeout.12",
+        "text": "收回區間後，討論重來。",
+        "tags": [
+          "teacher",
+          "key_moment",
+          "overlay"
+        ],
+        "overlay": true
+      }
+    ]
+  }
+}

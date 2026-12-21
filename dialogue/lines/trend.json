@@ -1,0 +1,627 @@
+{
+  "situation": "trend",
+  "label": "看盤",
+  "lines": {
+    "kai": [
+      {
+        "id": "kai.trend.01",
+        "text": "這段在墊高，低點一次比一次高。",
+        "tags": [
+          "up"
+        ]
+      },
+      {
+        "id": "kai.trend.02",
+        "text": "它開始有節奏了，我喜歡這種推法。",
+        "tags": [
+          "up"
+        ]
+      },
+      {
+        "id": "kai.trend.03",
+        "text": "往下的力道變鈍了，空方好像沒電。",
+        "tags": [
+          "up"
+        ]
+      },
+      {
+        "id": "kai.trend.04",
+        "text": "一路被壓，反彈都站不穩。",
+        "tags": [
+          "down"
+        ]
+      },
+      {
+        "id": "kai.trend.05",
+        "text": "這不是回檔，這是在找更低的位置。",
+        "tags": [
+          "down"
+        ]
+      },
+      {
+        "id": "kai.trend.06",
+        "text": "高點過不去，每次都被打回來。",
+        "tags": [
+          "down"
+        ]
+      },
+      {
+        "id": "kai.trend.07",
+        "text": "橫在這裡好久，兩邊都沒誠意。",
+        "tags": [
+          "flat"
+        ]
+      },
+      {
+        "id": "kai.trend.08",
+        "text": "量縮到這樣，我看了都想滑手機。",
+        "tags": [
+          "flat"
+        ]
+      },
+      {
+        "id": "kai.trend.09",
+        "text": "老周又在等，等完這段大概只剩回憶。",
+        "tags": [
+          "banter"
+        ]
+      },
+      {
+        "id": "kai.trend.10",
+        "text": "娜娜說她看手氣，那這段上漲算誰的功勞？",
+        "tags": [
+          "banter",
+          "up"
+        ]
+      }
+    ],
+    "lin": [
+      {
+        "id": "lin.trend.01",
+        "text": "上漲段可以看，但追價的風險也在變大。",
+        "tags": [
+          "up",
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.trend.02",
+        "text": "趨勢向上時，停損應跟著結構移動。",
+        "tags": [
+          "up",
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.trend.03",
+        "text": "下跌段先求不被連續巴，不要急著猜底。",
+        "tags": [
+          "down",
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.trend.04",
+        "text": "空方佔優時，反彈比較像出場機會。",
+        "tags": [
+          "down"
+        ]
+      },
+      {
+        "id": "lin.trend.05",
+        "text": "盤整最耗耐心，也最容易做出多餘的單。",
+        "tags": [
+          "flat",
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.trend.06",
+        "text": "沒方向的時候，空手也是一種部位。",
+        "tags": [
+          "flat",
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.trend.07",
+        "text": "我在看回撤深度，太深就不像健康趨勢。",
+        "tags": [
+          "up"
+        ]
+      },
+      {
+        "id": "lin.trend.08",
+        "text": "這波下跌還沒出現止跌結構。",
+        "tags": [
+          "down"
+        ]
+      },
+      {
+        "id": "lin.trend.09",
+        "text": "阿凱，墊高不等于你可以忽略停損。",
+        "tags": [
+          "banter",
+          "up"
+        ]
+      },
+      {
+        "id": "lin.trend.10",
+        "text": "娜娜，風水不能替代部位上限。",
+        "tags": [
+          "banter"
+        ]
+      }
+    ],
+    "yu": [
+      {
+        "id": "yu.trend.01",
+        "text": "它一直往上，我是不是該跟上了？",
+        "tags": [
+          "up",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.trend.02",
+        "text": "每次回一點又上去，這算穩嗎？",
+        "tags": [
+          "up",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.trend.03",
+        "text": "一直跌……我看了會怕，這樣還能買嗎？",
+        "tags": [
+          "down",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.trend.04",
+        "text": "它好像跌不動了，還是我看錯？",
+        "tags": [
+          "down",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.trend.05",
+        "text": "怎麼都不走，我開始懷疑自己看盤的方法。",
+        "tags": [
+          "flat",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.trend.06",
+        "text": "上下刷來刷去，我分不出哪邊比較強。",
+        "tags": [
+          "flat"
+        ]
+      },
+      {
+        "id": "yu.trend.07",
+        "text": "這段好順，順到我反而不敢相信。",
+        "tags": [
+          "up"
+        ]
+      },
+      {
+        "id": "yu.trend.08",
+        "text": "跌的時候反彈好短，是不是還沒結束？",
+        "tags": [
+          "down",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.trend.09",
+        "text": "我盯太久了，眼睛有點花。",
+        "tags": [
+          "flat"
+        ]
+      },
+      {
+        "id": "yu.trend.10",
+        "text": "如果現在什麼都不做，算不算錯過？",
+        "tags": [
+          "question"
+        ]
+      }
+    ],
+    "zhou": [
+      {
+        "id": "zhou.trend.01",
+        "text": "慢慢墊，這種走法比較能做。",
+        "tags": [
+          "up",
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.trend.02",
+        "text": "漲要有人接手，沒量的漲我只看。",
+        "tags": [
+          "up"
+        ]
+      },
+      {
+        "id": "zhou.trend.03",
+        "text": "跌勢裡最貴的是抄底的勇氣。",
+        "tags": [
+          "down",
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.trend.04",
+        "text": "它還在找底，底不是用猜的。",
+        "tags": [
+          "down"
+        ]
+      },
+      {
+        "id": "zhou.trend.05",
+        "text": "盤整就是市場在休息，你也可以休息。",
+        "tags": [
+          "flat",
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.trend.06",
+        "text": "來回洗，洗的就是沒耐心的人。",
+        "tags": [
+          "flat"
+        ]
+      },
+      {
+        "id": "zhou.trend.07",
+        "text": "趨勢還在，但別把每一根都當成邀請。",
+        "tags": [
+          "up"
+        ]
+      },
+      {
+        "id": "zhou.trend.08",
+        "text": "高點降低、低點也降低，這就夠清楚了。",
+        "tags": [
+          "down"
+        ]
+      },
+      {
+        "id": "zhou.trend.09",
+        "text": "我等它表態，表態前我喝茶。",
+        "tags": [
+          "flat",
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.trend.10",
+        "text": "走勢會自己說話，你只要別搶答。",
+        "tags": [
+          "patient"
+        ]
+      }
+    ],
+    "mei": [
+      {
+        "id": "mei.trend.01",
+        "text": "短均線在上，價格多數時間站在均線上方。",
+        "tags": [
+          "up",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.trend.02",
+        "text": "回檔未破前低，上升結構仍在。",
+        "tags": [
+          "up",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.trend.03",
+        "text": "價格位於短均線下方，反彈高點逐步下移。",
+        "tags": [
+          "down",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.trend.04",
+        "text": "下跌段量能未縮，賣壓尚未結束。",
+        "tags": [
+          "down",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.trend.05",
+        "text": "高低點收斂，進入區間整理。",
+        "tags": [
+          "flat",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.trend.06",
+        "text": "成交量低於均值，方向訊號可信度下降。",
+        "tags": [
+          "flat",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.trend.07",
+        "text": "上漲斜率放緩，但結構尚未破壞。",
+        "tags": [
+          "up",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.trend.08",
+        "text": "跌破前一個擺動低點，偏空條件增加。",
+        "tags": [
+          "down",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.trend.09",
+        "text": "趨勢描述請用高低點。手氣沒有欄位。",
+        "tags": [
+          "banter",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.trend.10",
+        "text": "阿凱說有節奏，我只看到波動變大。",
+        "tags": [
+          "banter"
+        ]
+      }
+    ],
+    "zhe": [
+      {
+        "id": "zhe.trend.01",
+        "text": "漲成這樣還在喊穩，通常是最後一排上車的聲音。",
+        "tags": [
+          "up",
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.trend.02",
+        "text": "大家都說回檔健康的時候，我開始量它能回多深。",
+        "tags": [
+          "up",
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.trend.03",
+        "text": "跌勢裡最常見的台詞是：應該差不多了。",
+        "tags": [
+          "down",
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.trend.04",
+        "text": "每次反彈都有人說落底，然後再破一次。",
+        "tags": [
+          "down",
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.trend.05",
+        "text": "盤整最會騙人，因為兩邊都能找到理由。",
+        "tags": [
+          "flat",
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.trend.06",
+        "text": "它不動，不代表它善良，只是還沒選邊。",
+        "tags": [
+          "flat"
+        ]
+      },
+      {
+        "id": "zhe.trend.07",
+        "text": "這波漲太整齊，整齊有時是擁擠。",
+        "tags": [
+          "up",
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.trend.08",
+        "text": "空方現在很得意，得意也是一種擁擠。",
+        "tags": [
+          "down",
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.trend.09",
+        "text": "全員看多的時候，我負責當那個掃興的人。",
+        "tags": [
+          "banter"
+        ]
+      },
+      {
+        "id": "zhe.trend.10",
+        "text": "娜娜的吊飾今天若失靈，請不要怪K線。",
+        "tags": [
+          "banter"
+        ]
+      }
+    ],
+    "nana": [
+      {
+        "id": "nana.trend.01",
+        "text": "它一直漲，一定是我早上走對邊的路。",
+        "tags": [
+          "up",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.trend.02",
+        "text": "回檔沒關係，我的吊飾還沒晃到反面。",
+        "tags": [
+          "up",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.trend.03",
+        "text": "一直跌……可能是我剛剛眨眼的方式不對。",
+        "tags": [
+          "down",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.trend.04",
+        "text": "反彈一下，我當它在跟我打招呼。",
+        "tags": [
+          "down",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.trend.05",
+        "text": "都不走，大概是今天風水普通。",
+        "tags": [
+          "flat",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.trend.06",
+        "text": "上下刷，像我的心情，也像我的勝率。",
+        "tags": [
+          "flat",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.trend.07",
+        "text": "這段好順，我宣布今日幸運物生效。",
+        "tags": [
+          "up",
+          "luck",
+          "banter"
+        ]
+      },
+      {
+        "id": "nana.trend.08",
+        "text": "跌成這樣，我開始懷疑出門踩到什麼。",
+        "tags": [
+          "down",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.trend.09",
+        "text": "盤整好磨人，我再擲一次好了。",
+        "tags": [
+          "flat",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.trend.10",
+        "text": "你們看量，我看感覺。感覺說先不要動。",
+        "tags": [
+          "luck"
+        ]
+      }
+    ],
+    "guan": [
+      {
+        "id": "guan.trend.01",
+        "text": "先描述你看到的結構，再決定要不要動手。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.trend.02",
+        "text": "上漲、下跌、盤整，三種盤要用三種耐心。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.trend.03",
+        "text": "現在是看盤時間，不是比誰先喊方向。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.trend.04",
+        "text": "有人看多、有人看空，這很正常。請把證據拿出來。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.trend.05",
+        "text": "理由請講具體：高點、低點、量。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.trend.06",
+        "text": "盤整時最該練的是等待，不是找刺激。",
+        "tags": [
+          "teacher",
+          "flat"
+        ]
+      },
+      {
+        "id": "guan.trend.07",
+        "text": "趨勢段也要記得：練習帳戶一樣要寫出場計畫。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.trend.08",
+        "text": "先各自記一筆觀察，等等再對答案。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.trend.09",
+        "text": "行情在走，{groupName}可以討論，不要互相催單。",
+        "tags": [
+          "teacher",
+          "group_name"
+        ]
+      },
+      {
+        "id": "guan.trend.10",
+        "text": "看不懂就說看不懂。這也是合格的答案。",
+        "tags": [
+          "teacher"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "playerId": "player",
+  "luckTraderId": "nana",
+  "characters": [
+    {
+      "id": "player",
+      "name": "玩家",
+      "role": "player",
+      "summary": "加入群組的見習生。灰黑短髮、銅色髮夾、灰藍連帽外套、空白識別證。群組名稱由玩家自訂，識別證不印字。"
+    },
+    {
+      "id": "kai",
+      "name": "阿凱",
+      "fullName": "顧承凱",
+      "role": "衝鋒派",
+      "investingStyle": "動能追價",
+      "summary": "海軍藍亂髮、橘紅運動外套。看到轉強就想跟上，表情外放。"
+    },
+    {
+      "id": "lin",
+      "name": "林姐",
+      "fullName": "林書寧",
+      "role": "風控派",
+      "investingStyle": "風控優先",
+      "summary": "深棕及肩髮、奶油襯衫、炭灰背心、腕錶。冷靜直接，像群組裡的煞車。"
+    },
+    {
+      "id": "yu",
+      "name": "小雨",
+      "fullName": "江小雨",
+      "role": "見習派",
+      "investingStyle": "見習確認",
+      "summary": "栗棕長髮、藍色髮夾、淡藍毛衣。軟、愛問，常先確認再動手。"
+    },
+    {
+      "id": "zhou",
+      "name": "老周",
+      "fullName": "周正邦",
+      "role": "等待派",
+      "investingStyle": "等待確認",
+      "summary": "灰白短髮、眼鏡架在頭上、米色開襟衫、深藍 polo。慢、穩，不追第一根。"
+    },
+    {
+      "id": "mei",
+      "name": "美琪",
+      "fullName": "沈美琪",
+      "role": "數據派",
+      "investingStyle": "技術數據",
+      "summary": "黑色低包頭、方框眼鏡、白襯衫。精確、少情緒，只談價格、量與均線。"
+    },
+    {
+      "id": "zhe",
+      "name": "阿哲",
+      "fullName": "韓哲宇",
+      "role": "反向派",
+      "investingStyle": "反向操作",
+      "summary": "灰髮、黑色高領、深色長外套、嘴角帶笑。嘴快，愛唱反調。"
+    },
+    {
+      "id": "nana",
+      "name": "娜娜",
+      "fullName": "唐娜",
+      "role": "運氣派",
+      "investingStyle": "純運氣",
+      "luckOnly": true,
+      "summary": "蜂蜜棕高馬尾、珊瑚連帽外套、四葉草髮夾、金幣項鍊與手持硬幣。用幸運物、擲硬幣與心情決定方向，不看圖也不看量。"
+    },
+    {
+      "id": "guan",
+      "name": "老師",
+      "fullName": "何承恩",
+      "role": "投資顧問老師",
+      "investingStyle": "教學引導",
+      "summary": "黑色短髮、短鬍、森林綠外套、空白掛繩識別證。投資顧問老師，負責講解與收束，不替人下單。"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "situation": "player",
+  "label": "玩家",
+  "lines": {
+    "buy": [
+      { "id": "player.buy.01", "text": "買進 10 股，成交 {price}。" },
+      { "id": "player.buy.02", "text": "我買進 10 股，{price}。" }
+    ],
+    "sell": [
+      { "id": "player.sell.01", "text": "賣出 10 股，成交 {price}。" },
+      { "id": "player.sell.02", "text": "我賣出 10 股，{price}。" }
+    ],
+    "settlement": [
+      { "id": "player.settlement.profit.01", "text": "我今天 {pnl}。", "tags": ["profit"] },
+      { "id": "player.settlement.loss.01", "text": "我今天 {pnl}。", "tags": ["loss"] },
+      { "id": "player.settlement.flat.01", "text": "我今天 {pnl}。", "tags": ["flat"] }
+    ]
+  }
+}

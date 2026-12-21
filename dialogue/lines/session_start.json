@@ -1,0 +1,481 @@
+{
+  "situation": "session_start",
+  "label": "開盤",
+  "lines": {
+    "kai": [
+      {
+        "id": "kai.session_start.01",
+        "text": "開了開了！今天我眼睛已經熱好了。",
+        "tags": [
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.session_start.02",
+        "text": "第一根先看氣勢，弱的我直接略過。",
+        "tags": [
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.session_start.03",
+        "text": "來吧，別讓我空等太久。",
+        "tags": [
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.session_start.04",
+        "text": "今天我想抓一段乾淨的，不要磨。",
+        "tags": [
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.session_start.05",
+        "text": "開盤這幾分鐘最香，錯過就沒了。",
+        "tags": [
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.session_start.06",
+        "text": "我準備好了，誰先看到轉強叫我。",
+        "tags": [
+          "eager"
+        ]
+      },
+      {
+        "id": "kai.session_start.07",
+        "text": "娜娜又在摸吊飾了。開盤靠那個，我先笑一下。",
+        "tags": [
+          "banter"
+        ]
+      },
+      {
+        "id": "kai.session_start.08",
+        "text": "老周你慢慢泡茶，我先去搶第一段。",
+        "tags": [
+          "banter"
+        ]
+      }
+    ],
+    "lin": [
+      {
+        "id": "lin.session_start.01",
+        "text": "開盤前先講清楚：今天部位上限不要破。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.session_start.02",
+        "text": "先把停損規則放在心上，再看第一根。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.session_start.03",
+        "text": "早盤最容易手癢，先深呼吸再決定。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.session_start.04",
+        "text": "今天練習重點是紀律，不是比誰先衝。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.session_start.05",
+        "text": "開了。先確認自己能接受的虧損，再進場。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.session_start.06",
+        "text": "別一開盤就把子彈打光，後面還很長。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.session_start.07",
+        "text": "阿凱，開盤不是賽跑。娜娜，吊飾也不是風控。",
+        "tags": [
+          "banter"
+        ]
+      },
+      {
+        "id": "lin.session_start.08",
+        "text": "先加入、先講上限。熱鬧留給等等。",
+        "tags": [
+          "join"
+        ]
+      }
+    ],
+    "yu": [
+      {
+        "id": "yu.session_start.01",
+        "text": "開盤了……我手有點抖，先看大家怎麼說。",
+        "tags": [
+          "nervous"
+        ]
+      },
+      {
+        "id": "yu.session_start.02",
+        "text": "今天我可以只觀察前十分鐘嗎？",
+        "tags": [
+          "nervous",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.session_start.03",
+        "text": "第一根好快，我還沒看清楚方向。",
+        "tags": [
+          "nervous"
+        ]
+      },
+      {
+        "id": "yu.session_start.04",
+        "text": "我先把規則再看一次，怕一緊張就忘。",
+        "tags": [
+          "nervous"
+        ]
+      },
+      {
+        "id": "yu.session_start.05",
+        "text": "開盤好吵，我需要慢一點才跟得上。",
+        "tags": [
+          "nervous"
+        ]
+      },
+      {
+        "id": "yu.session_start.06",
+        "text": "如果我今天只做一筆，會不會比較穩？",
+        "tags": [
+          "nervous",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.session_start.07",
+        "text": "大家一開口我就跟不上……可以有人翻譯阿凱嗎？",
+        "tags": [
+          "banter",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.session_start.08",
+        "text": "娜娜說她看手氣，那我到底該看誰的？",
+        "tags": [
+          "banter",
+          "question"
+        ]
+      }
+    ],
+    "zhou": [
+      {
+        "id": "zhou.session_start.01",
+        "text": "開盤先別急著表態，讓它走完前幾根。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.session_start.02",
+        "text": "早盤假動作最多，我通常先看不做。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.session_start.03",
+        "text": "今天也一樣，量沒出來我當它在熱身。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.session_start.04",
+        "text": "年輕人愛搶開盤，我愛等它露出本性。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.session_start.05",
+        "text": "先把昨天的高低點記一下，開盤才有座標。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.session_start.06",
+        "text": "開了。先看誰在買、誰在賣，再談方向。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.session_start.07",
+        "text": "阿凱又熱了。開盤先讓子彈飛，茶先讓我喝。",
+        "tags": [
+          "banter"
+        ]
+      },
+      {
+        "id": "zhou.session_start.08",
+        "text": "娜娜問運氣可以，問完請把圖打開。",
+        "tags": [
+          "banter"
+        ]
+      }
+    ],
+    "mei": [
+      {
+        "id": "mei.session_start.01",
+        "text": "開盤。我先標前高、前低與開盤價。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.session_start.02",
+        "text": "第一件事：確認今天的參考區間。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.session_start.03",
+        "text": "我會先看開盤量是否高於近期均值。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.session_start.04",
+        "text": "方向未定前，我只記錄，不預設立場。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.session_start.05",
+        "text": "開盤跳空的話，先量缺口，再談延續。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.session_start.06",
+        "text": "均線位置我已對過，等價格表態。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.session_start.07",
+        "text": "開盤價已記錄。幸運色不在觀察清單內。",
+        "tags": [
+          "banter",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.session_start.08",
+        "text": "阿凱的『氣勢』請改成可檢查的價位。",
+        "tags": [
+          "banter"
+        ]
+      }
+    ],
+    "zhe": [
+      {
+        "id": "zhe.session_start.01",
+        "text": "開盤最熱鬧，也最容易有人先繳學費。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.session_start.02",
+        "text": "先別鼓掌，前五分鐘的英雄通常活不久。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.session_start.03",
+        "text": "我猜今天又有人把試單當趨勢。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.session_start.04",
+        "text": "開了。我先看誰最急，急的那邊常常錯。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.session_start.05",
+        "text": "早盤喊單的聲音越大，我越想反著聽。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.session_start.06",
+        "text": "來，表演開始。我負責潑冷水。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.session_start.07",
+        "text": "開盤快樂。阿凱已經熱身，娜娜已經問神。",
+        "tags": [
+          "banter"
+        ]
+      },
+      {
+        "id": "zhe.session_start.08",
+        "text": "今天第一個繳學費的，我先不點名，免得有人對號入座。",
+        "tags": [
+          "banter"
+        ]
+      }
+    ],
+    "nana": [
+      {
+        "id": "nana.session_start.01",
+        "text": "開盤了！我先摸一下幸運吊飾，今天應該順。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.session_start.02",
+        "text": "我不管第一根長怎樣，我先問今天手氣。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.session_start.03",
+        "text": "早餐吃到雙數，我今天偏多。不要問我為什麼。",
+        "tags": [
+          "luck",
+          "banter"
+        ]
+      },
+      {
+        "id": "nana.session_start.04",
+        "text": "開盤前我擲過一次硬幣，正面。先記著。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.session_start.05",
+        "text": "圖我等等再看，先確認幸運色有沒有穿對。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.session_start.06",
+        "text": "今天若下雨，我就比較想空手。這是我的規則。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.session_start.07",
+        "text": "來吧，讓運氣先上班，技術等等再說。",
+        "tags": [
+          "luck",
+          "banter"
+        ]
+      },
+      {
+        "id": "nana.session_start.08",
+        "text": "我準備好了。準備的意思是：硬幣在口袋裡。",
+        "tags": [
+          "luck"
+        ]
+      }
+    ],
+    "guan": [
+      {
+        "id": "guan.session_start.01",
+        "text": "{groupName}開盤。今天一樣：先寫理由，再談動作。",
+        "tags": [
+          "teacher",
+          "group_name"
+        ]
+      },
+      {
+        "id": "guan.session_start.02",
+        "text": "歡迎回來。這是練習課，不是實盤喊單。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.session_start.03",
+        "text": "開盤了。每個人可以有看法，但下單的人要自己負責。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.session_start.04",
+        "text": "今天的功課是過程：等待、進場、出場。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.session_start.05",
+        "text": "{groupName}開始記錄。不同意見，正好拿來對答案。",
+        "tags": [
+          "teacher",
+          "group_name"
+        ]
+      },
+      {
+        "id": "guan.session_start.06",
+        "text": "先提醒一次：沒有人能保證下一根。",
+        "tags": [
+          "teacher"
+        ]
+      },
+      {
+        "id": "guan.session_start.07",
+        "text": "已加入的同學請就位。先講理由，再談動作。",
+        "tags": [
+          "teacher",
+          "join"
+        ]
+      },
+      {
+        "id": "guan.session_start.08",
+        "text": "可以互相討論，但不能把玩笑講成催單。開始吧。",
+        "tags": [
+          "teacher",
+          "banter"
+        ]
+      }
+    ]
+  }
+}
