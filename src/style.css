@@ -127,7 +127,7 @@ body {
 
 .chart-wrap {
   position: relative;
-  height: 188px;
+  height: 148px;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -434,7 +434,7 @@ body {
 .panel,
 .lobby,
 .result {
-  padding: 10px 12px;
+  padding: 8px 10px;
 }
 
 .chat {
@@ -444,7 +444,7 @@ body {
 .panel h2,
 .lobby h1,
 .result h1 {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-size: 16px;
 }
 
@@ -457,12 +457,14 @@ body {
 }
 
 .chat {
-  min-height: 56px;
-  max-height: 72px;
-  overflow: hidden;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding: 8px 10px;
+  flex: none;
 }
 
 .line {
@@ -470,6 +472,11 @@ body {
   gap: 8px;
   align-items: flex-start;
   font-size: 13px;
+  line-height: 1.35;
+}
+
+.line > div {
+  min-width: 0;
 }
 
 .avatar {
@@ -612,8 +619,8 @@ button.primary {
 .calls {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  font-size: 11px;
+  gap: 4px;
+  font-size: 10px;
 }
 
 .call {
@@ -621,7 +628,12 @@ button.primary {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 2px;
+  gap: 1px;
+}
+
+.calls .avatar {
+  width: 24px;
+  height: 24px;
 }
 
 #play-ui {
@@ -629,8 +641,8 @@ button.primary {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  overflow: auto;
+  gap: 4px;
+  overflow: hidden;
 }
 
 .actions {
@@ -660,8 +672,8 @@ button.primary {
 }
 
 .actions button {
-  min-height: 58px;
-  font-size: 18px;
+  min-height: 50px;
+  font-size: 17px;
 }
 
 .member .avatar {

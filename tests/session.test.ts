@@ -178,6 +178,18 @@ describe("key chart moments", () => {
     ).toBe("stall");
   });
 
+  it("waits until four candles are revealed before a cut-in", () => {
+    const session = readyEngine();
+    const day = PLACEHOLDER_DAYS[0];
+    const revealedAtCutIn: number[] = [];
+    session.subscribe((snap) => {
+      if (snap.reaction) revealedAtCutIn.push(snap.revealed.length);
+    });
+    session.startDay(day);
+    session.flushPlayback();
+    expect(revealedAtCutIn.every((count) => count >= 4)).toBe(true);
+  });
+
   it("inserts on-chart group reactions and substitutes the group name", () => {
     const session = readyEngine("紅K研究所");
     const day = PLACEHOLDER_DAYS[0];

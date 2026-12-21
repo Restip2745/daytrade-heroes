@@ -295,8 +295,6 @@ export class PlayScene extends Phaser.Scene {
     const { left, slot, bodyW, yOf } = layout;
 
     this.candles.forEach((candle, index) => {
-      const latest = this.highlightLatest && index === this.candles.length - 1;
-      if (latest) return;
       const x = left + slot * index + slot / 2;
       const up = candle.c >= candle.o;
       const color = candle.c === candle.o ? FLAT : up ? UP : DOWN;

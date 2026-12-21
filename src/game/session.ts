@@ -386,7 +386,7 @@ export class SessionEngine {
     this.revealed.push(candle);
     this.reaction = null;
     const moment = detectKeyMoment(this.revealed);
-    if (moment && !this.shownMoments.has(moment)) {
+    if (moment && this.revealed.length >= 4 && !this.shownMoments.has(moment)) {
       this.insertMoment(moment);
     } else if (isKeyCandle(candle)) {
       this.cameraCue = "shake";
