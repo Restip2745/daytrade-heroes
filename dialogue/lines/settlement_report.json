@@ -39,7 +39,7 @@
     ],
     "guan": [
       { "id": "guan.settlement_report.profit.01", "text": "我今天 {pnl}。{groupName} 每個人都要回報，我也一樣。", "tags": ["profit", "group_name"] },
-      { "id": "guan.settlement_report.loss.01", "text": "我今天 {pnl}。主持也要把結果講完。", "tags": ["loss"] },
+      { "id": "guan.settlement_report.loss.01", "text": "我今天 {pnl}。老師也要把結果講完。", "tags": ["loss"] },
       { "id": "guan.settlement_report.flat.01", "text": "我今天 {pnl}。先把今日結果收齊。", "tags": ["flat"] }
     ]
   }

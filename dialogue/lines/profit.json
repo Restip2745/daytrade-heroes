@@ -427,21 +427,21 @@
         "id": "guan.profit.01",
         "text": "本筆獲利。請用過程語言說明你做對了什麼。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.profit.02",
         "text": "恭喜。練習裡的獲利，價值在於可重複的步驟。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.profit.03",
         "text": "有賺很好。{groupName}可以肯定，但不要起鬨加碼。",
         "tags": [
-          "host",
+          "teacher",
           "group_name"
         ]
       },
@@ -449,35 +449,35 @@
         "id": "guan.profit.04",
         "text": "請把這筆記進今日紀錄：理由、執行、結果。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.profit.05",
         "text": "獲利不是畢業，只是一次完成的練習。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.profit.06",
-        "text": "好結果也要冷靜收尾，這是職業感的一部分。",
+        "text": "好結果也要冷靜收尾，這是基本功。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.profit.07",
         "text": "今天若已達目標，也可以選擇提前結束。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.profit.08",
         "text": "我們為這筆鼓掌，然後把注意力放回下一題。",
         "tags": [
-          "host"
+          "teacher"
         ]
       }
     ]

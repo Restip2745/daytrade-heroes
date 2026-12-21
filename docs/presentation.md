@@ -162,15 +162,15 @@
 | 捉弄 tease | 阿哲、娜娜的起鬨或唱反調 | 粉圓 Huninn | 23px |
 | 慌張 panic | 反轉時多數角色 | 朱古力黑體 Chocolate Classical Sans | 22px，並帶輕微抖動 |
 | 猶豫 hesitation | 小雨確認、停滯時的阿凱 | 霞鶩文楷 TC | 18px |
-| 平穩 calm | 館長、老周、美琪、林姐的收束句 | Noto Serif TC | 19px |
+| 平穩 calm | 老師、老周、美琪、林姐的收束句 | Noto Serif TC | 19px |
 
 句庫若直接給 `emotion`，就優先用該情緒。沒給時，由時刻與說話的人推斷。
 
 字型檔放在 [`presentation/fonts/`](../presentation/fonts/)，授權都是 SIL Open Font License 1.1，可隨遊戲散布與商用，但不能把字型檔單獨出售。各檔來源與授權全文見該資料夾的 [`README.md`](../presentation/fonts/README.md) 與 `OFL-*.txt`。粉圓、朱古力黑體、霞鶩文楷 TC、Noto Serif TC 是為原型台詞做的子集；Noto Sans TC 保留完整字集，缺字時後援。
 
-出場固定為阿凱、林姐、小雨、老周、美琪、阿哲、娜娜、館長。誰開口依當下時刻輪替，反應也跟角色個性走，例如阿凱偏急、林姐先看風險、娜娜看手氣、館長負責收束。
+出場固定為阿凱、林姐、小雨、老周、美琪、阿哲、娜娜、老師。誰開口依當下時刻輪替，反應也跟角色個性走，例如阿凱偏急、林姐先看風險、娜娜看手氣、老師負責收束。
 
-美術優先讀大型切入圖 `art/cutins/<id>-<reaction>.png`，角色為阿凱、林姐、小雨、老周、美琪、阿哲、娜娜、館長，反應為 `shout`、`tease`、`panic`、`luck`。圖檔是 540×960，角色靠左；`art/manifest.json` 的最新 K 棒安全區是 x=400、y=0、width=140、height=520。喊叫用 shout，慌張用 panic，捉弄、猶豫、平穩用 tease；娜娜講手氣時用 luck。切入圖若還沒合併進來，才退回肖像或簡易剪影。
+美術優先讀大型切入圖 `art/cutins/<id>-<reaction>.png`，角色為阿凱、林姐、小雨、老周、美琪、阿哲、娜娜、老師，反應為 `shout`、`tease`、`panic`、`luck`。圖檔是 540×960，角色靠左；`art/manifest.json` 的最新 K 棒安全區是 x=400、y=0、width=140、height=520。喊叫用 shout，慌張用 panic，捉弄、猶豫、平穩用 tease；娜娜講手氣時用 luck。切入圖若還沒合併進來，才退回肖像或簡易剪影。
 
 切入停留約 3200ms，這段時間先不急著播下一根，讓手機上讀得完。切入是練習氣氛，不是買賣指令。
 

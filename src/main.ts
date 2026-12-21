@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import "./style.css";
-import { CAST, callLabel } from "./game/group";
+import { CAST, applyDisplayNames, callLabel } from "./game/group";
 import {
   DEFAULT_GROUP_NAME,
   DEFAULT_GROUP_NAMES,
@@ -646,8 +646,10 @@ async function boot(): Promise<void> {
   void orientation.lock?.("portrait").catch(() => undefined);
   try {
     art = await loadArtHook();
+    const displayNames = art.displayNames?.() ?? {};
+    applyDisplayNames(displayNames);
     preloadActionArt();
-    const dialogue = await loadDialogueHook();
+    const dialogue = await loadDialogueHook(Math.random, displayNames);
     engine = new SessionEngine({
       dialogue,
       candleMs: 280,

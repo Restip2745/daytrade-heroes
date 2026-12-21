@@ -12,20 +12,41 @@ type CharacterArt = {
 
 type ArtManifest = {
   characters?: Record<string, CharacterArt>;
+  displayNames?: Record<string, string>;
+};
+
+type CharacterBible = {
+  characters?: { id: string; name?: string }[];
 };
 
 function assetUrl(path: string): string {
   return path.startsWith("./") ? path : `./${path}`;
 }
 
-async function readManifest(): Promise<ArtManifest | null> {
+async function readJson<T>(path: string): Promise<T | null> {
   try {
-    const response = await fetch("./art/manifest.json", { cache: "no-store" });
+    const response = await fetch(path, { cache: "no-store" });
     if (!response.ok) return null;
-    return (await response.json()) as ArtManifest;
+    return (await response.json()) as T;
   } catch {
     return null;
   }
+}
+
+function collectDisplayNames(
+  manifest: ArtManifest,
+  bible: CharacterBible | null,
+): Record<string, string> {
+  const names: Record<string, string> = {};
+  for (const character of bible?.characters ?? []) {
+    const label = character.name?.trim();
+    if (character.id && label) names[character.id] = label;
+  }
+  for (const [id, raw] of Object.entries(manifest.displayNames ?? {})) {
+    const label = raw.trim();
+    if (label) names[id] = label;
+  }
+  return names;
 }
 
 function cutinReaction(memberId: string, kind: KeyMomentKind): "shout" | "tease" | "panic" | "luck" {
@@ -52,10 +73,12 @@ function actionPath(
 /** Loads PR art when present. Falls back to color-block portraits. */
 export async function loadArtHook(): Promise<ArtHook> {
   const fallback = createPlaceholderArt();
-  const manifest = await readManifest();
+  const manifest = await readJson<ArtManifest>("./art/manifest.json");
   if (!manifest?.characters) {
     throw new Error("Character art is missing. Expected art/manifest.json.");
   }
+  const bible = await readJson<CharacterBible>("./art/characters.json");
+  const displayNames = collectDisplayNames(manifest, bible);
 
   return {
     portraitFor(memberId: string) {
@@ -68,6 +91,9 @@ export async function loadArtHook(): Promise<ArtHook> {
     actionImageFor(memberId: string, kind: KeyMomentKind) {
       const path = actionPath(memberId, manifest.characters?.[memberId], kind);
       return path ? assetUrl(path) : null;
+    },
+    displayNames() {
+      return displayNames;
     },
   };
 }

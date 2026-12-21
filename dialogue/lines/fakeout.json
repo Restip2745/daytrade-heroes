@@ -869,11 +869,11 @@
     "guan": [
       {
         "id": "guan.fakeout.01",
-        "text": "這次突破沒站住。把它當成教材，不要當成仇。",
+        "text": "這次突破沒站住。把它當成考題，不要當成仇。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
@@ -881,9 +881,9 @@
         "id": "guan.fakeout.02",
         "text": "假突破出現時，先檢查有沒有人已經進場。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
@@ -891,39 +891,39 @@
         "id": "guan.fakeout.03",
         "text": "看法錯了可以改，重點是有沒有按規則處理。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
       {
         "id": "guan.fakeout.04",
-        "text": "請不要互相嘲笑，假突破本來就難辨。",
+        "text": "請不要互相嘲笑。假突破本來就難辨。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
       {
         "id": "guan.fakeout.05",
-        "text": "收回區間後，原本的討論要重來。",
+        "text": "收回區間後，原本的討論要重寫。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
       {
         "id": "guan.fakeout.06",
-        "text": "這就是為什麼我們要求先講失效條件。",
+        "text": "這就是為什麼老師要求先講失效條件。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
@@ -931,9 +931,9 @@
         "id": "guan.fakeout.07",
         "text": "練習的價值就在這裡：被騙一次，下次慢一點。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
@@ -941,9 +941,9 @@
         "id": "guan.fakeout.08",
         "text": "好，情緒放下，繼續看下一段。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
@@ -951,7 +951,7 @@
         "id": "guan.fakeout.09",
         "text": "這次沒站住。把它當教材。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -961,7 +961,7 @@
         "id": "guan.fakeout.10",
         "text": "假突破出現，先看有沒有人已進場。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -971,7 +971,7 @@
         "id": "guan.fakeout.11",
         "text": "看法可以改，規則不能丟。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -981,7 +981,7 @@
         "id": "guan.fakeout.12",
         "text": "收回區間後，討論重來。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],

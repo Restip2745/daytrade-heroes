@@ -31,7 +31,7 @@
       { "id": "nana.orders.sell.01", "text": "我賣出 10 股，成交 {price}。硬幣叫我先走。", "tags": ["sell"] }
     ],
     "guan": [
-      { "id": "guan.orders.buy.01", "text": "買進 10 股，成交 {price}。主持也照規則出示。", "tags": ["buy"] },
+      { "id": "guan.orders.buy.01", "text": "買進 10 股，成交 {price}。老師也照規則出示。", "tags": ["buy"] },
       { "id": "guan.orders.sell.01", "text": "賣出 10 股，成交 {price}。規則對每個人都一樣。", "tags": ["sell"] }
     ]
   }

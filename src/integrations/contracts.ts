@@ -40,6 +40,7 @@ export type ArtHook = {
   portraitFor(memberId: string): { label: string; hue: number };
   imageFor?(memberId: string): string | null;
   actionImageFor?(memberId: string, kind: KeyMomentKind): string | null;
+  displayNames?(): Record<string, string>;
 };
 
 export type GameHooks = {

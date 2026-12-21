@@ -123,6 +123,7 @@ async function readJson<T>(path: string): Promise<T | null> {
 
 export async function loadDialogueHook(
   rng: () => number = Math.random,
+  displayNames?: Record<string, string>,
 ): Promise<DialogueHook> {
   const cast = await readJson<CastFile>("./dialogue/cast.json");
   if (!cast?.members?.length) {
@@ -166,6 +167,12 @@ export async function loadDialogueHook(
   const names = new Map(cast.members.map((member) => [member.id, member.name]));
   for (const member of CAST) {
     if (!names.has(member.id)) names.set(member.id, member.name);
+  }
+  if (displayNames) {
+    for (const [id, raw] of Object.entries(displayNames)) {
+      const label = raw.trim();
+      if (id !== "player" && label) names.set(id, label);
+    }
   }
   names.set("player", "你");
   const used = new Set<string>();

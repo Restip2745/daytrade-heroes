@@ -343,51 +343,45 @@
         "id": "guan.join.01",
         "text": "歡迎。開始練習前，請先加入{groupName}。",
         "tags": [
-          "join",
-          "host",
+          "teacher",
           "group_name"
         ]
       },
       {
         "id": "guan.join.02",
-        "text": "加入是必要步驟。未加入不能進入今日時段。",
+        "text": "加入是必要步驟。沒進教室，就不能開始今天的課。",
         "tags": [
-          "join",
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.join.03",
-        "text": "這裡只有{groupName}。請先加入，再聽大家說話。",
+        "text": "這裡只有{groupName}。請先加入，再聽大家討論。",
         "tags": [
-          "join",
-          "host",
+          "teacher",
           "group_name"
         ]
       },
       {
         "id": "guan.join.04",
-        "text": "加入之後，你可以看盤、等待、買進或賣出。",
+        "text": "加入之後，你可以看盤、等待、買進或賣出。每一動都要能講理由。",
         "tags": [
-          "join",
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.join.05",
-        "text": "先完成加入。{groupName}可以熱鬧，但流程要走完。",
+        "text": "先完成加入。{groupName}可以熱鬧，但作業要按步驟寫。",
         "tags": [
-          "join",
-          "host",
+          "teacher",
           "group_name"
         ]
       },
       {
         "id": "guan.join.06",
-        "text": "門為你開著。按下加入，我們再開始。",
+        "text": "門開著。按下加入，我們開始今天的盤勢課。",
         "tags": [
-          "join",
-          "host"
+          "teacher"
         ]
       }
     ]

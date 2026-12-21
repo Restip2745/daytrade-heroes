@@ -9,7 +9,7 @@ export const CAST = [
   { id: "mei", name: "美琪", reaction: "核對條件", accent: "#9b7ad6", hair: "#241c28" },
   { id: "zhe", name: "阿哲", reaction: "唱反調", accent: "#6fbf73", hair: "#2c241c" },
   { id: "nana", name: "娜娜", reaction: "看手氣", accent: "#f0a0c0", hair: "#4a2a38" },
-  { id: "guan", name: "館長", reaction: "先收住", accent: "#e8b86d", hair: "#2a241c" },
+  { id: "guan", name: "老師", reaction: "先收住", accent: "#e8b86d", hair: "#2a241c" },
 ];
 
 const CAST_BY_ID = Object.fromEntries(CAST.map((member) => [member.id, member]));

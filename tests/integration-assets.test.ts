@@ -27,6 +27,25 @@ describe("integrated assets", () => {
     expect(CAST.find((member) => member.id === "nana")?.role).toBe("運氣派");
   });
 
+  it("labels guan as 老師 from the art files and keeps the speaker id", () => {
+    const manifest = readJson<{
+      memberIds: string[];
+      displayNames: Record<string, string>;
+    }>("art/manifest.json");
+    const characters = readJson<{
+      characters: { id: string; name: string; role?: string }[];
+    }>("art/characters.json");
+    const guan = characters.characters.find((member) => member.id === "guan");
+    expect(manifest.memberIds).toContain("guan");
+    expect(manifest.displayNames.guan).toBe("老師");
+    expect(guan?.name).toBe("老師");
+    expect(guan?.role).toBe("投資顧問老師");
+    expect(CAST.find((member) => member.id === "guan")?.name).toBe("老師");
+    expect(CAST.map((member) => member.name)).toEqual(
+      CAST.map((member) => manifest.displayNames[member.id]),
+    );
+  });
+
   it("keeps group mentions on the {groupName} token", () => {
     const join = readJson<{ lines: Record<string, { text: string }[]> }>("dialogue/lines/join.json");
     const texts = Object.values(join.lines).flat().map((line) => line.text);

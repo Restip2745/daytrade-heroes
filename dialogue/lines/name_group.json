@@ -244,37 +244,33 @@
     "guan": [
       {
         "id": "guan.name_group.01",
-        "text": "第一次進入，請先為{groupName}命名。可選預設名稱，也可自行輸入。",
+        "text": "同學，第一次上課先為{groupName}取名。可選預設，也可自訂。",
         "tags": [
-          "name_group",
-          "host",
+          "teacher",
           "group_name"
         ]
       },
       {
         "id": "guan.name_group.02",
-        "text": "預設名稱只是選項，不會把{groupName}鎖死。",
+        "text": "預設名稱只是教材封面，不會把{groupName}鎖死。",
         "tags": [
-          "name_group",
-          "host",
+          "teacher",
           "group_name"
         ]
       },
       {
         "id": "guan.name_group.03",
-        "text": "命名完成後，請再加入{groupName}。",
+        "text": "名字定了，再加入{groupName}。流程跟交易一樣，順序不能跳。",
         "tags": [
-          "name_group",
-          "group_name",
-          "host"
+          "teacher",
+          "group_name"
         ]
       },
       {
         "id": "guan.name_group.04",
-        "text": "名稱由你決定。成員與練習流程維持這一組。",
+        "text": "名稱由你決定。今天要學的，是判斷與紀律。",
         "tags": [
-          "name_group",
-          "host"
+          "teacher"
         ]
       }
     ]

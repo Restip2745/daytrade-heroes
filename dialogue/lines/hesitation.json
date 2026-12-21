@@ -424,14 +424,14 @@
         "id": "guan.hesitation.01",
         "text": "停下來很好。請用這段時間把理由說完整。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.hesitation.02",
         "text": "猶豫時{groupName}請降低音量，不要催單。",
         "tags": [
-          "host",
+          "teacher",
           "group_name"
         ]
       },
@@ -439,42 +439,42 @@
         "id": "guan.hesitation.03",
         "text": "你可以選擇等待、買進或賣出，三種都合法。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.hesitation.04",
         "text": "先問操作的人卡在哪，再給意見。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.hesitation.05",
         "text": "練習允許錯過，不允許沒想清楚就出手。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.hesitation.06",
         "text": "如果理由互相打架，那就先不做。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.hesitation.07",
         "text": "把猶豫講出來，比假裝很有把握更有用。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.hesitation.08",
         "text": "時間還在走，但決定權一直都在你手上。",
         "tags": [
-          "host"
+          "teacher"
         ]
       }
     ]
