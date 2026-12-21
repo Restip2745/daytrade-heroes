@@ -1,0 +1,251 @@
+@font-face {
+  font-family: "Cutin Shout";
+  src: url("./fonts/noto-sans-tc.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cutin Tease";
+  src: url("./fonts/huninn-cutin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cutin Panic";
+  src: url("./fonts/chocolate-classical-sans-cutin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cutin Hesitation";
+  src: url("./fonts/lxgw-wenkai-tc-cutin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cutin Calm";
+  src: url("./fonts/noto-serif-tc-cutin.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cutin Fallback";
+  src: url("./fonts/noto-sans-tc.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0c0912;
+  --panel: #1c1628;
+  --line: rgba(232, 184, 109, 0.22);
+  --text: #f4ead8;
+  --muted: #b7a894;
+  --gold: #e8b86d;
+  --up: #e23b3b;
+  --down: #1faa59;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at top, #241833 0%, var(--bg) 48%),
+    var(--bg);
+  color: var(--text);
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+.phone {
+  width: min(430px, 100%);
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: 16px 14px 28px;
+}
+
+.top h1 {
+  margin: 4px 0 8px;
+  font-size: 1.35rem;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.disclaimer,
+.muted {
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.segments {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 0 12px;
+}
+
+.segments button,
+.controls button {
+  border: 1px solid var(--line);
+  background: #241c33;
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.segments button.active,
+.controls button:active {
+  background: #3a2b22;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.stage-wrap {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.chart-stage {
+  position: relative;
+}
+
+#chart {
+  display: block;
+  width: 100%;
+  height: 580px;
+  background: #120e1a;
+}
+
+.cutin {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cutin[hidden] {
+  display: none;
+}
+
+.cutin canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.group-name {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.group-name input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #241c33;
+  color: var(--text);
+  padding: 8px 12px;
+  font: inherit;
+}
+
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px 10px;
+}
+
+.chip {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(232, 184, 109, 0.12);
+  color: var(--gold);
+  font-size: 0.85rem;
+}
+
+.panel {
+  margin-top: 12px;
+  padding: 12px;
+  background: rgba(28, 22, 40, 0.92);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+
+.panel ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.controls button {
+  width: 100%;
+}
+
+.controls.secondary button {
+  background: #1a2430;
+}
+
+@media (min-width: 720px) {
+  body {
+    padding: 24px 0;
+  }
+
+  .phone {
+    min-height: auto;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: rgba(12, 9, 18, 0.72);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  }
+}
