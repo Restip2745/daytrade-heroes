@@ -16,17 +16,21 @@
     .pose img, .motion img { height: 240px; width: auto; }
     figcaption { font-size: 12px; margin-top: 6px; opacity: 0.85; }
     .hero { width: 100%; border-radius: 16px; margin-bottom: 12px; }
+    .cutin canvas { width: min(300px, 100%); height: auto; aspect-ratio: 9 / 16; background: #12101c; border-radius: 8px; }
   </style>
 </head>
 <body>
   <header>
     <h1>當沖群英　美術預覽</h1>
-    <p>原創角色、頭像、關鍵姿勢與簡易動態。群組名稱由玩家自訂，角色圖不印群名。完整方向見 docs/art-direction.md。</p>
+    <p>原創角色、頭像、關鍵姿勢、簡易動態，以及疊在圖表上的大型切入反應。切入圖靠左放大，右上留給最新 K 棒。群組名稱由玩家自訂，角色圖不印群名。完整方向見 docs/art-direction.md。</p>
     <img class="hero" src="sheets/key-visual.jpg" alt="主視覺" />
     <img class="hero" src="sheets/cast-lineup.jpg" alt="角色列" />
     <img class="hero" src="sheets/group-excite.jpg" alt="群組興奮" />
   </header>
   <main>
+    <h2>盤中切入</h2>
+    <p>大型動作圖疊在圖表上。右上黃框是最新一根會動的 K 棒，切入圖不可蓋住。</p>
+    <div class="row cutin" id="cutins"></div>
     <h2>頭像</h2>
     <div class="row portrait" id="portraits"></div>
     <h2>吐槽</h2>
@@ -78,6 +82,52 @@
     const motion = document.getElementById("motion");
     [["idle","待機"],["wait","等待"],["buy","買進"],["sell","賣出"],["excite","興奮"],["panic","慌張"]].forEach(([pose, label]) => {
       motion.insertAdjacentHTML("beforeend", `<figure><img src="motion/player-${pose}.webp" alt="${label} 動態" /><figcaption>${label}</figcaption></figure>`);
+    });
+    const reactions = [["shout","喊叫"],["tease","吐槽"],["panic","慌張"],["luck","運氣"]];
+    const cast = [["player","玩家"], ...members];
+    const cutins = document.getElementById("cutins");
+    function drawChart(ctx, w, h) {
+      ctx.fillStyle = "#12101c";
+      ctx.fillRect(0, 0, w, h);
+      const xs = [];
+      for (let x = 18; x < w - 28; x += 16) xs.push(x);
+      xs.forEach((x, i) => {
+        const up = i % 3 !== 1;
+        ctx.strokeStyle = ctx.fillStyle = up ? "#E23B3B" : "#2EAF6A";
+        const top = 70 + (i * 11) % 50;
+        const body = 18 + (i % 5) * 6;
+        ctx.beginPath();
+        ctx.moveTo(x + 4, top - 10);
+        ctx.lineTo(x + 4, top + body + 12);
+        ctx.stroke();
+        ctx.fillRect(x, top, 8, body);
+      });
+      const lx = xs[xs.length - 1];
+      ctx.strokeStyle = "#F0C14A";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(lx - 4, 48, 18, 160);
+      ctx.strokeStyle = "#50A0FF";
+      ctx.strokeRect(200, 0, 69, 260);
+    }
+    cast.forEach(([id, name]) => {
+      reactions.forEach(([reaction, label]) => {
+        const fig = document.createElement("figure");
+        const canvas = document.createElement("canvas");
+        canvas.width = 270;
+        canvas.height = 480;
+        const caption = document.createElement("figcaption");
+        caption.textContent = `${name} ${label}`;
+        fig.appendChild(canvas);
+        fig.appendChild(caption);
+        cutins.appendChild(fig);
+        const img = new Image();
+        img.onload = () => {
+          const ctx = canvas.getContext("2d");
+          drawChart(ctx, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        };
+        img.src = `cutins/${id}-${reaction}.png`;
+      });
     });
     const fulls = document.getElementById("fulls");
     fulls.insertAdjacentHTML("beforeend", `<figure><img src="characters/player/full.png" alt="玩家全身" /><figcaption>玩家</figcaption></figure>`);

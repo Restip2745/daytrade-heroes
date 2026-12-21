@@ -1,6 +1,6 @@
 # 當沖群英美術資產
 
-原創 2D 動漫角色、頭像、關鍵姿勢與簡易動態。方向說明見 [`docs/art-direction.md`](../docs/art-direction.md)。
+原創 2D 動漫角色、頭像、關鍵姿勢、簡易動態，以及疊在圖表上的大型切入反應。方向說明見 [`docs/art-direction.md`](../docs/art-direction.md)。
 
 v1 成員鍵與對話名單相同：`kai` 阿凱、`lin` 林姐、`yu` 小雨、`zhou` 老周、`mei` 美琪、`zhe` 阿哲、`nana` 娜娜、`guan` 館長。玩家鍵是 `player`。娜娜是運氣交易者。
 
@@ -14,6 +14,8 @@ v1 成員鍵與對話名單相同：`kai` 阿凱、`lin` 林姐、`yu` 小雨、
 - 動態：[`motion/clips.json`](motion/clips.json)
 - 本機預覽：用瀏覽器打開 [`preview.html`](preview.html)
 
-頭像、立繪、姿勢是透明 PNG。動態是透明 WebP。主視覺與角色列是 JPEG。
+頭像、立繪、姿勢、切入圖是透明 PNG。動態是透明 WebP。主視覺與角色列是 JPEG。
+
+盤中反應用 `art/cutins/<id>-<reaction>.png`，反應鍵是 `shout`、`tease`、`panic`、`luck`。圖靠左放大，右上留空，讓最新一根會動的 K 棒保持可見。
 
 台灣盤面：上漲／買進用紅，下跌／賣出用綠。角色圖本身不含行情數字。
