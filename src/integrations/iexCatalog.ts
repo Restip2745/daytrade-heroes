@@ -5,6 +5,7 @@ import { createPlaceholderCatalog } from "./placeholderData";
 type ManifestSession = {
   session_id: string;
   symbol: string;
+  company?: string;
   session_date: string;
   bars_path: string;
 };
@@ -105,6 +106,8 @@ export async function loadIexDays(): Promise<TradingDay[] | null> {
     days.push({
       id: session.session_id,
       symbol: session.symbol,
+      companyName: session.company?.trim() || undefined,
+      sessionDate: session.session_date,
       label: `練習盤 · ${session.symbol}`,
       source: "historical",
       segments,

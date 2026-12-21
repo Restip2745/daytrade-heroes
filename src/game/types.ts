@@ -15,6 +15,8 @@ export type Segment = {
 export type TradingDay = {
   id: string;
   symbol: string;
+  companyName?: string;
+  sessionDate?: string;
   label: string;
   source: "historical" | "placeholder";
   segments: Segment[];

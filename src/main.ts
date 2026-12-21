@@ -18,7 +18,7 @@ import { pickRandomDay } from "./integrations/placeholderData";
 import { loadDialogueHook } from "./integrations/dialogueBank";
 import { createPresentationEffects } from "./integrations/candleEffects";
 import { createChartGame, type PlayScene } from "./scenes/PlayScene";
-import { money, pct, pctFromPnl, px, signed, signedExact } from "./ui/format";
+import { instrumentLabel, maskSessionDate, money, pct, pctFromPnl, px, signed, signedExact } from "./ui/format";
 import { cutInEmotion } from "./game/emotion";
 import { escapeCutInHtml, wrapCutInLineBy } from "./game/cutInWrap";
 
@@ -32,10 +32,7 @@ if (!app) throw new Error("missing #app");
 app.innerHTML = `
   <div class="phone">
     <header class="topbar">
-      <div class="brand">
-        <strong>當沖群英</strong>
-        <span>Daytrade Heroes · 練習盤</span>
-      </div>
+      <div class="instrument hidden" id="instrument"></div>
       <div class="pill" id="phase-pill">大廳</div>
     </header>
     <section class="lobby" id="lobby">
@@ -106,6 +103,7 @@ const resultEl = $("#result");
 const thoughtEl = $("#thought-screen");
 const chartEl = $("#chart");
 const phasePill = $("#phase-pill");
+const instrumentEl = $("#instrument");
 const statsEl = $("#stats");
 const ohlcEl = $("#ohlc");
 const phoneNode = document.querySelector<HTMLElement>(".phone");
@@ -476,14 +474,14 @@ function resultSource(snapshot: SessionSnapshot): string {
   if (!result) return "";
   return result.source === "placeholder"
     ? "示範合成盤（非正式歷史資料）"
-    : `IEX 歷史重播 · ${snapshot.day?.symbol ?? "美股"}。${IEX_ATTRIBUTION.replace(/\.$/, "")}`;
+    : `IEX 歷史重播 · ${playInstrument(snapshot)}。${IEX_ATTRIBUTION.replace(/\.$/, "")}`;
 }
 
 function renderSettlement(snapshot: SessionSnapshot): void {
   const result = snapshot.result;
   if (!result) return;
   resultEl.innerHTML = `
-    <h1>${snapshot.groupName} · 收盤結算 · ${result.grade}</h1>
+    <h1>${snapshot.groupName} · ${playInstrument(snapshot)} · 收盤結算 · ${result.grade}</h1>
     <p>總分 <b>${result.score}</b>　損益 <b class="${result.pnl >= 0 ? "up" : "down"}">${signedExact(result.pnl)}</b>（${pctFromPnl(result.pnl, result.startCash)}）</p>
     <p>預測命中 ${result.guessHits} / ${result.guessTotal}　紀律 ${result.discipline}</p>
     <div class="settlement-log" id="settlement-log">
@@ -529,7 +527,7 @@ function renderRanking(snapshot: SessionSnapshot): void {
   const result = snapshot.result;
   if (!result) return;
   resultEl.innerHTML = `
-    <h1>${snapshot.groupName} · 群組排名</h1>
+    <h1>${snapshot.groupName} · ${playInstrument(snapshot)} · 群組排名</h1>
     <p class="muted">依今日損益排列。這是練習紀錄，不是下單建議。</p>
     <table class="board" id="ranking-board">
       ${result.board
@@ -580,10 +578,39 @@ function armHesitation(snapshot: SessionSnapshot): void {
   hesitationTimer = setTimeout(() => engine.noteHesitation(), 8000);
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function playInstrument(snapshot: SessionSnapshot): string {
+  if (!snapshot.day) return "美股";
+  return instrumentLabel(snapshot.day.symbol, snapshot.day.companyName) || snapshot.day.symbol;
+}
+
+function renderInstrument(snapshot: SessionSnapshot): void {
+  const inPlay = snapshot.phase !== "lobby" && Boolean(snapshot.day);
+  instrumentEl.classList.toggle("hidden", !inPlay);
+  if (!inPlay || !snapshot.day) {
+    instrumentEl.replaceChildren();
+    return;
+  }
+  const company = snapshot.day.companyName?.trim();
+  const maskedDate = maskSessionDate(snapshot.day.sessionDate);
+  instrumentEl.innerHTML = `
+    <strong>${escapeHtml(snapshot.day.symbol)}</strong>
+    ${company ? `<span>${escapeHtml(company)}</span>` : ""}
+    ${maskedDate ? `<span>${escapeHtml(maskedDate)}</span>` : ""}
+  `;
+}
+
 function render(snapshot: SessionSnapshot): void {
   const title = snapshot.groupName || "尚未命名";
-  const symbol = snapshot.day?.symbol ? ` · ${snapshot.day.symbol}` : "";
-  phasePill.textContent = `${title}${symbol} · ${PHASE_LABEL[snapshot.phase]}`;
+  phasePill.textContent = `${title} · ${PHASE_LABEL[snapshot.phase]}`;
+  renderInstrument(snapshot);
 
   const inLobby = snapshot.phase === "lobby";
   const inSettlement = snapshot.phase === "settlement" || snapshot.phase === "result";

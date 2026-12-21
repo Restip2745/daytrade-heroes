@@ -101,21 +101,26 @@ body {
   padding: 10px 12px;
 }
 
-.brand {
+.instrument {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
+  min-width: 0;
 }
 
-.brand strong {
-  font-size: 18px;
-  letter-spacing: 0.08em;
+.instrument strong {
+  font-size: 16px;
+  letter-spacing: 0.06em;
 }
 
-.brand span,
+.instrument span,
 .muted {
   color: var(--muted);
   font-size: 12px;
+}
+
+.topbar .pill {
+  margin-left: auto;
 }
 
 .pill {

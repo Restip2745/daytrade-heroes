@@ -43,3 +43,17 @@ export function signedExact(n: number): string {
   const sign = n > 0 ? "+" : "";
   return `${sign}${moneyExact(n)}`;
 }
+
+/** Hide the real historical session date while keeping a date-shaped label. */
+export function maskSessionDate(date: string | undefined): string | null {
+  if (!date?.trim()) return null;
+  return "20xx/xx/xx";
+}
+
+export function instrumentLabel(symbol: string, companyName?: string): string {
+  const ticker = symbol.trim();
+  const company = companyName?.trim();
+  if (!ticker) return company ?? "";
+  if (!company || company === ticker) return ticker;
+  return `${ticker} · ${company}`;
+}

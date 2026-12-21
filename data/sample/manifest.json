@@ -18,6 +18,7 @@
     {
       "session_id": "AAPL-2026-12-16",
       "symbol": "AAPL",
+      "company": "Apple",
       "session_date": "2026-12-16",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -30,6 +31,7 @@
     {
       "session_id": "AMZN-2026-12-16",
       "symbol": "AMZN",
+      "company": "Amazon",
       "session_date": "2026-12-16",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -42,6 +44,7 @@
     {
       "session_id": "META-2026-12-16",
       "symbol": "META",
+      "company": "Meta",
       "session_date": "2026-12-16",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -54,6 +57,7 @@
     {
       "session_id": "MSFT-2026-12-16",
       "symbol": "MSFT",
+      "company": "Microsoft",
       "session_date": "2026-12-16",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -66,6 +70,7 @@
     {
       "session_id": "NVDA-2026-12-16",
       "symbol": "NVDA",
+      "company": "NVIDIA",
       "session_date": "2026-12-16",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -78,6 +83,7 @@
     {
       "session_id": "QQQ-2026-12-16",
       "symbol": "QQQ",
+      "company": "Invesco QQQ",
       "session_date": "2026-12-16",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -90,6 +96,7 @@
     {
       "session_id": "SPY-2026-12-16",
       "symbol": "SPY",
+      "company": "SPDR S&P 500",
       "session_date": "2026-12-16",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -102,6 +109,7 @@
     {
       "session_id": "TSLA-2026-12-16",
       "symbol": "TSLA",
+      "company": "Tesla",
       "session_date": "2026-12-16",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -114,6 +122,7 @@
     {
       "session_id": "AAPL-2026-12-17",
       "symbol": "AAPL",
+      "company": "Apple",
       "session_date": "2026-12-17",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -126,6 +135,7 @@
     {
       "session_id": "AMZN-2026-12-17",
       "symbol": "AMZN",
+      "company": "Amazon",
       "session_date": "2026-12-17",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -138,6 +148,7 @@
     {
       "session_id": "META-2026-12-17",
       "symbol": "META",
+      "company": "Meta",
       "session_date": "2026-12-17",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -150,6 +161,7 @@
     {
       "session_id": "MSFT-2026-12-17",
       "symbol": "MSFT",
+      "company": "Microsoft",
       "session_date": "2026-12-17",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -162,6 +174,7 @@
     {
       "session_id": "NVDA-2026-12-17",
       "symbol": "NVDA",
+      "company": "NVIDIA",
       "session_date": "2026-12-17",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -174,6 +187,7 @@
     {
       "session_id": "QQQ-2026-12-17",
       "symbol": "QQQ",
+      "company": "Invesco QQQ",
       "session_date": "2026-12-17",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -186,6 +200,7 @@
     {
       "session_id": "SPY-2026-12-17",
       "symbol": "SPY",
+      "company": "SPDR S&P 500",
       "session_date": "2026-12-17",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -198,6 +213,7 @@
     {
       "session_id": "TSLA-2026-12-17",
       "symbol": "TSLA",
+      "company": "Tesla",
       "session_date": "2026-12-17",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -210,6 +226,7 @@
     {
       "session_id": "AAPL-2026-12-18",
       "symbol": "AAPL",
+      "company": "Apple",
       "session_date": "2026-12-18",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -222,6 +239,7 @@
     {
       "session_id": "AMZN-2026-12-18",
       "symbol": "AMZN",
+      "company": "Amazon",
       "session_date": "2026-12-18",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -234,6 +252,7 @@
     {
       "session_id": "META-2026-12-18",
       "symbol": "META",
+      "company": "Meta",
       "session_date": "2026-12-18",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -246,6 +265,7 @@
     {
       "session_id": "MSFT-2026-12-18",
       "symbol": "MSFT",
+      "company": "Microsoft",
       "session_date": "2026-12-18",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -258,6 +278,7 @@
     {
       "session_id": "NVDA-2026-12-18",
       "symbol": "NVDA",
+      "company": "NVIDIA",
       "session_date": "2026-12-18",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -270,6 +291,7 @@
     {
       "session_id": "QQQ-2026-12-18",
       "symbol": "QQQ",
+      "company": "Invesco QQQ",
       "session_date": "2026-12-18",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -282,6 +304,7 @@
     {
       "session_id": "SPY-2026-12-18",
       "symbol": "SPY",
+      "company": "SPDR S&P 500",
       "session_date": "2026-12-18",
       "interval": "1m",
       "timezone": "America/New_York",
@@ -294,6 +317,7 @@
     {
       "session_id": "TSLA-2026-12-18",
       "symbol": "TSLA",
+      "company": "Tesla",
       "session_date": "2026-12-18",
       "interval": "1m",
       "timezone": "America/New_York",

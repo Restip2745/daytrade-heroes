@@ -6,6 +6,7 @@ import { DEFAULT_GROUP_NAME, DEFAULT_GROUP_NAMES } from "../src/game/groupName";
 import { detectKeyMoment } from "../src/game/moments";
 import { aggregateFiveMinute, cutSegments } from "../src/integrations/iexCatalog";
 import type { Candle } from "../src/game/types";
+import { instrumentLabel, maskSessionDate } from "../src/ui/format";
 
 const root = resolve(__dirname, "..");
 
@@ -99,6 +100,30 @@ describe("integrated assets", () => {
     expect(five.length).toBeGreaterThan(70);
     expect(cutSegments(five).length).toBeGreaterThan(8);
     expect(session.symbol).toMatch(/^[A-Z]+$/);
+  });
+
+  it("ships a company name for every IEX sample symbol", () => {
+    const manifest = readJson<{
+      sessions: { symbol: string; company?: string; session_date: string }[];
+    }>("data/sample/manifest.json");
+    expect(manifest.sessions.length).toBeGreaterThan(0);
+    for (const session of manifest.sessions) {
+      expect(session.company?.trim()).toBeTruthy();
+      expect(instrumentLabel(session.symbol, session.company)).toContain(session.symbol);
+      expect(instrumentLabel(session.symbol, session.company)).toContain(session.company!);
+      expect(maskSessionDate(session.session_date)).toBe("20xx/xx/xx");
+    }
+    const msft = manifest.sessions.find((session) => session.symbol === "MSFT");
+    expect(msft?.company).toBe("Microsoft");
+  });
+});
+
+describe("instrument labels", () => {
+  it("shows ticker and company, and masks historical dates", () => {
+    expect(instrumentLabel("MSFT", "Microsoft")).toBe("MSFT · Microsoft");
+    expect(instrumentLabel("MSFT")).toBe("MSFT");
+    expect(maskSessionDate("2026-12-16")).toBe("20xx/xx/xx");
+    expect(maskSessionDate(undefined)).toBeNull();
   });
 });
 
