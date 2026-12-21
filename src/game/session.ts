@@ -1,0 +1,550 @@
+import type { DialogueHook } from "../integrations/contracts";
+import {
+  announceCalls,
+  createMembers,
+  DEFAULT_GROUP,
+  PLAYER_ID,
+} from "./group";
+import {
+  DEFAULT_GROUP_NAME,
+  normalizeGroupName,
+  substituteGroupName,
+} from "./groupName";
+import {
+  detectKeyMoment,
+  MOMENT_LABEL,
+  MOMENT_REACTION,
+} from "./moments";
+import {
+  applyAction,
+  candleChangePct,
+  forceClose,
+  isKeyCandle,
+  lastPriceOf,
+  markEquity,
+  segmentStats,
+  unrealizedPnl,
+  type Book,
+} from "./market";
+import { buildResult } from "./scoring";
+import {
+  MAX_LOTS,
+  START_CASH,
+  type Action,
+  type CameraCue,
+  type Candle,
+  type DecisionRecord,
+  type DialogueEvent,
+  type DialogueLine,
+  type Fill,
+  type GroupMember,
+  type Guess,
+  type KeyMomentBeat,
+  type KeyMomentKind,
+  type MemberCall,
+  type Phase,
+  type SessionSnapshot,
+  type TradingDay,
+} from "./types";
+
+const MOMENT_HOLD_MS = 1600;
+
+export type SessionListener = (snapshot: SessionSnapshot) => void;
+
+export type SessionOptions = {
+  dialogue: DialogueHook;
+  candleMs?: number;
+  groupName?: string | null;
+  rng?: () => number;
+};
+
+export class SessionEngine {
+  private phase: Phase = "lobby";
+  private named = false;
+  private joined = false;
+  private groupName = DEFAULT_GROUP_NAME;
+  private day: TradingDay | null = null;
+  private segmentIndex = 0;
+  private revealed: Candle[] = [];
+  private playingCandle: Candle | null = null;
+  private book: Book = {
+    cash: START_CASH,
+    position: 0,
+    avgPrice: 0,
+    realized: 0,
+    feesPaid: 0,
+  };
+  private pendingGuess: Guess | null = null;
+  private decisions: DecisionRecord[] = [];
+  private fills: Fill[] = [];
+  private members: GroupMember[] = createMembers();
+  private calls: MemberCall[] = [];
+  private comments: DialogueLine[] = [];
+  private cameraCue: CameraCue = "follow";
+  private shakeIntensity = 0;
+  private reaction: KeyMomentBeat | null = null;
+  private moments: KeyMomentKind[] = [];
+  private shownMoments = new Set<KeyMomentKind>();
+  private holdMs = 0;
+  private result: SessionSnapshot["result"] = null;
+  private notice: string | null = null;
+  private playTimer: ReturnType<typeof setTimeout> | null = null;
+  private playQueue: Candle[] = [];
+  private forcedClose = false;
+  private keyCommentSent = false;
+  private listeners = new Set<SessionListener>();
+  private candleMs: number;
+  private dialogue: DialogueHook;
+  private rng: () => number;
+
+  constructor(options: SessionOptions) {
+    this.dialogue = options.dialogue;
+    this.candleMs = options.candleMs ?? 280;
+    this.rng = options.rng ?? Math.random;
+    const stored = normalizeGroupName(options.groupName ?? "");
+    if (stored) {
+      this.groupName = stored;
+      this.named = true;
+    } else {
+      this.pushDialogue("name_group");
+    }
+  }
+
+  subscribe(listener: SessionListener): () => void {
+    this.listeners.add(listener);
+    listener(this.snapshot());
+    return () => this.listeners.delete(listener);
+  }
+
+  snapshot(): SessionSnapshot {
+    const lastPrice = lastPriceOf(this.revealed);
+    return {
+      phase: this.phase,
+      named: this.named,
+      joined: this.joined,
+      groupId: DEFAULT_GROUP.id,
+      groupName: this.groupName,
+      day: this.day,
+      segmentIndex: this.segmentIndex,
+      revealed: [...this.revealed],
+      playingCandle: this.playingCandle,
+      cash: this.book.cash,
+      position: this.book.position,
+      avgPrice: this.book.avgPrice,
+      realized: this.book.realized,
+      feesPaid: this.book.feesPaid,
+      lastPrice,
+      equity: markEquity(this.book.cash, this.book.position, lastPrice),
+      unrealized: unrealizedPnl(
+        this.book.position,
+        this.book.avgPrice,
+        lastPrice,
+      ),
+      pendingGuess: this.pendingGuess,
+      decisions: [...this.decisions],
+      fills: [...this.fills],
+      members: this.members.map((member) => ({ ...member })),
+      calls: this.calls.map((call) => ({ ...call })),
+      comments: [...this.comments],
+      cameraCue: this.cameraCue,
+      shakeIntensity: this.shakeIntensity,
+      reaction: this.reaction
+        ? {
+            ...this.reaction,
+            lines: this.reaction.lines.map((line) => ({ ...line })),
+          }
+        : null,
+      moments: [...this.moments],
+      result: this.result,
+      notice: this.notice,
+    };
+  }
+
+  nameGroup(raw: string): boolean {
+    if (this.phase !== "lobby") return false;
+    const name = normalizeGroupName(raw);
+    if (!name) {
+      this.notice = "請幫這個群取一個名字，最多 16 個字。";
+      this.emit();
+      return false;
+    }
+    this.groupName = name;
+    this.named = true;
+    this.notice = null;
+    this.pushDialogue("name_group");
+    this.emit();
+    return true;
+  }
+
+  joinGroup(): boolean {
+    if (this.phase !== "lobby") return false;
+    if (!this.named) {
+      this.notice = "先幫群組取名，再加入。";
+      this.emit();
+      return false;
+    }
+    this.joined = true;
+    this.notice = null;
+    this.pushDialogue("join");
+    this.emit();
+    return true;
+  }
+
+  startDay(day: TradingDay): void {
+    if (!this.named) {
+      this.notice = "先幫群組取名，再加入。";
+      this.emit();
+      return;
+    }
+    if (!this.joined) {
+      this.notice = "要先加入群組，才能開始練習。";
+      this.emit();
+      return;
+    }
+    this.stopPlayback();
+    this.day = day;
+    this.segmentIndex = 0;
+    this.revealed = [];
+    this.playingCandle = null;
+    this.book = {
+      cash: START_CASH,
+      position: 0,
+      avgPrice: 0,
+      realized: 0,
+      feesPaid: 0,
+    };
+    this.pendingGuess = null;
+    this.decisions = [];
+    this.fills = [];
+    this.members = createMembers();
+    this.calls = [];
+    this.comments = [];
+    this.result = null;
+    this.notice = null;
+    this.forcedClose = false;
+    this.cameraCue = "follow";
+    this.shakeIntensity = 0;
+    this.reaction = null;
+    this.moments = [];
+    this.shownMoments = new Set();
+    this.holdMs = 0;
+    this.pushDialogue("day_start");
+    this.beginSegment(0);
+  }
+
+  setGuess(guess: Guess): void {
+    if (this.phase !== "decision") return;
+    this.pendingGuess = guess;
+    this.emit();
+  }
+
+  noteHesitation(): void {
+    if (this.phase !== "decision") return;
+    this.pushDialogue("hesitation");
+    this.emit();
+  }
+
+  choose(action: Action): void {
+    if (this.phase !== "decision" || !this.day) return;
+    if (!this.pendingGuess) {
+      this.notice = "先猜下一段方向，再選等待、買進或賣出。";
+      this.emit();
+      return;
+    }
+    const price = lastPriceOf(this.revealed);
+    const realizedBefore = this.book.realized;
+    const applied = applyAction(
+      this.book,
+      action,
+      price,
+      this.segmentIndex,
+      MAX_LOTS,
+    );
+    this.book = applied.book;
+    if (applied.fill) this.fills.push(applied.fill);
+    this.decisions.push({
+      segmentIndex: this.segmentIndex,
+      guess: this.pendingGuess,
+      action,
+      applied: applied.applied,
+      price,
+      note: applied.note,
+    });
+    this.notice = applied.note ?? null;
+    const event: DialogueEvent =
+      applied.applied === "buy"
+        ? "player_buy"
+        : applied.applied === "sell"
+          ? "player_sell"
+          : "player_wait";
+    this.pushDialogue(event);
+
+    const realizedDelta = this.book.realized - realizedBefore;
+    if (applied.fill && realizedDelta > 0) this.pushDialogue("player_profit", realizedDelta);
+    if (applied.fill && realizedDelta < 0) this.pushDialogue("player_loss", realizedDelta);
+
+    const stats = segmentStats(this.day.segments[this.segmentIndex].candles);
+    const announced = announceCalls(this.members, stats.changePct, this.rng);
+    this.members = announced.members;
+    this.calls = announced.calls;
+    this.pushDialogue("npc_trade");
+
+    this.pendingGuess = null;
+    const nextIndex = this.segmentIndex + 1;
+    if (nextIndex >= this.day.segments.length) {
+      this.finishDay();
+      return;
+    }
+    this.beginSegment(nextIndex);
+  }
+
+  continueFromReveal(): void {
+    if (this.phase !== "reveal" || !this.day) return;
+    const isLast = this.segmentIndex >= this.day.segments.length - 1;
+    if (isLast) {
+      this.finishDay();
+      return;
+    }
+    this.phase = "decision";
+    this.cameraCue = "zoom_in";
+    this.reaction = null;
+    this.emit();
+  }
+
+  resetToLobby(): void {
+    this.stopPlayback();
+    this.phase = "lobby";
+    this.day = null;
+    this.segmentIndex = 0;
+    this.revealed = [];
+    this.playingCandle = null;
+    this.pendingGuess = null;
+    this.result = null;
+    this.notice = null;
+    this.comments = [];
+    this.calls = [];
+    this.joined = false;
+    this.cameraCue = "follow";
+    this.reaction = null;
+    this.moments = [];
+    this.shownMoments = new Set();
+    this.holdMs = 0;
+    this.emit();
+  }
+
+  /** Test helper: finish the current playback immediately. */
+  flushPlayback(): void {
+    if (this.phase !== "playback") return;
+    this.stopPlayback();
+    while (this.playQueue.length) {
+      const candle = this.playQueue.shift();
+      if (candle) this.revealCandle(candle, true);
+    }
+    this.completeSegment();
+  }
+
+  private beginSegment(index: number): void {
+    if (!this.day) return;
+    this.segmentIndex = index;
+    this.phase = "playback";
+    this.cameraCue = "follow";
+    this.shakeIntensity = 0;
+    this.playQueue = [...this.day.segments[index].candles];
+    this.keyCommentSent = false;
+    this.shownMoments = new Set();
+    this.reaction = null;
+    this.holdMs = 0;
+    this.pushDialogue("segment_play");
+    this.emit();
+    this.scheduleNextCandle();
+  }
+
+  private scheduleNextCandle(): void {
+    if (this.phase !== "playback") return;
+    if (this.candleMs <= 0) {
+      this.flushPlayback();
+      return;
+    }
+    const delay = this.candleMs + this.holdMs;
+    this.holdMs = 0;
+    this.playTimer = setTimeout(() => {
+      const candle = this.playQueue.shift();
+      if (!candle) {
+        this.completeSegment();
+        return;
+      }
+      this.revealCandle(candle, true);
+      if (this.playQueue.length) this.scheduleNextCandle();
+      else this.finishPlayback();
+    }, delay);
+  }
+
+  private revealCandle(candle: Candle, emit: boolean): void {
+    this.playingCandle = candle;
+    this.revealed.push(candle);
+    const moment = detectKeyMoment(this.revealed);
+    if (moment && !this.shownMoments.has(moment)) {
+      this.insertMoment(moment);
+    } else if (isKeyCandle(candle)) {
+      this.cameraCue = "shake";
+      this.shakeIntensity = Math.min(
+        0.02,
+        0.006 + Math.abs(candleChangePct(candle)),
+      );
+      if (!this.keyCommentSent) {
+        this.pushDialogue("key_candle");
+        this.keyCommentSent = true;
+      }
+    } else if (this.revealed.length % 2 === 0) {
+      this.cameraCue = "follow";
+      this.shakeIntensity = 0;
+      this.pushDialogue("segment_play");
+    } else {
+      this.cameraCue = "follow";
+      this.shakeIntensity = 0;
+    }
+    if (emit) this.emit();
+  }
+
+  private insertMoment(kind: KeyMomentKind): void {
+    this.shownMoments.add(kind);
+    this.moments.push(kind);
+    if (kind === "stall") {
+      this.cameraCue = "zoom_out";
+      this.shakeIntensity = 0;
+    } else {
+      this.cameraCue = kind === "breakout" ? "zoom_in" : "shake";
+      this.shakeIntensity =
+        kind === "reversal"
+          ? Math.min(0.02, 0.008 + Math.abs(candleChangePct(this.revealed[this.revealed.length - 1]!)))
+          : 0.006;
+    }
+    const changePct = kind === "stall" ? 0 : undefined;
+    const lines = this.pushDialogue(kind, undefined, changePct);
+    this.reaction = {
+      kind,
+      label: MOMENT_LABEL[kind],
+      reaction: MOMENT_REACTION[kind],
+      groupName: this.groupName,
+      lines,
+    };
+    if (this.candleMs > 0) this.holdMs = MOMENT_HOLD_MS;
+  }
+
+  private finishPlayback(): void {
+    if (this.holdMs > 0 && this.candleMs > 0) {
+      const hold = this.holdMs;
+      this.holdMs = 0;
+      this.playTimer = setTimeout(() => this.completeSegment(), hold);
+      return;
+    }
+    this.completeSegment();
+  }
+
+  private completeSegment(): void {
+    this.playingCandle = null;
+    this.phase = "reveal";
+    this.cameraCue = "zoom_out";
+    this.reaction = null;
+    let revealChangePct: number | undefined;
+    if (this.day) {
+      const stats = segmentStats(this.day.segments[this.segmentIndex].candles);
+      revealChangePct = stats.changePct;
+      const announced = announceCalls(this.members, stats.changePct, this.rng);
+      this.members = announced.members;
+      this.calls = announced.calls;
+    }
+    this.pushDialogue("reveal", undefined, revealChangePct);
+    this.emit();
+  }
+
+  private finishDay(): void {
+    if (!this.day) return;
+    this.stopPlayback();
+    this.phase = "day_end";
+    this.cameraCue = "day_close";
+    this.reaction = null;
+    const price = lastPriceOf(this.revealed);
+    const hadPosition = this.book.position !== 0;
+    const closed = forceClose(this.book, price, this.segmentIndex);
+    this.book = closed.book;
+    this.fills.push(...closed.fills);
+    this.forcedClose = hadPosition;
+    this.pushDialogue("day_end");
+    this.emit();
+
+    const playerEquity = this.book.cash;
+    const board = [
+      {
+        id: PLAYER_ID,
+        name: "你",
+        pnl: Math.round((playerEquity - START_CASH) * 100) / 100,
+        returnPct: (playerEquity - START_CASH) / START_CASH,
+      },
+    ];
+
+    this.result = buildResult({
+      day: this.day,
+      endEquity: playerEquity,
+      decisions: this.decisions,
+      forcedClose: this.forcedClose,
+      board,
+      playerId: PLAYER_ID,
+    });
+    this.phase = "result";
+    this.pushDialogue("result");
+    this.emit();
+  }
+
+  private pushDialogue(
+    event: DialogueEvent,
+    realizedDelta?: number,
+    changePctOverride?: number,
+  ): DialogueLine[] {
+    const lastPrice = lastPriceOf(this.revealed);
+    const prev =
+      this.revealed.length > 1
+        ? this.revealed[this.revealed.length - 2].c
+        : lastPrice;
+    const changePct =
+      changePctOverride ?? (prev === 0 ? 0 : (lastPrice - prev) / prev);
+    const lines = this.dialogue.linesFor({
+      event,
+      phase: this.phase,
+      segmentIndex: this.segmentIndex,
+      lastPrice,
+      changePct,
+      position: this.book.position,
+      equity: markEquity(this.book.cash, this.book.position, lastPrice),
+      playerName: "你",
+      groupName: this.groupName,
+      realizedDelta,
+    });
+    const merged = [...this.comments];
+    const added: DialogueLine[] = [];
+    for (const line of lines) {
+      const text = substituteGroupName(line.text, this.groupName);
+      const last = merged[merged.length - 1];
+      if (last && last.speakerId === line.speakerId && last.text === text) {
+        continue;
+      }
+      const next = { ...line, text };
+      merged.push(next);
+      added.push(next);
+    }
+    this.comments = merged.slice(-10);
+    return added;
+  }
+
+  private stopPlayback(): void {
+    if (this.playTimer) {
+      clearTimeout(this.playTimer);
+      this.playTimer = null;
+    }
+  }
+
+  private emit(): void {
+    const snap = this.snapshot();
+    for (const listener of this.listeners) listener(snap);
+  }
+}
