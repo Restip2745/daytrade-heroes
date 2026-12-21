@@ -1,10 +1,11 @@
 import type { Candle, Segment, TradingDay } from "../game/types";
 import type { DayCatalog } from "./contracts";
-import { createPlaceholderCatalog, PLACEHOLDER_DAYS } from "./placeholderData";
+import { createPlaceholderCatalog } from "./placeholderData";
 
 type ManifestSession = {
   session_id: string;
   symbol: string;
+  company?: string;
   session_date: string;
   bars_path: string;
 };
@@ -25,8 +26,14 @@ function parseCsv(text: string): Candle[] {
   const lines = text.trim().split(/\r?\n/);
   const rows = lines.slice(1);
   return rows.map((line) => {
-    const [time, open, high, low, close, volume] = line.split(",");
+    const [time, open, high, low, close, volume, tradeCount, bid, ask, bidSize, askSize] =
+      line.split(",");
     const stamp = time ?? "";
+    const quote = (raw: string | undefined): number | undefined => {
+      if (raw == null || raw.trim() === "") return undefined;
+      const value = Number(raw);
+      return Number.isFinite(value) ? value : undefined;
+    };
     return {
       t: stamp.slice(11, 16),
       o: Number(open),
@@ -34,6 +41,11 @@ function parseCsv(text: string): Candle[] {
       l: Number(low),
       c: Number(close),
       v: Number(volume),
+      tradeCount: quote(tradeCount),
+      bid: quote(bid),
+      ask: quote(ask),
+      bidSize: quote(bidSize),
+      askSize: quote(askSize),
       stamp,
     } as Candle & { stamp: string };
   });
@@ -63,6 +75,13 @@ export function aggregateFiveMinute(bars: Array<Candle & { stamp?: string }>): C
         l: Math.min(...group.map((bar) => bar.l)),
         c: last.c,
         v: group.reduce((sum, bar) => sum + bar.v, 0),
+        tradeCount: group.some((bar) => bar.tradeCount != null)
+          ? group.reduce((sum, bar) => sum + (bar.tradeCount ?? 0), 0)
+          : undefined,
+        bid: last.bid,
+        ask: last.ask,
+        bidSize: last.bidSize,
+        askSize: last.askSize,
       };
     });
 }
@@ -105,6 +124,8 @@ export async function loadIexDays(): Promise<TradingDay[] | null> {
     days.push({
       id: session.session_id,
       symbol: session.symbol,
+      companyName: session.company?.trim() || undefined,
+      sessionDate: session.session_date,
       label: `練習盤 · ${session.symbol}`,
       source: "historical",
       segments,
@@ -117,7 +138,10 @@ export function createIexCatalog(): DayCatalog {
   return {
     async listDays() {
       const days = await loadIexDays();
-      return days ?? PLACEHOLDER_DAYS;
+      if (!days?.length) {
+        throw new Error("IEX sample is missing. Expected data/sample/manifest.json.");
+      }
+      return days;
     },
   };
 }

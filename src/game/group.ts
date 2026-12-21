@@ -24,9 +24,18 @@ export const CAST: CastSeed[] = [
   { id: "zhou", name: "老周", role: "等待派", style: "wait", styleLabel: "等待" },
   { id: "mei", name: "美琪", role: "數據派", style: "data", styleLabel: "數據" },
   { id: "zhe", name: "阿哲", role: "反向派", style: "contrarian", styleLabel: "反向" },
-  { id: "nana", name: "娜娜", role: "情緒派", style: "luck", styleLabel: "運氣" },
-  { id: "guan", name: "館長", role: "主持", style: "host", styleLabel: "主持" },
+  { id: "nana", name: "娜娜", role: "運氣派", style: "luck", styleLabel: "運氣" },
+  { id: "guan", name: "老師", role: "投資顧問老師", style: "host", styleLabel: "顧問" },
 ];
+
+/** Overlay visible names from art labels. Speaker ids stay unchanged. */
+export function applyDisplayNames(names: Record<string, string> | undefined): void {
+  if (!names) return;
+  for (const member of CAST) {
+    const label = names[member.id]?.trim();
+    if (label) member.name = label;
+  }
+}
 
 export function createMembers(): GroupMember[] {
   return CAST.map((member) => ({

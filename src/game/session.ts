@@ -18,6 +18,7 @@ import {
 import {
   applyAction,
   candleChangePct,
+  clampShares,
   forceClose,
   isKeyCandle,
   lastPriceOf,
@@ -28,6 +29,7 @@ import {
 } from "./market";
 import { buildResult } from "./scoring";
 import {
+  LOT_SIZE,
   MAX_LOTS,
   START_CASH,
   type Action,
@@ -37,6 +39,7 @@ import {
   type DialogueEvent,
   type DialogueLine,
   type Fill,
+  type ForecastLine,
   type GroupMember,
   type Guess,
   type KeyMomentBeat,
@@ -44,10 +47,12 @@ import {
   type MemberCall,
   type Phase,
   type SessionSnapshot,
+  type SettlementReport,
   type TradingDay,
 } from "./types";
+import { px } from "../ui/format";
 
-const MOMENT_HOLD_MS = 2200;
+const MOMENT_HOLD_MS = 2800;
 
 export type SessionListener = (snapshot: SessionSnapshot) => void;
 
@@ -75,6 +80,7 @@ export class SessionEngine {
     feesPaid: 0,
   };
   private pendingGuess: Guess | null = null;
+  private forecast: ForecastLine | null = null;
   private decisions: DecisionRecord[] = [];
   private fills: Fill[] = [];
   private members: GroupMember[] = createMembers();
@@ -87,6 +93,8 @@ export class SessionEngine {
   private shownMoments = new Set<KeyMomentKind>();
   private holdMs = 0;
   private result: SessionSnapshot["result"] = null;
+  private settlementLines: DialogueLine[] = [];
+  private innerThought: string | null = null;
   private notice: string | null = null;
   private playTimer: ReturnType<typeof setTimeout> | null = null;
   private playQueue: Candle[] = [];
@@ -141,6 +149,7 @@ export class SessionEngine {
         lastPrice,
       ),
       pendingGuess: this.pendingGuess,
+      forecast: this.forecast ? { ...this.forecast } : null,
       decisions: [...this.decisions],
       fills: [...this.fills],
       members: this.members.map((member) => ({ ...member })),
@@ -156,6 +165,8 @@ export class SessionEngine {
         : null,
       moments: [...this.moments],
       result: this.result,
+      settlementLines: this.settlementLines.map((line) => ({ ...line })),
+      innerThought: this.innerThought,
       notice: this.notice,
     };
   }
@@ -214,12 +225,15 @@ export class SessionEngine {
       feesPaid: 0,
     };
     this.pendingGuess = null;
+    this.forecast = null;
     this.decisions = [];
     this.fills = [];
     this.members = createMembers();
     this.calls = [];
     this.comments = [];
     this.result = null;
+    this.settlementLines = [];
+    this.innerThought = null;
     this.notice = null;
     this.forcedClose = false;
     this.cameraCue = "follow";
@@ -233,8 +247,15 @@ export class SessionEngine {
   }
 
   setGuess(guess: Guess): void {
-    if (this.phase !== "decision") return;
+    if (this.phase !== "decision" || !this.day) return;
     this.pendingGuess = guess;
+    const next = this.day.segments[this.segmentIndex + 1];
+    this.forecast = {
+      guess,
+      startPrice: lastPriceOf(this.revealed),
+      bars: next?.candles.length ?? 6,
+      startIndex: this.revealed.length,
+    };
     this.emit();
   }
 
@@ -244,7 +265,7 @@ export class SessionEngine {
     this.emit();
   }
 
-  choose(action: Action): void {
+  choose(action: Action, shares = LOT_SIZE): void {
     if (this.phase !== "decision" || !this.day) return;
     if (!this.pendingGuess) {
       this.notice = "先猜下一段方向，再選等待、買進或賣出。";
@@ -259,6 +280,7 @@ export class SessionEngine {
       price,
       this.segmentIndex,
       MAX_LOTS,
+      clampShares(shares),
     );
     this.book = applied.book;
     if (applied.fill) this.fills.push(applied.fill);
@@ -271,6 +293,11 @@ export class SessionEngine {
       note: applied.note,
     });
     this.notice = applied.note ?? null;
+    if (applied.fill) {
+      this.pushLine(
+        this.playerOrderLine(applied.fill.side, applied.fill.price, applied.fill.shares),
+      );
+    }
     const event: DialogueEvent =
       applied.applied === "buy"
         ? "player_buy"
@@ -308,6 +335,7 @@ export class SessionEngine {
     this.phase = "decision";
     this.cameraCue = "zoom_in";
     this.reaction = null;
+    this.forecast = null;
     this.emit();
   }
 
@@ -319,7 +347,10 @@ export class SessionEngine {
     this.revealed = [];
     this.playingCandle = null;
     this.pendingGuess = null;
+    this.forecast = null;
     this.result = null;
+    this.settlementLines = [];
+    this.innerThought = null;
     this.notice = null;
     this.comments = [];
     this.calls = [];
@@ -386,7 +417,7 @@ export class SessionEngine {
     this.revealed.push(candle);
     this.reaction = null;
     const moment = detectKeyMoment(this.revealed);
-    if (moment && !this.shownMoments.has(moment)) {
+    if (moment && this.revealed.length >= 4 && !this.shownMoments.has(moment)) {
       this.insertMoment(moment);
     } else if (isKeyCandle(candle)) {
       this.cameraCue = "shake";
@@ -418,7 +449,7 @@ export class SessionEngine {
     } else {
       this.cameraCue = kind === "breakout" ? "zoom_in" : "shake";
       this.shakeIntensity =
-        kind === "reversal"
+        kind === "reversal" || kind === "fakeout"
           ? Math.min(0.02, 0.008 + Math.abs(candleChangePct(this.revealed[this.revealed.length - 1]!)))
           : 0.006;
     }
@@ -456,8 +487,28 @@ export class SessionEngine {
       const announced = announceCalls(this.members, stats.changePct, this.rng);
       this.members = announced.members;
       this.calls = announced.calls;
+      this.applyMemberOrders(lastPriceOf(this.revealed));
     }
     this.pushDialogue("reveal", undefined, revealChangePct);
+    this.emit();
+  }
+
+  continueFromSettlement(): void {
+    if (this.phase !== "settlement") return;
+    this.phase = "ranking";
+    this.emit();
+  }
+
+  continueFromRanking(): void {
+    if (this.phase !== "ranking" || !this.result) return;
+    this.phase = "thought";
+    this.innerThought =
+      this.dialogue.innerThought?.(this.result.pnl, this.rng) ??
+      (this.result.pnl > 0
+        ? "今天有守住。明天還是先看完，再動手。"
+        : this.result.pnl < 0
+          ? "今天虧了。明天先把停損講清楚。"
+          : "今天幾乎沒動。先把流程走完，也算數。");
     this.emit();
   }
 
@@ -467,24 +518,51 @@ export class SessionEngine {
     this.phase = "day_end";
     this.cameraCue = "day_close";
     this.reaction = null;
+    this.pendingGuess = null;
+    this.forecast = null;
     const price = lastPriceOf(this.revealed);
     const hadPosition = this.book.position !== 0;
     const closed = forceClose(this.book, price, this.segmentIndex);
     this.book = closed.book;
     this.fills.push(...closed.fills);
     this.forcedClose = hadPosition;
+    for (const fill of closed.fills) {
+      this.pushLine(this.forcedCloseLine("你", fill.side, fill.shares, fill.price, true));
+    }
+    this.closeMemberBooks(price);
+    this.notice = hadPosition
+      ? "最後一根已揭示。未平倉部位已強制平倉，群組裡會出示這筆單。"
+      : "最後一根已揭示。今天沒有未平倉部位。";
     this.pushDialogue("day_end");
     this.emit();
+  }
+
+  continueFromDayEnd(): void {
+    if (this.phase !== "day_end" || !this.day) return;
+    this.phase = "settlement";
+    this.notice = null;
 
     const playerEquity = this.book.cash;
-    const board = [
+    const reports: SettlementReport[] = [
       {
         id: PLAYER_ID,
         name: "你",
         pnl: Math.round((playerEquity - START_CASH) * 100) / 100,
-        returnPct: (playerEquity - START_CASH) / START_CASH,
       },
+      ...this.members.map((member) => ({
+        id: member.id,
+        name: member.name,
+        pnl: Math.round((member.cash - START_CASH) * 100) / 100,
+      })),
     ];
+    const board = reports
+      .map((report) => ({
+        id: report.id,
+        name: report.name,
+        pnl: report.pnl,
+        returnPct: report.pnl / START_CASH,
+      }))
+      .sort((a, b) => b.pnl - a.pnl);
 
     this.result = buildResult({
       day: this.day,
@@ -494,9 +572,126 @@ export class SessionEngine {
       board,
       playerId: PLAYER_ID,
     });
-    this.phase = "result";
-    this.pushDialogue("result");
+    const script =
+      this.dialogue.settlementScript?.({
+        groupName: this.groupName,
+        reports,
+        rng: this.rng,
+      }) ?? [];
+    this.settlementLines = script.map((line) => ({
+      ...line,
+      text: substituteGroupName(line.text, this.groupName),
+    }));
+    for (const line of this.settlementLines) this.pushLine(line);
+    this.phase = "settlement";
     this.emit();
+  }
+
+  private playerOrderLine(
+    side: "buy" | "sell",
+    price: number,
+    shares: number,
+  ): DialogueLine {
+    return (
+      this.dialogue.playerOrder?.(side, price, shares) ?? {
+        speakerId: PLAYER_ID,
+        speakerName: "你",
+        text:
+          side === "buy"
+            ? `買進 ${shares} 股，成交 ${px(price)}。`
+            : `賣出 ${shares} 股，成交 ${px(price)}。`,
+      }
+    );
+  }
+
+  private forcedCloseLine(
+    speakerName: string,
+    side: "buy" | "sell",
+    shares: number,
+    price: number,
+    player: boolean,
+    speakerId = PLAYER_ID,
+  ): DialogueLine {
+    const verb = side === "buy" ? "買進回補" : "賣出平倉";
+    return {
+      speakerId,
+      speakerName,
+      text: player
+        ? `收盤強制平倉，${verb} ${shares} 股，成交 ${px(price)}。`
+        : `收盤強制平倉，我${verb} ${shares} 股，成交 ${px(price)}。`,
+    };
+  }
+
+  private memberBook(member: GroupMember): Book {
+    return {
+      cash: member.cash,
+      position: member.position,
+      avgPrice: member.avgPrice,
+      realized: member.realized,
+      feesPaid: 0,
+    };
+  }
+
+  private applyMemberOrders(price: number): void {
+    this.members = this.members.map((member) => {
+      const call = member.lastCall ?? "wait";
+      const applied = applyAction(
+        this.memberBook(member),
+        call,
+        price,
+        this.segmentIndex,
+        MAX_LOTS,
+      );
+      if (applied.fill) {
+        this.pushLine(
+          this.dialogue.memberOrder?.(
+            member.id,
+            applied.fill.side,
+            applied.fill.price,
+            applied.fill.shares,
+          ) ?? {
+            speakerId: member.id,
+            speakerName: member.name,
+            text:
+              applied.fill.side === "buy"
+                ? `我買進 ${applied.fill.shares} 股，成交 ${px(applied.fill.price)}。`
+                : `我賣出 ${applied.fill.shares} 股，成交 ${px(applied.fill.price)}。`,
+          },
+        );
+      }
+      return {
+        ...member,
+        cash: applied.book.cash,
+        position: applied.book.position,
+        avgPrice: applied.book.avgPrice,
+        realized: applied.book.realized,
+      };
+    });
+  }
+
+  private closeMemberBooks(price: number): void {
+    this.members = this.members.map((member) => {
+      const closed = forceClose(this.memberBook(member), price, this.segmentIndex);
+      for (const fill of closed.fills) {
+        this.pushLine(
+          this.forcedCloseLine(member.name, fill.side, fill.shares, fill.price, false, member.id),
+        );
+      }
+      return {
+        ...member,
+        cash: closed.book.cash,
+        position: 0,
+        avgPrice: 0,
+        realized: closed.book.realized,
+      };
+    });
+  }
+
+  private pushLine(line: DialogueLine): void {
+    const text = substituteGroupName(line.text, this.groupName);
+    const last = this.comments[this.comments.length - 1];
+    if (last && last.speakerId === line.speakerId && last.text === text) return;
+    this.comments = [...this.comments, { ...line, text }].slice(-24);
   }
 
   private pushDialogue(
@@ -535,7 +730,7 @@ export class SessionEngine {
       merged.push(next);
       added.push(next);
     }
-    this.comments = merged.slice(-10);
+    this.comments = merged.slice(-24);
     return added;
   }
 

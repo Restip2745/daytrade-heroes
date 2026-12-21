@@ -1,0 +1,38 @@
+{
+  "situation": "orders",
+  "label": "出示買賣單",
+  "lines": {
+    "kai": [
+      { "id": "kai.orders.buy.01", "text": "我買進 10 股，成交 {price}。跟上了。", "tags": ["buy"] },
+      { "id": "kai.orders.sell.01", "text": "我賣出 10 股，成交 {price}。先下車。", "tags": ["sell"] }
+    ],
+    "lin": [
+      { "id": "lin.orders.buy.01", "text": "買進 10 股，成交 {price}。部位先記下來。", "tags": ["buy"] },
+      { "id": "lin.orders.sell.01", "text": "賣出 10 股，成交 {price}。這筆先處理完。", "tags": ["sell"] }
+    ],
+    "yu": [
+      { "id": "yu.orders.buy.01", "text": "我買進 10 股，成交 {price}。這樣有照規則出示嗎？", "tags": ["buy"] },
+      { "id": "yu.orders.sell.01", "text": "我賣出 10 股，成交 {price}。先講出來比較安心。", "tags": ["sell"] }
+    ],
+    "zhou": [
+      { "id": "zhou.orders.buy.01", "text": "買進 10 股，成交 {price}。單子先貼上。", "tags": ["buy"] },
+      { "id": "zhou.orders.sell.01", "text": "賣出 10 股，成交 {price}。慢慢來，單還是要出示。", "tags": ["sell"] }
+    ],
+    "mei": [
+      { "id": "mei.orders.buy.01", "text": "買進 10 股，成交價 {price}。", "tags": ["buy"] },
+      { "id": "mei.orders.sell.01", "text": "賣出 10 股，成交價 {price}。", "tags": ["sell"] }
+    ],
+    "zhe": [
+      { "id": "zhe.orders.buy.01", "text": "我買進 10 股，成交 {price}。先講，免得你們猜。", "tags": ["buy"] },
+      { "id": "zhe.orders.sell.01", "text": "我賣出 10 股，成交 {price}。這單我自己認。", "tags": ["sell"] }
+    ],
+    "nana": [
+      { "id": "nana.orders.buy.01", "text": "我買進 10 股，成交 {price}。今天手氣叫我買。", "tags": ["buy"] },
+      { "id": "nana.orders.sell.01", "text": "我賣出 10 股，成交 {price}。硬幣叫我先走。", "tags": ["sell"] }
+    ],
+    "guan": [
+      { "id": "guan.orders.buy.01", "text": "買進 10 股，成交 {price}。老師也照規則出示。", "tags": ["buy"] },
+      { "id": "guan.orders.sell.01", "text": "賣出 10 股，成交 {price}。規則對每個人都一樣。", "tags": ["sell"] }
+    ]
+  }
+}

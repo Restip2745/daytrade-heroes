@@ -87,7 +87,8 @@ body {
 .chat,
 .actions,
 .lobby,
-.result {
+.result,
+.thought-screen {
   background: color-mix(in srgb, var(--panel) 88%, black);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -100,21 +101,26 @@ body {
   padding: 10px 12px;
 }
 
-.brand {
+.instrument {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
+  min-width: 0;
 }
 
-.brand strong {
-  font-size: 18px;
-  letter-spacing: 0.08em;
+.instrument strong {
+  font-size: 16px;
+  letter-spacing: 0.06em;
 }
 
-.brand span,
+.instrument span,
 .muted {
   color: var(--muted);
   font-size: 12px;
+}
+
+.topbar .pill {
+  margin-left: auto;
 }
 
 .pill {
@@ -127,12 +133,21 @@ body {
 
 .chart-wrap {
   position: relative;
-  height: 188px;
+  height: 148px;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--line);
   background: #140c22;
   flex: none;
+}
+
+.chart-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .phone.moment-live #play-ui {
@@ -149,8 +164,202 @@ body {
 
 .phone.moment-live .stats,
 .phone.moment-live .panel,
-.phone.moment-live .chat {
+.phone.moment-live .chat,
+.phone.moment-live .indicator-bar,
+.phone.moment-live .indicator-pane {
   display: none;
+}
+
+.indicator-bar {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.indicator-bar button {
+  flex: 1;
+  min-height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #1a1028;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.indicator-bar button.on {
+  border-color: var(--gold);
+  color: #1a1028;
+  background: linear-gradient(180deg, #f0d48a, #b8862a);
+}
+
+.indicator-pane {
+  flex: none;
+  padding: 4px 6px 6px;
+  background: #140c22;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.indicator-pane canvas {
+  display: block;
+  width: 100%;
+}
+
+.indicator-readout {
+  margin-top: 2px;
+  color: var(--gold);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.phone.decision-anime .indicator-bar button {
+  min-height: 24px;
+}
+
+.phone.indicator-on:not(.decision-anime):not(.moment-live) .chart-wrap {
+  height: 120px;
+}
+
+.phone.decision-anime.indicator-on .chart-wrap {
+  height: 64px;
+}
+
+.phone.decision-anime .indicator-pane {
+  padding: 3px 6px 4px;
+}
+
+.phone.decision-anime.indicator-on #reveal-panel,
+.phone.decision-anime.indicator-on #calls-panel,
+.phone.decision-anime.indicator-on #tape-panel h2 {
+  display: none;
+}
+
+.phone.decision-anime.indicator-on .stats,
+.phone.decision-anime.indicator-on #tape-panel {
+  padding: 4px 8px;
+}
+
+.phone.decision-anime.indicator-on .indicator-bar button {
+  min-height: 22px;
+}
+
+.phone.indicator-on #chat {
+  min-height: 0;
+  overflow: auto;
+}
+
+.phone.decision-live .chart-wrap {
+  height: 108px;
+}
+
+.phone.decision-live .panel,
+.phone.decision-live .stats,
+.phone.decision-live .chat {
+  padding: 6px 8px;
+}
+
+.phone.decision-live #tape-panel h2,
+.phone.decision-live #reveal-panel h2,
+.phone.decision-live #calls-panel h2 {
+  margin-bottom: 2px;
+}
+
+.phone.decision-live .chat {
+  gap: 4px;
+}
+
+.phone.decision-anime .chart-wrap {
+  height: 108px;
+  z-index: 28;
+}
+
+.phone.decision-anime #tape-panel,
+.phone.decision-anime #reveal-panel,
+.phone.decision-anime #calls-panel {
+  padding: 5px 8px;
+}
+
+.phone.decision-anime .calls .avatar {
+  width: 22px;
+  height: 22px;
+}
+
+.phone.decision-anime .call {
+  font-size: 11px;
+}
+
+.phone.decision-anime:not(.decision-chat) #chat {
+  display: none;
+}
+
+.phone.decision-anime .tape {
+  font-size: 11px;
+}
+
+.phone.day-end-live #reveal-panel,
+.phone.day-end-live #calls-panel {
+  display: none;
+}
+
+.phone.day-end-live .chat {
+  flex: 1;
+  min-height: 180px;
+  max-height: none;
+  overflow: auto;
+}
+
+.phone.day-end-live .actions {
+  padding: 8px;
+}
+
+.phone.day-end-live #notice {
+  display: none;
+}
+
+.phone.decision-anime #reveal-panel,
+.phone.decision-anime #calls-panel {
+  opacity: 0.42;
+}
+
+.decision-slash {
+  display: none;
+}
+
+.phone.decision-live .actions {
+  gap: 6px;
+  padding: 8px;
+}
+
+.phone.decision-live .actions button {
+  min-height: 44px;
+}
+
+.tape {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px 6px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+.tape .quote-bid b {
+  color: #7dcea0;
+}
+
+.tape .quote-ask b {
+  color: #f1948a;
+}
+
+#tape-panel h2,
+#reveal-panel h2,
+#calls-panel h2 {
+  margin-bottom: 4px;
+  font-size: 14px;
 }
 
 .candle-window {
@@ -181,7 +390,8 @@ body {
   background: linear-gradient(180deg, transparent 42%, rgba(11, 7, 18, 0.28));
 }
 
-.moment-reversal .moment-burst {
+.moment-reversal .moment-burst,
+.moment-fakeout .moment-burst {
   background: linear-gradient(180deg, transparent 42%, rgba(42, 12, 18, 0.28));
 }
 
@@ -414,6 +624,24 @@ body {
   font-size: 13px;
 }
 
+.stat-focus {
+  background: linear-gradient(180deg, rgba(232, 195, 106, 0.22), rgba(232, 195, 106, 0.06));
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 4px 6px;
+  margin: -4px 0;
+}
+
+.stat-focus span {
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.stat-focus b {
+  font-size: 16px;
+}
+
 .up {
   color: var(--up);
 }
@@ -424,7 +652,7 @@ body {
 .panel,
 .lobby,
 .result {
-  padding: 10px 12px;
+  padding: 8px 10px;
 }
 
 .chat {
@@ -434,25 +662,27 @@ body {
 .panel h2,
 .lobby h1,
 .result h1 {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-size: 16px;
 }
 
 .ohlc {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 6px;
   font-variant-numeric: tabular-nums;
   font-size: 12px;
 }
 
 .chat {
-  min-height: 56px;
-  max-height: 72px;
-  overflow: hidden;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding: 8px 10px;
+  flex: none;
 }
 
 .line {
@@ -460,6 +690,11 @@ body {
   gap: 8px;
   align-items: flex-start;
   font-size: 13px;
+  line-height: 1.35;
+}
+
+.line > div {
+  min-width: 0;
 }
 
 .avatar {
@@ -535,9 +770,22 @@ button.primary {
 }
 
 .lobby .primary,
-.result .primary {
+.result .primary,
+.thought-screen .primary {
   width: 100%;
   margin-top: 12px;
+}
+
+.result {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.result.settlement-live {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .notice {
@@ -602,8 +850,8 @@ button.primary {
 .calls {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  font-size: 11px;
+  gap: 4px;
+  font-size: 10px;
 }
 
 .call {
@@ -611,7 +859,12 @@ button.primary {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 2px;
+  gap: 1px;
+}
+
+.calls .avatar {
+  width: 24px;
+  height: 24px;
 }
 
 #play-ui {
@@ -619,8 +872,8 @@ button.primary {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  overflow: auto;
+  gap: 4px;
+  overflow: hidden;
 }
 
 .actions {
@@ -650,8 +903,173 @@ button.primary {
 }
 
 .actions button {
-  min-height: 58px;
-  font-size: 18px;
+  min-height: 50px;
+  font-size: 17px;
+}
+
+.actions button[data-action] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.1;
+}
+
+.actions button small {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.think-chat {
+  background: transparent;
+  color: var(--gold);
+  border: 1px dashed var(--gold);
+  min-height: 32px;
+  font-size: 14px;
+  font-family: "CutIn Round", "Noto Sans TC", sans-serif;
+}
+
+.think-again {
+  position: absolute;
+  right: 16px;
+  bottom: 18px;
+  z-index: 46;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px 10px 999px 10px;
+  background: linear-gradient(180deg, #f0d48a, #b8862a);
+  color: #1a1028;
+  font-family: "CutIn Round", "Noto Sans TC", sans-serif;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.phone.decision-anime .actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 42;
+  margin: 0;
+  padding: 78px 10px calc(12px + env(safe-area-inset-bottom));
+  gap: 8px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: "CutIn Sans", "Noto Sans TC", sans-serif;
+}
+
+.phone.decision-anime .actions::before {
+  content: "";
+  position: absolute;
+  left: -28px;
+  right: -28px;
+  top: 18px;
+  bottom: -24px;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(255, 92, 122, 0.18), transparent 28%),
+    linear-gradient(128deg, #7a245f 0%, #2a1038 38%, #120816 100%);
+  transform: skewY(-8deg);
+  transform-origin: left top;
+  box-shadow: 0 -18px 36px rgba(0, 0, 0, 0.45);
+}
+
+.phone.decision-anime .decision-slash {
+  display: block;
+  position: absolute;
+  left: -18px;
+  right: -18px;
+  top: 28px;
+  height: 16px;
+  transform: rotate(-8deg);
+  background: linear-gradient(90deg, #ff4d6d, #ffe08a 28%, #fff8dc 50%, #ffe08a 72%, #ff4d6d);
+  box-shadow:
+    0 0 18px rgba(255, 214, 120, 0.9),
+    0 8px 0 rgba(255, 77, 109, 0.35);
+  pointer-events: none;
+}
+
+.phone.decision-anime .action-label,
+.phone.decision-anime #action-hint {
+  font-family: "CutIn Kai", "Noto Sans TC", sans-serif;
+}
+
+.phone.decision-anime #action-hint {
+  margin: 0 8px 0 18px;
+  color: #ffe9b0;
+  font-size: 15px;
+  transform: rotate(-2deg);
+  text-shadow: 0 2px 0 #140c22, 0 0 12px #140c22;
+}
+
+.phone.decision-anime .action-label {
+  margin-left: 10px;
+  color: #fff3c4;
+  font-size: 22px;
+  letter-spacing: 0.16em;
+  transform: rotate(-3deg);
+  text-shadow: 0 2px 0 #140c22, 0 0 14px rgba(232, 195, 106, 0.45);
+}
+
+.phone.decision-anime .row {
+  margin: 0 -6px;
+  gap: 10px;
+}
+
+.phone.decision-anime .actions button {
+  min-height: 54px;
+  transform: skewX(-14deg) rotate(-1.5deg);
+  border-radius: 2px 18px 2px 18px;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.28);
+}
+
+.phone.decision-anime .actions button > * {
+  display: block;
+  transform: skewX(14deg);
+}
+
+.qty-row {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  gap: 8px;
+  align-items: center;
+}
+
+.qty-row button {
+  min-height: 40px;
+  font-size: 22px;
+  background: #3a2a55;
+}
+
+.qty-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  color: #fff3c4;
+  font-variant-numeric: tabular-nums;
+}
+
+.qty-readout small {
+  color: var(--gold);
+  font-size: 12px;
+}
+
+.phone.decision-anime .qty-row button {
+  min-height: 40px;
+  transform: skewX(-10deg);
+}
+
+.phone.decision-anime .think-chat {
+  margin: 2px 14px 0;
+  min-height: 36px;
+  transform: rotate(-1.5deg);
+  border-style: solid;
+  background: rgba(20, 12, 34, 0.35);
 }
 
 .member .avatar {
@@ -668,6 +1086,66 @@ button.primary {
 
 .board td {
   padding: 4px 0;
+}
+
+.settlement-log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin: 8px 0;
+  padding-right: 4px;
+  scroll-snap-type: y proximity;
+}
+
+.settlement-log .line {
+  font-size: 12px;
+  align-items: center;
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.settlement-log .avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.settlement-log .portrait-img {
+  object-fit: cover;
+  object-position: center top;
+}
+
+.thought-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  padding: 32px 24px;
+  background: #000;
+  color: #f4ecff;
+  border: 0;
+  border-radius: 0;
+}
+
+.thought-screen.hidden {
+  display: none !important;
+}
+
+.thought-line {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.phone.thought-live .topbar {
+  visibility: hidden;
 }
 
 .hidden {

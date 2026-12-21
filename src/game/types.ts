@@ -5,6 +5,11 @@ export type Candle = {
   l: number;
   c: number;
   v: number;
+  tradeCount?: number;
+  bid?: number;
+  ask?: number;
+  bidSize?: number;
+  askSize?: number;
 };
 
 export type Segment = {
@@ -15,6 +20,8 @@ export type Segment = {
 export type TradingDay = {
   id: string;
   symbol: string;
+  companyName?: string;
+  sessionDate?: string;
   label: string;
   source: "historical" | "placeholder";
   segments: Segment[];
@@ -26,9 +33,20 @@ export type Phase =
   | "reveal"
   | "decision"
   | "day_end"
+  | "settlement"
+  | "ranking"
+  | "thought"
   | "result";
 
 export type Guess = "up" | "flat" | "down";
+
+export type ForecastLine = {
+  guess: Guess;
+  startPrice: number;
+  bars: number;
+  startIndex: number;
+};
+
 export type Action = "wait" | "buy" | "sell";
 
 export type CameraCue =
@@ -38,7 +56,7 @@ export type CameraCue =
   | "shake"
   | "day_close";
 
-export type KeyMomentKind = "breakout" | "reversal" | "stall";
+export type KeyMomentKind = "breakout" | "fakeout" | "reversal" | "stall";
 
 export type DialogueEvent =
   | "name_group"
@@ -47,6 +65,7 @@ export type DialogueEvent =
   | "segment_play"
   | "key_candle"
   | "breakout"
+  | "fakeout"
   | "reversal"
   | "stall"
   | "reveal"
@@ -59,7 +78,11 @@ export type DialogueEvent =
   | "hesitation"
   | "npc_trade"
   | "day_end"
-  | "result";
+  | "result"
+  | "order"
+  | "settlement_report"
+  | "settlement_banter"
+  | "inner_thought";
 
 export type DialogueSituation =
   | "name_group"
@@ -76,7 +99,12 @@ export type DialogueSituation =
   | "profit"
   | "loss"
   | "end_of_day"
-  | "reply";
+  | "reply"
+  | "player"
+  | "orders"
+  | "settlement_report"
+  | "settlement_banter"
+  | "inner_thought";
 
 export type DialogueContext = {
   event: DialogueEvent;
@@ -168,6 +196,7 @@ export type SessionSnapshot = {
   equity: number;
   unrealized: number;
   pendingGuess: Guess | null;
+  forecast: ForecastLine | null;
   decisions: DecisionRecord[];
   fills: Fill[];
   members: GroupMember[];
@@ -178,7 +207,15 @@ export type SessionSnapshot = {
   reaction: KeyMomentBeat | null;
   moments: KeyMomentKind[];
   result: DayResult | null;
+  settlementLines: DialogueLine[];
+  innerThought: string | null;
   notice: string | null;
+};
+
+export type SettlementReport = {
+  id: string;
+  name: string;
+  pnl: number;
 };
 
 export type KeyMomentBeat = {
@@ -208,7 +245,9 @@ export type DayResult = {
 
 export const START_CASH = 100_000;
 export const LOT_SIZE = 10;
-export const MAX_LOTS = 1;
+export const SHARE_STEP = 1;
+export const MAX_SHARES = 100;
+export const MAX_LOTS = MAX_SHARES / LOT_SIZE;
 export const FEE_RATE = 0;
 export const TAX_RATE = 0;
 export const FLAT_BAND = 0.0025;

@@ -3,6 +3,7 @@ import type {
   DialogueContext,
   DialogueLine,
   KeyMomentKind,
+  SettlementReport,
   TradingDay,
 } from "../game/types";
 
@@ -12,6 +13,19 @@ export type DayCatalog = {
 
 export type DialogueHook = {
   linesFor(context: DialogueContext): DialogueLine[];
+  playerOrder?(side: "buy" | "sell", price: number, shares?: number): DialogueLine;
+  memberOrder?(
+    memberId: string,
+    side: "buy" | "sell",
+    price: number,
+    shares?: number,
+  ): DialogueLine;
+  settlementScript?(args: {
+    groupName: string;
+    reports: SettlementReport[];
+    rng: () => number;
+  }): DialogueLine[];
+  innerThought?(pnl: number, rng: () => number): string;
 };
 
 export type CandleEffectPayload = {
@@ -24,12 +38,14 @@ export type CandleEffectPayload = {
 export type CandleEffectHook = {
   onCandle(payload: CandleEffectPayload): void;
   clear?(): void;
+  isActive?(now?: number): boolean;
 };
 
 export type ArtHook = {
   portraitFor(memberId: string): { label: string; hue: number };
   imageFor?(memberId: string): string | null;
   actionImageFor?(memberId: string, kind: KeyMomentKind): string | null;
+  displayNames?(): Record<string, string>;
 };
 
 export type GameHooks = {

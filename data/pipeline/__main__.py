@@ -30,6 +30,16 @@ from data.pipeline.segments import (
 )
 
 DEFAULT_SYMBOLS = ("AAPL", "MSFT", "NVDA", "TSLA", "AMZN", "META", "SPY", "QQQ")
+COMPANY_NAMES = {
+    "AAPL": "Apple",
+    "AMZN": "Amazon",
+    "META": "Meta",
+    "MSFT": "Microsoft",
+    "NVDA": "NVIDIA",
+    "QQQ": "Invesco QQQ",
+    "SPY": "SPDR S&P 500",
+    "TSLA": "Tesla",
+}
 
 
 def _parse_dates(raw: str) -> list[date]:
@@ -102,6 +112,7 @@ def cmd_fetch(args: argparse.Namespace) -> int:
                 {
                     "session_id": f"{symbol}-{session_date.isoformat()}",
                     "symbol": symbol,
+                    "company": COMPANY_NAMES.get(symbol, symbol),
                     "session_date": session_date.isoformat(),
                     "interval": "1m",
                     "timezone": "America/New_York",

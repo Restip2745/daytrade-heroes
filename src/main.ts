@@ -1,29 +1,32 @@
 import Phaser from "phaser";
 import "./style.css";
-import { CAST, callLabel } from "./game/group";
+import { CAST, applyDisplayNames, callLabel } from "./game/group";
 import {
   DEFAULT_GROUP_NAME,
+  DEFAULT_GROUP_NAMES,
   loadStoredGroupName,
   saveGroupName,
 } from "./game/groupName";
 import { SessionEngine } from "./game/session";
 import { segmentStats } from "./game/market";
-import type { Action, Guess, SessionSnapshot } from "./game/types";
+import { LOT_SIZE, MAX_SHARES, SHARE_STEP, type Action, type Guess, type SessionSnapshot } from "./game/types";
 import { loadArtHook } from "./integrations/castArt";
 import { createPlaceholderArt } from "./integrations/placeholderArt";
 import type { ArtHook } from "./integrations/contracts";
 import { createIexCatalog, IEX_ATTRIBUTION } from "./integrations/iexCatalog";
 import { pickRandomDay } from "./integrations/placeholderData";
 import { loadDialogueHook } from "./integrations/dialogueBank";
-import { createPlaceholderEffects } from "./integrations/placeholderEffects";
+import { createPresentationEffects } from "./integrations/candleEffects";
 import { createChartGame, type PlayScene } from "./scenes/PlayScene";
-import { money, pct, px, signed } from "./ui/format";
+import { instrumentLabel, maskSessionDate, money, moneyExact, pct, pctFromPnl, px, quotePx, quoteSize, shares, signed, signedExact } from "./ui/format";
 import { cutInEmotion } from "./game/emotion";
 import { escapeCutInHtml, wrapCutInLineBy } from "./game/cutInWrap";
+import { drawIndicatorPane, indicatorReadout, type IndicatorFlags } from "./ui/indicatorPane";
 
 const catalog = createIexCatalog();
-const effects = createPlaceholderEffects();
+const effects = createPresentationEffects();
 let art: ArtHook = createPlaceholderArt();
+const indicatorFlags: IndicatorFlags = { kd: false, rsi: false, macd: false };
 
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("missing #app");
@@ -31,10 +34,7 @@ if (!app) throw new Error("missing #app");
 app.innerHTML = `
   <div class="phone">
     <header class="topbar">
-      <div class="brand">
-        <strong>當沖群英</strong>
-        <span>Daytrade Heroes · 練習盤</span>
-      </div>
+      <div class="instrument hidden" id="instrument"></div>
       <div class="pill" id="phase-pill">大廳</div>
     </header>
     <section class="lobby" id="lobby">
@@ -59,7 +59,20 @@ app.innerHTML = `
     </section>
     <div id="play-ui" class="hidden">
       <div class="chart-wrap" id="chart"></div>
+      <div class="indicator-bar" id="indicator-bar">
+        <button type="button" data-indicator="kd" aria-pressed="false">KD</button>
+        <button type="button" data-indicator="rsi" aria-pressed="false">RSI</button>
+        <button type="button" data-indicator="macd" aria-pressed="false">MACD</button>
+      </div>
+      <section class="indicator-pane hidden" id="indicator-pane">
+        <canvas id="indicator-canvas"></canvas>
+        <div class="indicator-readout" id="indicator-readout"></div>
+      </section>
       <section class="stats" id="stats"></section>
+      <section class="panel" id="tape-panel">
+        <h2>成交</h2>
+        <div id="tape"></div>
+      </section>
       <section class="panel" id="reveal-panel">
         <h2>本段資料</h2>
         <div id="ohlc"></div>
@@ -71,8 +84,9 @@ app.innerHTML = `
       <section class="chat" id="chat"></section>
     </div>
     <section class="actions hidden" id="actions">
+      <div class="decision-slash" aria-hidden="true"></div>
       <div class="muted" id="action-hint">播放中，先看盤。</div>
-      <div class="action-block">
+      <div class="action-block" id="guess-block">
         <div class="action-label">預測方向</div>
         <div class="row" id="guess-row">
           <button class="up-btn" data-guess="up">看漲</button>
@@ -80,18 +94,30 @@ app.innerHTML = `
           <button class="down-btn" data-guess="down">看跌</button>
         </div>
       </div>
-      <div class="action-block">
+      <div class="action-block" id="action-block">
         <div class="action-label">操作</div>
+        <div class="qty-row" id="qty-row">
+          <button type="button" id="qty-minus" aria-label="減少股數">−</button>
+          <div class="qty-readout">
+            <b id="qty-value">10股</b>
+            <small id="qty-amount">$0.00</small>
+          </div>
+          <button type="button" id="qty-plus" aria-label="增加股數">+</button>
+        </div>
         <div class="row" id="action-row">
           <button class="wait" data-action="wait">等待</button>
-          <button class="buy" data-action="buy">買進</button>
-          <button class="sell" data-action="sell">賣出</button>
+          <button class="buy" data-action="buy"><span>買進</span><small>10股</small></button>
+          <button class="sell" data-action="sell"><span>賣出</span><small>10股</small></button>
         </div>
       </div>
+      <button class="think-chat hidden" id="see-chat-btn" type="button">看看大家的想法</button>
       <button class="primary hidden" id="continue-btn">看完資料，準備決策</button>
+      <button class="primary hidden" id="day-end-btn">看完平倉，進入結算</button>
       <div class="notice" id="notice"></div>
     </section>
+    <button class="think-again hidden" id="think-again-btn" type="button">讓我想想</button>
     <section class="result hidden" id="result"></section>
+    <div id="thought-screen" class="thought-screen hidden" aria-live="polite"></div>
     <div id="moment-stage" class="moment-stage hidden" aria-live="polite"></div>
     <div id="candle-window" class="candle-window hidden" aria-hidden="true"></div>
   </div>
@@ -101,9 +127,16 @@ const lobby = $("#lobby");
 const playUi = $("#play-ui");
 const actionsEl = $("#actions");
 const resultEl = $("#result");
+const thoughtEl = $("#thought-screen");
 const chartEl = $("#chart");
+const indicatorBar = $("#indicator-bar");
+const indicatorPane = $("#indicator-pane");
+const indicatorCanvas = $("#indicator-canvas") as HTMLCanvasElement;
+const indicatorReadoutEl = $("#indicator-readout");
 const phasePill = $("#phase-pill");
+const instrumentEl = $("#instrument");
 const statsEl = $("#stats");
+const tapeEl = $("#tape");
 const ohlcEl = $("#ohlc");
 const phoneNode = document.querySelector<HTMLElement>(".phone");
 if (!phoneNode) throw new Error("missing .phone");
@@ -117,6 +150,12 @@ const lobbyNoticeEl = $("#lobby-notice");
 const lobbyChatEl = $("#lobby-chat");
 const hintEl = $("#action-hint");
 const continueBtn = $("#continue-btn") as HTMLButtonElement;
+const dayEndBtn = $("#day-end-btn") as HTMLButtonElement;
+const qtyMinus = $("#qty-minus") as HTMLButtonElement;
+const qtyPlus = $("#qty-plus") as HTMLButtonElement;
+const qtyValue = $("#qty-value");
+const qtyAmount = $("#qty-amount");
+const qtyRow = $("#qty-row");
 const startBtn = $("#start-btn") as HTMLButtonElement;
 const joinBtn = $("#join-btn") as HTMLButtonElement;
 const nameBtn = $("#name-btn") as HTMLButtonElement;
@@ -126,11 +165,18 @@ const namePanel = $("#name-panel");
 const joinPanel = $("#join-panel");
 const guessRow = $("#guess-row");
 const actionRow = $("#action-row");
+const guessBlock = $("#guess-block");
+const actionBlock = $("#action-block");
+const seeChatBtn = $("#see-chat-btn") as HTMLButtonElement;
+const thinkAgainBtn = $("#think-again-btn") as HTMLButtonElement;
 
 let chart: { game: Phaser.Game; scene: PlayScene } | null = null;
 let renaming = false;
 let hesitationTimer: ReturnType<typeof setTimeout> | null = null;
 let engine: SessionEngine;
+let decisionView: "decide" | "chat" = "decide";
+let lastPhase: SessionSnapshot["phase"] | null = null;
+let orderQty = LOT_SIZE;
 
 function $(selector: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selector);
@@ -148,8 +194,9 @@ function portrait(id: string): string {
 }
 
 function renderNameDefaults(): void {
-  $("#name-defaults").innerHTML =
-    `<button type="button" class="chip" data-default-name="${DEFAULT_GROUP_NAME}">${DEFAULT_GROUP_NAME}</button>`;
+  $("#name-defaults").innerHTML = DEFAULT_GROUP_NAMES.map(
+    (name) => `<button type="button" class="chip" data-default-name="${name}">${name}</button>`,
+  ).join("");
 }
 
 function renderLobby(snapshot: SessionSnapshot): void {
@@ -183,6 +230,19 @@ function renderLobby(snapshot: SessionSnapshot): void {
 function ensureChart(): void {
   if (chart) return;
   chart = createChartGame(chartEl, effects);
+  let fx = chartEl.querySelector<HTMLCanvasElement>("canvas.chart-fx");
+  if (!fx) {
+    fx = document.createElement("canvas");
+    fx.className = "chart-fx";
+    chartEl.appendChild(fx);
+  }
+  chart.scene.setFxCanvas(fx);
+}
+
+function resetChart(): void {
+  chart?.game.destroy(true);
+  chart = null;
+  chartEl.replaceChildren();
 }
 
 function currentSegmentCandles(snapshot: SessionSnapshot) {
@@ -193,15 +253,76 @@ function currentSegmentCandles(snapshot: SessionSnapshot) {
   return snapshot.revealed.slice(prior);
 }
 
+function liveCandle(snapshot: SessionSnapshot): SessionSnapshot["playingCandle"] {
+  return snapshot.playingCandle ?? snapshot.revealed[snapshot.revealed.length - 1] ?? null;
+}
+
+function sessionVolume(snapshot: SessionSnapshot): number {
+  return snapshot.revealed.reduce((sum, candle) => sum + candle.v, 0);
+}
+
+function renderIndicators(snapshot: SessionSnapshot): void {
+  const anyOn = indicatorFlags.kd || indicatorFlags.rsi || indicatorFlags.macd;
+  phoneEl.classList.toggle("indicator-on", anyOn);
+  indicatorPane.classList.toggle("hidden", !anyOn);
+  indicatorBar.querySelectorAll("button").forEach((button) => {
+    const key = button.getAttribute("data-indicator") as keyof IndicatorFlags | null;
+    const on = Boolean(key && indicatorFlags[key]);
+    button.classList.toggle("on", on);
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  chartEl.dataset.indicators = (["kd", "rsi", "macd"] as const)
+    .filter((key) => indicatorFlags[key])
+    .join(",");
+  if (!anyOn) {
+    indicatorReadoutEl.textContent = "";
+    return;
+  }
+  indicatorReadoutEl.textContent = indicatorReadout(snapshot.revealed, indicatorFlags);
+  drawIndicatorPane(
+    indicatorCanvas,
+    snapshot.revealed,
+    indicatorFlags,
+    snapshot.phase === "decision",
+  );
+}
+
 function renderStats(snapshot: SessionSnapshot): void {
   const pos =
     snapshot.position > 0 ? "多單" : snapshot.position < 0 ? "空單" : "空手";
   const pnlClass = snapshot.unrealized > 0 ? "up" : snapshot.unrealized < 0 ? "down" : "";
+  const posQty = snapshot.position === 0 ? pos : `${pos} ${Math.abs(snapshot.position)}股`;
   statsEl.innerHTML = `
     <div class="stat"><span class="muted">最新</span><b>${px(snapshot.lastPrice)}</b></div>
     <div class="stat"><span class="muted">權益</span><b>${money(snapshot.equity)}</b></div>
-    <div class="stat"><span class="muted">${pos}</span><b class="${pnlClass}">${signed(snapshot.unrealized)}</b></div>
+    <div class="stat stat-focus"><span>持倉 · ${posQty}</span><b class="${pnlClass}">${signed(snapshot.unrealized)}</b></div>
     <div class="stat"><span class="muted">現金</span><b>${money(snapshot.cash)}</b></div>
+  `;
+}
+
+function renderTape(snapshot: SessionSnapshot): void {
+  const candle = liveCandle(snapshot);
+  if (!candle) {
+    tapeEl.className = "muted";
+    tapeEl.textContent = "開盤後顯示這一根的時間、開高低收、成交量與最佳買賣價。";
+    return;
+  }
+  const changePct = candle.o === 0 ? 0 : (candle.c - candle.o) / candle.o;
+  const cls = changePct > 0 ? "up" : changePct < 0 ? "down" : "";
+  tapeEl.className = "tape";
+  tapeEl.innerHTML = `
+    <div>時間<br><b>${candle.t}</b></div>
+    <div>開<br><b>${px(candle.o)}</b></div>
+    <div>高<br><b>${px(candle.h)}</b></div>
+    <div>低<br><b>${px(candle.l)}</b></div>
+    <div>收<br><b class="${cls}">${px(candle.c)}</b></div>
+    <div>量<br><b>${shares(candle.v)}</b></div>
+    <div>筆數<br><b>${quoteSize(candle.tradeCount)}</b></div>
+    <div>累計量<br><b>${shares(sessionVolume(snapshot))}</b></div>
+    <div class="quote-bid">買價<br><b>${quotePx(candle.bid)}</b></div>
+    <div class="quote-ask">賣價<br><b>${quotePx(candle.ask)}</b></div>
+    <div class="quote-bid">買量<br><b>${quoteSize(candle.bidSize)}</b></div>
+    <div class="quote-ask">賣量<br><b>${quoteSize(candle.askSize)}</b></div>
   `;
 }
 
@@ -211,6 +332,9 @@ const PHASE_LABEL: Record<SessionSnapshot["phase"], string> = {
   reveal: "揭示",
   decision: "決策",
   day_end: "收盤",
+  settlement: "結算",
+  ranking: "排名",
+  thought: "心聲",
   result: "結算",
 };
 
@@ -230,6 +354,7 @@ function renderReveal(snapshot: SessionSnapshot): void {
     <div>低<br><b>${px(stats.l)}</b></div>
     <div>收<br><b>${px(stats.c)}</b></div>
     <div>幅<br><b class="${cls}">${pct(stats.changePct)}</b></div>
+    <div>量<br><b>${shares(stats.v)}</b></div>
   `;
 }
 
@@ -412,13 +537,20 @@ function renderMoment(snapshot: SessionSnapshot): void {
 }
 
 function renderChat(snapshot: SessionSnapshot): void {
-  chatEl.innerHTML = snapshot.comments
-    .slice(-2)
+  const closeLines =
+    snapshot.phase === "day_end"
+      ? snapshot.comments.filter((line) => line.text.includes("收盤強制平倉"))
+      : [];
+  const chatLimit =
+    snapshot.phase === "decision" || snapshot.phase === "reveal" ? 2 : 3;
+  const lines = closeLines.length ? closeLines : snapshot.comments.slice(-chatLimit);
+  chatEl.innerHTML = lines
     .map(
       (line) =>
         `<div class="line">${portrait(line.speakerId)}<div><b>${line.speakerName}</b> ${line.text}</div></div>`,
     )
     .join("");
+  if (snapshot.phase === "day_end") chatEl.scrollTop = chatEl.scrollHeight;
 }
 
 function setDecisionEnabled(snapshot: SessionSnapshot): void {
@@ -428,8 +560,8 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
     !!snapshot.day &&
     snapshot.segmentIndex >= snapshot.day.segments.length - 1;
 
-  guessRow.classList.remove("hidden");
-  actionRow.classList.remove("hidden");
+  guessBlock.classList.toggle("hidden", !deciding);
+  actionBlock.classList.toggle("hidden", !deciding);
   guessRow.querySelectorAll("button").forEach((button) => {
     const guess = button.getAttribute("data-guess") as Guess;
     button.toggleAttribute("disabled", !deciding);
@@ -441,33 +573,135 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
 
   continueBtn.classList.toggle("hidden", !revealing);
   continueBtn.textContent = last ? "看完資料，進入收盤" : "看完資料，準備決策";
+  dayEndBtn.classList.toggle("hidden", snapshot.phase !== "day_end");
+  seeChatBtn.classList.toggle("hidden", !deciding);
+  qtyRow.classList.toggle("hidden", !deciding);
 
-  if (snapshot.phase === "playback") hintEl.textContent = "播放中，先看盤。";
-  else if (snapshot.phase === "reveal") hintEl.textContent = "資料已攤開，確認後再決定。";
+  const amount = moneyExact(orderQty * snapshot.lastPrice);
+  qtyValue.textContent = `${orderQty}股`;
+  qtyAmount.textContent = amount;
+  qtyMinus.toggleAttribute("disabled", !deciding || orderQty <= SHARE_STEP);
+  qtyPlus.toggleAttribute("disabled", !deciding || orderQty >= MAX_SHARES);
+  const buyBtn = actionRow.querySelector<HTMLButtonElement>('[data-action="buy"]');
+  const sellBtn = actionRow.querySelector<HTMLButtonElement>('[data-action="sell"]');
+  if (buyBtn) {
+    buyBtn.innerHTML = `<span>買進</span><small>${orderQty}股 · ${amount}</small>`;
+  }
+  if (sellBtn) {
+    sellBtn.innerHTML = `<span>賣出</span><small>${orderQty}股 · ${amount}</small>`;
+  }
+
+  if (snapshot.phase === "reveal") hintEl.textContent = "資料已攤開，確認後再決定。";
   else if (snapshot.phase === "decision") {
     hintEl.textContent = snapshot.pendingGuess
       ? "已選預測，請選擇等待、買進或賣出。"
       : "先猜下一段方向。";
+  } else if (snapshot.phase === "day_end") {
+    hintEl.textContent = snapshot.notice ?? "收盤了。先看群組裡的平倉單。";
   } else hintEl.textContent = "";
+  hintEl.classList.toggle(
+    "hidden",
+    snapshot.phase !== "reveal" && snapshot.phase !== "decision" && snapshot.phase !== "day_end",
+  );
 }
 
-function renderResult(snapshot: SessionSnapshot): void {
+function resultSource(snapshot: SessionSnapshot): string {
+  const result = snapshot.result;
+  if (!result) return "";
+  return result.source === "placeholder"
+    ? "示範合成盤（非正式歷史資料）"
+    : `IEX 歷史重播 · ${playInstrument(snapshot)}。${IEX_ATTRIBUTION.replace(/\.$/, "")}`;
+}
+
+function renderSettlement(snapshot: SessionSnapshot): void {
   const result = snapshot.result;
   if (!result) return;
-  const source =
-    result.source === "placeholder"
-      ? "示範合成盤（非正式歷史資料）"
-      : `IEX 歷史重播 · ${snapshot.day?.symbol ?? "美股"}。${IEX_ATTRIBUTION}`;
   resultEl.innerHTML = `
-    <h1>${snapshot.groupName} · 收盤結算 · ${result.grade}</h1>
-    <p>總分 <b>${result.score}</b></p>
-    <p>損益 <b class="${result.pnl >= 0 ? "up" : "down"}">${signed(result.pnl)}</b>（${pct(result.returnPct)}）</p>
+    <h1>${snapshot.groupName} · ${playInstrument(snapshot)} · 收盤結算 · ${result.grade}</h1>
+    <p>總分 <b>${result.score}</b>　損益 <b class="${result.pnl >= 0 ? "up" : "down"}">${signedExact(result.pnl)}</b>（${pctFromPnl(result.pnl, result.startCash)}）</p>
     <p>預測命中 ${result.guessHits} / ${result.guessTotal}　紀律 ${result.discipline}</p>
-    <p class="muted">${source}。收盤後持倉已依規則處理。本結果僅供練習。</p>
-    <button class="primary" id="again-btn">再來一局</button>
+    <div class="settlement-log" id="settlement-log">
+      ${snapshot.settlementLines
+        .map(
+          (line) =>
+            `<div class="line">${portrait(line.speakerId)}<div><b>${line.speakerName}</b> ${line.text}</div></div>`,
+        )
+        .join("")}
+    </div>
+    <p class="muted">${resultSource(snapshot)}。收盤後持倉已依規則處理。本結果僅供練習。</p>
+    <button class="primary" id="ranking-btn">看群組排名</button>
   `;
-  $("#again-btn").addEventListener("click", () => {
-    engine.resetToLobby();
+  $("#ranking-btn").addEventListener("click", () => {
+    engine.continueFromSettlement();
+  });
+  fitSettlementLog();
+}
+
+function fitSettlementLog(): void {
+  const log = document.querySelector<HTMLElement>("#settlement-log");
+  if (!log) return;
+  log.style.maxHeight = "";
+  const lines = [...log.querySelectorAll<HTMLElement>(".line")];
+  if (!lines.length) return;
+  const logBox = log.getBoundingClientRect();
+  let lastFullBottom = logBox.top;
+  for (const line of lines) {
+    const box = line.getBoundingClientRect();
+    if (box.bottom <= logBox.bottom + 0.5) {
+      lastFullBottom = box.bottom;
+      continue;
+    }
+    break;
+  }
+  const fitted = Math.max(0, lastFullBottom - logBox.top);
+  if (fitted > 0 && fitted < log.clientHeight - 0.5) {
+    log.style.maxHeight = `${fitted}px`;
+  }
+}
+
+function renderRanking(snapshot: SessionSnapshot): void {
+  const result = snapshot.result;
+  if (!result) return;
+  resultEl.innerHTML = `
+    <h1>${snapshot.groupName} · ${playInstrument(snapshot)} · 群組排名</h1>
+    <p class="muted">依今日損益排列。這是練習紀錄，不是下單建議。</p>
+    <table class="board" id="ranking-board">
+      ${result.board
+        .map(
+          (row, index) => `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${row.name}</td>
+          <td class="${row.pnl >= 0 ? "up" : "down"}">${signedExact(row.pnl)}</td>
+        </tr>`,
+        )
+        .join("")}
+    </table>
+    <button class="primary" id="thought-btn">繼續</button>
+  `;
+  $("#thought-btn").addEventListener("click", () => {
+    engine.continueFromRanking();
+  });
+}
+
+function renderThought(snapshot: SessionSnapshot): void {
+  thoughtEl.innerHTML = `
+    <p class="thought-line" id="thought-line">${snapshot.innerThought ?? ""}</p>
+    <button class="primary" id="next-day-btn">下一天</button>
+  `;
+  $("#next-day-btn").addEventListener("click", () => {
+    void startNextDay();
+  });
+}
+
+async function startNextDay(): Promise<void> {
+  const days = await catalog.listDays();
+  const currentId = engine.snapshot().day?.id;
+  const pool = days.filter((day) => day.id !== currentId);
+  resetChart();
+  engine.startDay(pickRandomDay(pool.length ? pool : days));
+  requestAnimationFrame(() => {
+    chart?.scene.relayout();
   });
 }
 
@@ -480,31 +714,91 @@ function armHesitation(snapshot: SessionSnapshot): void {
   hesitationTimer = setTimeout(() => engine.noteHesitation(), 8000);
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function playInstrument(snapshot: SessionSnapshot): string {
+  if (!snapshot.day) return "美股";
+  return instrumentLabel(snapshot.day.symbol, snapshot.day.companyName) || snapshot.day.symbol;
+}
+
+function renderInstrument(snapshot: SessionSnapshot): void {
+  const inPlay = snapshot.phase !== "lobby" && Boolean(snapshot.day);
+  instrumentEl.classList.toggle("hidden", !inPlay);
+  if (!inPlay || !snapshot.day) {
+    instrumentEl.replaceChildren();
+    return;
+  }
+  const company = snapshot.day.companyName?.trim();
+  const maskedDate = maskSessionDate(snapshot.day.sessionDate);
+  instrumentEl.innerHTML = `
+    <strong>${escapeHtml(snapshot.day.symbol)}</strong>
+    ${company ? `<span>${escapeHtml(company)}</span>` : ""}
+    ${maskedDate ? `<span>${escapeHtml(maskedDate)}</span>` : ""}
+  `;
+}
+
 function render(snapshot: SessionSnapshot): void {
   const title = snapshot.groupName || "尚未命名";
-  const symbol = snapshot.day?.symbol ? ` · ${snapshot.day.symbol}` : "";
-  phasePill.textContent = `${title}${symbol} · ${PHASE_LABEL[snapshot.phase]}`;
+  phasePill.textContent = `${title} · ${PHASE_LABEL[snapshot.phase]}`;
+  renderInstrument(snapshot);
+
+  if (snapshot.phase === "decision" && lastPhase !== "decision") decisionView = "decide";
+  if (snapshot.phase !== "decision") decisionView = "decide";
+  lastPhase = snapshot.phase;
 
   const inLobby = snapshot.phase === "lobby";
-  const inResult = snapshot.phase === "result";
+  const inSettlement = snapshot.phase === "settlement" || snapshot.phase === "result";
+  const inRanking = snapshot.phase === "ranking";
+  const inThought = snapshot.phase === "thought";
+  const inClose = inSettlement || inRanking || inThought;
   lobby.classList.toggle("hidden", !inLobby);
-  playUi.classList.toggle("hidden", inLobby || inResult);
-  actionsEl.classList.toggle("hidden", inLobby || inResult);
-  resultEl.classList.toggle("hidden", !inResult);
+  playUi.classList.toggle("hidden", inLobby || inClose);
+  const waitingForPlayer =
+    snapshot.phase === "reveal" || snapshot.phase === "decision" || snapshot.phase === "day_end";
+  const deciding = snapshot.phase === "decision";
+  const viewingChat = deciding && decisionView === "chat";
+  actionsEl.classList.toggle("hidden", inLobby || inClose || !waitingForPlayer || viewingChat);
+  thinkAgainBtn.classList.toggle("hidden", !viewingChat);
+  resultEl.classList.toggle("hidden", !(inSettlement || inRanking));
+  resultEl.classList.toggle("settlement-live", inSettlement);
+  thoughtEl.classList.toggle("hidden", !inThought);
+  phoneEl.classList.toggle("thought-live", inThought);
+  phoneEl.classList.toggle("decision-live", waitingForPlayer);
+  phoneEl.classList.toggle("decision-anime", deciding);
+  phoneEl.classList.toggle("decision-chat", viewingChat);
+  phoneEl.classList.toggle("day-end-live", snapshot.phase === "day_end");
 
   if (inLobby) {
     renderLobby(snapshot);
     return;
   }
-  if (inResult) {
-    renderResult(snapshot);
+  if (inSettlement) {
+    renderSettlement(snapshot);
+    return;
+  }
+  if (inRanking) {
+    renderRanking(snapshot);
+    return;
+  }
+  if (inThought) {
+    renderThought(snapshot);
     return;
   }
 
   ensureChart();
+  chart?.scene.relayout();
   chart?.scene.applySnapshot(snapshot);
+  chartEl.dataset.forecast = snapshot.forecast?.guess ?? "";
   renderMoment(snapshot);
+  renderIndicators(snapshot);
   renderStats(snapshot);
+  renderTape(snapshot);
   renderReveal(snapshot);
   renderCalls(snapshot);
   renderChat(snapshot);
@@ -529,14 +823,22 @@ async function boot(): Promise<void> {
     lock?: (orientation: string) => Promise<void>;
   };
   void orientation.lock?.("portrait").catch(() => undefined);
-  art = await loadArtHook();
-  preloadActionArt();
-  const dialogue = await loadDialogueHook();
-  engine = new SessionEngine({
-    dialogue,
-    candleMs: 280,
-    groupName: loadStoredGroupName(),
-  });
+  try {
+    art = await loadArtHook();
+    const displayNames = art.displayNames?.() ?? {};
+    applyDisplayNames(displayNames);
+    preloadActionArt();
+    const dialogue = await loadDialogueHook(Math.random, displayNames);
+    engine = new SessionEngine({
+      dialogue,
+      candleMs: 280,
+      groupName: loadStoredGroupName(),
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "素材載入失敗";
+    lobbyNoticeEl.textContent = message;
+    throw error;
+  }
 
   renderNameDefaults();
   nameInput.value = engine.snapshot().groupName || DEFAULT_GROUP_NAME;
@@ -569,12 +871,42 @@ async function boot(): Promise<void> {
     try {
       const days = await catalog.listDays();
       engine.startDay(pickRandomDay(days));
+    } catch (error) {
+      noticeEl.textContent = error instanceof Error ? error.message : "行情載入失敗";
     } finally {
       startBtn.disabled = false;
     }
   });
 
   continueBtn.addEventListener("click", () => engine.continueFromReveal());
+  dayEndBtn.addEventListener("click", () => engine.continueFromDayEnd());
+
+  qtyMinus.addEventListener("click", () => {
+    orderQty = Math.max(SHARE_STEP, orderQty - SHARE_STEP);
+    render(engine.snapshot());
+  });
+  qtyPlus.addEventListener("click", () => {
+    orderQty = Math.min(MAX_SHARES, orderQty + SHARE_STEP);
+    render(engine.snapshot());
+  });
+
+  seeChatBtn.addEventListener("click", () => {
+    decisionView = "chat";
+    render(engine.snapshot());
+  });
+
+  thinkAgainBtn.addEventListener("click", () => {
+    decisionView = "decide";
+    render(engine.snapshot());
+  });
+
+  indicatorBar.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement).closest("button");
+    const key = button?.getAttribute("data-indicator") as keyof IndicatorFlags | null;
+    if (!key || !(key in indicatorFlags)) return;
+    indicatorFlags[key] = !indicatorFlags[key];
+    render(engine.snapshot());
+  });
 
   guessRow.addEventListener("click", (event) => {
     const button = (event.target as HTMLElement).closest("button");
@@ -585,7 +917,7 @@ async function boot(): Promise<void> {
   actionRow.addEventListener("click", (event) => {
     const button = (event.target as HTMLElement).closest("button");
     const action = button?.getAttribute("data-action") as Action | null;
-    if (action) engine.choose(action);
+    if (action) engine.choose(action, orderQty);
   });
 
   engine.subscribe(render);

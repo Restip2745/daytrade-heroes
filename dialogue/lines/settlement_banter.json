@@ -1,0 +1,41 @@
+{
+  "situation": "settlement_banter",
+  "label": "收盤互虧",
+  "lines": {
+    "open": [
+      { "id": "guan.settlement_banter.open.01", "text": "{groupName} 收盤了。先把結果報完，再互相吐槽。", "tags": ["group_name"] }
+    ],
+    "kai": [
+      { "id": "kai.settlement_banter.01", "text": "老周你今天又在等，等到收盤才肯講話。", "to": "zhou" },
+      { "id": "kai.settlement_banter.02", "text": "阿哲你報完了沒？報完再笑我追價。", "to": "zhe" }
+    ],
+    "lin": [
+      { "id": "lin.settlement_banter.01", "text": "阿凱，賺賠先放下。明天還是先講停損。", "to": "kai" },
+      { "id": "lin.settlement_banter.02", "text": "娜娜，手氣可以聊，結果不能用感覺代替。", "to": "nana" }
+    ],
+    "yu": [
+      { "id": "yu.settlement_banter.01", "text": "大家都報了，我比較沒那麼怕自己講錯。", "to": "guan" },
+      { "id": "yu.settlement_banter.02", "text": "林姐，虧的那天也可以只報數字嗎？", "to": "lin" }
+    ],
+    "zhou": [
+      { "id": "zhou.settlement_banter.01", "text": "阿凱，收盤了就先坐著。明天開盤再衝。", "to": "kai" },
+      { "id": "zhou.settlement_banter.02", "text": "小雨，報完就好。不用再問一次自己有沒有資格。", "to": "yu" }
+    ],
+    "mei": [
+      { "id": "mei.settlement_banter.01", "text": "數字都在。情緒可以晚點再處理。", "to": "kai" },
+      { "id": "mei.settlement_banter.02", "text": "娜娜的結果跟運氣無關，跟成交價有關。", "to": "nana" }
+    ],
+    "zhe": [
+      { "id": "zhe.settlement_banter.01", "text": "今天誰喊得最大聲，不代表誰的結果最好看。", "to": "kai" },
+      { "id": "zhe.settlement_banter.02", "text": "美琪，妳報得很乾淨。我這種人聽了反而心虛。", "to": "mei" }
+    ],
+    "nana": [
+      { "id": "nana.settlement_banter.01", "text": "我明天想換幸運色。結果我已經報了，可以許願了吧？", "to": "lin" },
+      { "id": "nana.settlement_banter.02", "text": "阿哲你今天有沒有偷偷覺得自己很準？", "to": "zhe" }
+    ],
+    "guan": [
+      { "id": "guan.settlement_banter.01", "text": "吐槽可以，催單不行。{groupName} 明天照樣先看再決定。", "tags": ["group_name"] },
+      { "id": "guan.settlement_banter.02", "text": "結果都在桌上了。玩笑開完，就把今天放下。", "to": "kai" }
+    ]
+  }
+}
