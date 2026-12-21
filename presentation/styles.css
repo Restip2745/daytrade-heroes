@@ -1,3 +1,45 @@
+@font-face {
+  font-family: "Cutin Shout";
+  src: url("./fonts/noto-sans-tc.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cutin Tease";
+  src: url("./fonts/huninn-cutin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cutin Panic";
+  src: url("./fonts/chocolate-classical-sans-cutin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cutin Hesitation";
+  src: url("./fonts/lxgw-wenkai-tc-cutin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cutin Calm";
+  src: url("./fonts/noto-serif-tc-cutin.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cutin Fallback";
+  src: url("./fonts/noto-sans-tc.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --bg: #0c0912;
@@ -91,7 +133,7 @@ body {
 #chart {
   display: block;
   width: 100%;
-  height: 500px;
+  height: 580px;
   background: #120e1a;
 }
 

@@ -10,7 +10,14 @@ python3 -m http.server 4173
 
 然後打開 `http://127.0.0.1:4173/presentation/`。
 
-若倉庫根目錄已有 `art/portraits/`，關鍵時刻會載入阿凱、林姐、小雨、老周、美琪、阿哲、娜娜、館長的肖像與 tease／panic 反應圖。沒有這些檔時，切入仍會出現，只是改用簡易剪影。
+原型預期這些美術檔在倉庫根目錄，但本 PR 不提交美術分支：
+
+- `art/cutins/<id>-<reaction>.png`，`<id>` 為 `kai`、`lin`、`yu`、`zhou`、`mei`、`zhe`、`nana`、`guan`，`<reaction>` 為 `shout`、`tease`、`panic`、`luck`
+- 切入畫布與最新 K 棒安全區對齊 `art/manifest.json`：540×960，安全區 x=400、y=0、width=140、height=520
+
+沒有這些切入圖時，會退回 `art/portraits/<id>.png`，再不然用簡易剪影。
+
+切入台詞的字型與授權見 [`fonts/README.md`](./fonts/README.md)。
 
 分析與對白測試：
 

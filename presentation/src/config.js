@@ -25,10 +25,11 @@ export const ANALYSIS = {
 
 export const CAMERA = {
   restZoom: 1,
-  zoomIn: 1.16,
+  zoomIn: 1.38,
   zoomOut: 0.84,
   shakePx: 6,
   shakeMs: 240,
+  livePulse: 0.03,
 };
 
 export const COLORS = {

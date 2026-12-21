@@ -192,8 +192,14 @@ export function drawChart(ctx, canvas, state) {
 
   const plotCx = layout.pad.left + layout.plotW / 2;
   const plotCy = layout.pad.top + layout.plotH / 2;
-  const focusX = camera.zoom > 1.01 ? layout.xOf(bars.length - 1) : plotCx;
-  const focusY = plotCy;
+  const latestIndex = highlightIndex >= 0 ? highlightIndex : bars.length - 1;
+  const latestBar = bars[latestIndex];
+  const candleFocusY = latestBar
+    ? (layout.yOf(latestBar.h) + layout.yOf(latestBar.l)) / 2
+    : plotCy;
+  const liveFocus = camera.locked || camera.zoom > 1.01;
+  const focusX = liveFocus ? layout.xOf(latestIndex) : plotCx;
+  const focusY = liveFocus ? candleFocusY : plotCy;
 
   ctx.save();
   ctx.beginPath();
@@ -222,8 +228,6 @@ export function drawChart(ctx, canvas, state) {
   ctx.restore();
   if (analysis) drawLevels(ctx, layout, analysis.levels.all);
 
-  const latestIndex = highlightIndex >= 0 ? highlightIndex : bars.length - 1;
-  const latestBar = bars[latestIndex];
   const latestCandle = latestBar
     ? candleScreenRect(layout, latestBar, latestIndex, camera, focusX, focusY)
     : null;

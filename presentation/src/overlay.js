@@ -1,4 +1,16 @@
-import { portraitCandidates, poseForSituation } from "./dialogue.js";
+import { cutinCandidates, cutinReactionForLine } from "./dialogue.js";
+import {
+  cutinFontStack,
+  emotionForLine,
+  loadCutinFonts,
+  speechStyleForLine,
+} from "./speech-style.js";
+
+/** Matches art/manifest.json cutin layout on PR #4. */
+export const CUTIN_LAYOUT = {
+  canvas: { width: 540, height: 960 },
+  safeRegion: { x: 400, y: 0, width: 140, height: 520 },
+};
 
 const imageCache = new Map();
 
@@ -14,13 +26,27 @@ function loadImage(src) {
   return pending;
 }
 
-async function loadCastArt(speakerId, pose) {
-  for (const src of portraitCandidates(speakerId, pose)) {
+async function loadCastArt(line) {
+  const reaction = cutinReactionForLine({ ...line, emotion: emotionForLine(line) });
+  for (const src of cutinCandidates(line.speakerId, reaction)) {
     const image = await loadImage(src);
     if (image) return image;
   }
   return null;
 }
+
+function drawJitteredRow(ctx, row, x, y, amount, now) {
+  let cursor = x;
+  [...row].forEach((char, index) => {
+    const dx = Math.sin(now / 70 + index * 1.7) * amount;
+    const dy = Math.cos(now / 90 + index * 1.3) * amount * 0.7;
+    ctx.strokeText(char, cursor + dx, y + dy);
+    ctx.fillText(char, cursor + dx, y + dy);
+    cursor += ctx.measureText(char).width;
+  });
+}
+
+const NO_LINE_START = new Set([..."，。！？、；：,.!?;:）)」』"]);
 
 function wrapText(ctx, text, maxWidth) {
   const chars = [...String(text ?? "")];
@@ -28,7 +54,7 @@ function wrapText(ctx, text, maxWidth) {
   let current = "";
   for (const char of chars) {
     const next = current + char;
-    if (current && ctx.measureText(next).width > maxWidth) {
+    if (current && ctx.measureText(next).width > maxWidth && !NO_LINE_START.has(char)) {
       lines.push(current);
       current = char;
     } else {
@@ -39,25 +65,56 @@ function wrapText(ctx, text, maxWidth) {
   return lines;
 }
 
-function drawFallbackCast(ctx, line, x, y, w, h) {
+function drawSpeechPlate(ctx, x, y, width, height) {
   ctx.save();
-  ctx.translate(x + w * 0.5, y + h * 0.42);
-  ctx.fillStyle = line.accent || "#e8b86d";
+  ctx.fillStyle = "rgba(8, 6, 14, 0.72)";
   ctx.beginPath();
-  ctx.ellipse(0, h * 0.28, w * 0.28, h * 0.22, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#f3d2b8";
-  ctx.beginPath();
-  ctx.arc(0, -h * 0.08, Math.min(w, h) * 0.16, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = line.hair || "#1b1b22";
-  ctx.beginPath();
-  ctx.ellipse(0, -h * 0.16, Math.min(w, h) * 0.17, Math.min(w, h) * 0.12, 0, Math.PI, Math.PI * 2);
+  const radius = 10;
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + width, y, x + width, y + height, radius);
+  ctx.arcTo(x + width, y + height, x, y + height, radius);
+  ctx.arcTo(x, y + height, x, y, radius);
+  ctx.arcTo(x, y, x + width, y, radius);
+  ctx.closePath();
   ctx.fill();
   ctx.restore();
 }
 
-function punchHole(ctx, hole, width, height) {
+function drawFallbackCast(ctx, line, width, height) {
+  const x = width * 0.28;
+  const y = height * 0.62;
+  ctx.save();
+  ctx.fillStyle = line.accent || "#e8b86d";
+  ctx.beginPath();
+  ctx.ellipse(x, y + 70, 78, 54, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#f3d2b8";
+  ctx.beginPath();
+  ctx.arc(x, y, 46, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = line.hair || "#1b1b22";
+  ctx.beginPath();
+  ctx.ellipse(x, y - 28, 48, 30, 0, Math.PI, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function placeCutin(width, height) {
+  const scale = (width / CUTIN_LAYOUT.canvas.width) * 1.04;
+  const artW = CUTIN_LAYOUT.canvas.width * scale;
+  const artH = CUTIN_LAYOUT.canvas.height * scale;
+  const drop = height * 0.18;
+  return {
+    scale,
+    artX: Math.min(0, width - artW),
+    artY: height - artH + drop,
+    artW,
+    artH,
+    safeX: CUTIN_LAYOUT.safeRegion.x * scale,
+  };
+}
+
+function uncoverLiveCandle(ctx, hole, width, height) {
   if (!hole) return;
   const x = Math.max(0, hole.x);
   const y = Math.max(0, hole.y);
@@ -86,7 +143,17 @@ export function createDialogueOverlay(root) {
     art: null,
     artKey: "",
     shownAt: 0,
+    fontsReady: false,
   };
+
+  loadCutinFonts()
+    .then(() => {
+      state.fontsReady = true;
+      if (state.line) paint(state.line, state.hole);
+    })
+    .catch(() => {
+      state.fontsReady = false;
+    });
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -111,12 +178,12 @@ export function createDialogueOverlay(root) {
   }
 
   async function ensureArt(line) {
-    const pose = poseForSituation(line.situation || line.moment?.kind);
-    const key = `${line.speakerId}:${pose}`;
+    const reaction = cutinReactionForLine({ ...line, emotion: emotionForLine(line) });
+    const key = `${line.speakerId}:${reaction}`;
     if (state.artKey === key) return;
     state.artKey = key;
     state.art = null;
-    state.art = await loadCastArt(line.speakerId, pose);
+    state.art = await loadCastArt(line);
     if (state.line) paint(state.line, state.hole);
   }
 
@@ -140,45 +207,35 @@ export function createDialogueOverlay(root) {
     ctx.clearRect(0, 0, width, height);
 
     const elapsed = Math.min(1, (now - state.shownAt) / 180);
-    const slide = (1 - elapsed) * 36;
-
-    ctx.fillStyle = "#08060e";
-    ctx.fillRect(0, 0, width, height);
+    const slide = (1 - elapsed) * 28;
+    const placed = placeCutin(width, height);
 
     ctx.save();
-    ctx.globalAlpha = 0.18;
-    ctx.strokeStyle = line.accent || "#e8b86d";
-    ctx.lineWidth = 2;
-    for (let i = -2; i < 10; i += 1) {
-      ctx.beginPath();
-      ctx.moveTo(i * 46 - slide, 0);
-      ctx.lineTo(i * 46 + 90 - slide, height);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    const holeOnLeft = hole && hole.x + hole.w / 2 < width * 0.42;
-    const artH = height * 1.04;
-    const artW = state.art ? artH * (state.art.width / state.art.height) : width * 0.78;
-    const artX = (holeOnLeft ? width - artW + 18 : -artW * 0.12) + (holeOnLeft ? slide : -slide);
-    const artY = height - artH + 6;
-
-    ctx.save();
-    ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetX = holeOnLeft ? -8 : 8;
+    ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    ctx.shadowBlur = 18;
     if (state.art) {
-      ctx.drawImage(state.art, artX, artY, artW, artH);
+      ctx.drawImage(state.art, placed.artX - slide, placed.artY, placed.artW, placed.artH);
     } else {
-      drawFallbackCast(ctx, line, artX, artY, artW, artH);
+      drawFallbackCast(ctx, line, width, height);
     }
     ctx.restore();
 
-    const textMax = Math.min(width * 0.62, 250);
-    const textX = holeOnLeft ? width - textMax - 16 : 14;
-    let textY = 28;
+    const style = speechStyleForLine(line);
+    const textMax = Math.max(140, Math.min(placed.safeX - 20, width * 0.62));
+    const textX = 14;
+    ctx.font = cutinFontStack(style);
+    const rows = wrapText(ctx, line.text, textMax);
+    const captionSize = Math.max(13, style.size - 8);
+    const captionGap = Math.max(26, style.lineHeight);
+    const blockH = captionGap + rows.length * style.lineHeight + 10;
+    let textY = Math.round(height * 0.38);
+    if (hole && textY + blockH > hole.y - 8 && hole.x < textX + textMax) {
+      textY = Math.max(28, Math.round(hole.y - blockH - 8));
+    }
+    drawSpeechPlate(ctx, 8, textY - captionSize - 6, textMax + 18, blockH + 8);
+
     ctx.textAlign = "left";
-    ctx.font = "700 14px 'Noto Sans TC', 'PingFang TC', sans-serif";
+    ctx.font = cutinFontStack({ ...style, size: captionSize });
     ctx.lineWidth = 5;
     ctx.strokeStyle = "rgba(8, 6, 14, 0.94)";
     ctx.fillStyle = "#ffe7b0";
@@ -186,17 +243,21 @@ export function createDialogueOverlay(root) {
     ctx.strokeText(caption, textX, textY);
     ctx.fillText(caption, textX, textY);
 
-    textY += 28;
-    ctx.font = "800 20px 'Noto Sans TC', 'PingFang TC', sans-serif";
-    ctx.fillStyle = "#fff7ea";
-    ctx.lineWidth = 5;
-    for (const row of wrapText(ctx, line.text, textMax)) {
-      ctx.strokeText(row, textX, textY);
-      ctx.fillText(row, textX, textY);
-      textY += 26;
+    textY += captionGap;
+    ctx.font = cutinFontStack(style);
+    ctx.fillStyle = style.fill;
+    ctx.lineWidth = style.stroke;
+    for (const row of rows) {
+      if (style.jitter) {
+        drawJitteredRow(ctx, row, textX, textY, style.jitter, now);
+      } else {
+        ctx.strokeText(row, textX, textY);
+        ctx.fillText(row, textX, textY);
+      }
+      textY += style.lineHeight;
     }
 
-    punchHole(ctx, hole, width, height);
+    uncoverLiveCandle(ctx, hole, width, height);
   }
 
   function show(line, hole = null) {

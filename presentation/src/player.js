@@ -110,6 +110,7 @@ export function createStage(canvas, options = {}) {
     if (!line) return;
     state.dialogue = { ...line, startedAt: now, moment };
     state.holdUntil = now + TIMING.dialogueMs;
+    camera.lockLiveCandle(now);
     options.onDialogue?.(state.dialogue);
   }
 
@@ -125,10 +126,12 @@ export function createStage(canvas, options = {}) {
           text: fillGroupName(line.text, dialogue.getGroupName()),
           sourceText: line.text,
           situation: line.situation ?? null,
+          emotion: line.emotion ?? null,
         }
       : dialogue.pick({ kind: line?.situation || "breakout" }, { analysis: state.analysis });
     state.dialogue = next ? { ...next, startedAt: performance.now() } : null;
     state.holdUntil = performance.now() + TIMING.dialogueMs;
+    if (state.dialogue) camera.lockLiveCandle(performance.now());
     emit();
     return state.dialogue;
   }
@@ -136,6 +139,7 @@ export function createStage(canvas, options = {}) {
   function clearDialogue() {
     state.dialogue = null;
     state.holdUntil = 0;
+    camera.unlockLiveCandle();
   }
 
   function load(bars) {
@@ -235,7 +239,7 @@ export function createStage(canvas, options = {}) {
       }
     }
     if (state.dialogue && now - state.dialogue.startedAt >= TIMING.dialogueMs) {
-      state.dialogue = null;
+      clearDialogue();
       emit();
     }
     const cam = camera.update(now);

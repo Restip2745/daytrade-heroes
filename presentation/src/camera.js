@@ -20,6 +20,7 @@ export function createCamera(options = {}) {
     startedAt: 0,
     lastBeatAt: -Infinity,
     focusX: 0.5,
+    locked: false,
   };
 
   function snapshot() {
@@ -32,6 +33,7 @@ export function createCamera(options = {}) {
 
   function play(beat, now, focusX = 0.72) {
     if (!beat) return false;
+    if (state.locked) return false;
     if (!canBeat(now) && state.beat) return false;
     state.beat = beat;
     state.startedAt = now;
@@ -40,7 +42,43 @@ export function createCamera(options = {}) {
     return true;
   }
 
+  function lockLiveCandle(now) {
+    state.locked = true;
+    state.beat = "zoomIn";
+    state.startedAt = now;
+    state.lastBeatAt = now;
+    state.zoom = CAMERA.zoomIn;
+    state.panX = 0;
+    state.shakeX = 0;
+    state.shakeY = 0;
+  }
+
+  function unlockLiveCandle() {
+    state.locked = false;
+    state.beat = null;
+    state.zoom = CAMERA.restZoom;
+    state.panX = 0;
+    state.shakeX = 0;
+    state.shakeY = 0;
+  }
+
   function update(now) {
+    if (state.locked) {
+      if (reducedMotion) {
+        state.zoom = CAMERA.zoomIn;
+        state.panX = 0;
+        state.shakeX = 0;
+        state.shakeY = 0;
+        return snapshot();
+      }
+      const pulse = Math.sin(now / 140) * CAMERA.livePulse;
+      state.zoom = CAMERA.zoomIn + pulse;
+      state.panX = 0;
+      state.shakeX = Math.sin(now / 70) * 1.4;
+      state.shakeY = Math.cos(now / 90) * 1.1;
+      return snapshot();
+    }
+
     if (!state.beat) {
       state.shakeX = 0;
       state.shakeY = 0;
@@ -101,7 +139,8 @@ export function createCamera(options = {}) {
     state.shakeX = 0;
     state.shakeY = 0;
     state.beat = null;
+    state.locked = false;
   }
 
-  return { play, update, reset, snapshot, canBeat };
+  return { play, update, reset, snapshot, canBeat, lockLiveCandle, unlockLiveCandle };
 }

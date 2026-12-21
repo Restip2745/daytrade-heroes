@@ -68,11 +68,39 @@ export function situationForMoment(moment) {
   return null;
 }
 
-/** Cut-in pose: tease on breakout, panic on reversal, portrait otherwise. */
+export const CUTIN_REACTIONS = ["shout", "tease", "panic", "luck"];
+
+/** Cut-in art reaction. Luck is reserved for 娜娜's luck lines. */
+export function cutinReactionForLine(line) {
+  if (line?.cutin && CUTIN_REACTIONS.includes(line.cutin)) return line.cutin;
+  const speaker = line?.speakerId || line?.speaker || "guan";
+  const text = String(line?.text ?? "");
+  const emotion = line?.emotion;
+  if (speaker === "nana" && /手氣|運氣|旺/.test(text)) return "luck";
+  if (emotion === "panic" || line?.situation === "reversal" || line?.moment?.kind === "reversal") {
+    return "panic";
+  }
+  if (emotion === "shout") return "shout";
+  if (emotion === "tease" || emotion === "hesitation" || emotion === "calm") return "tease";
+  if (line?.situation === "breakout" || line?.moment?.kind === "breakout") return "shout";
+  return "tease";
+}
+
+export function cutinCandidates(speakerId, reaction = "tease") {
+  const id = speakerId || "guan";
+  const pose = CUTIN_REACTIONS.includes(reaction) ? reaction : "tease";
+  return [
+    `../art/cutins/${id}-${pose}.png`,
+    `../art/cutins/${id}-tease.png`,
+    `../art/portraits/${id}.png`,
+  ];
+}
+
+/** @deprecated Use cutinReactionForLine. Kept for older callers. */
 export function poseForSituation(situation) {
-  if (situation === "breakout") return "tease";
+  if (situation === "breakout") return "shout";
   if (situation === "reversal") return "panic";
-  return "portrait";
+  return "tease";
 }
 
 export function portraitCandidates(speakerId, pose = "portrait") {
@@ -100,6 +128,7 @@ export function normalizeDialogueLine(raw, groupName = DEFAULT_GROUP_NAME) {
     text: fillGroupName(sourceText, groupName),
     sourceText,
     situation: raw.situation ?? null,
+    emotion: raw.emotion ?? null,
   };
 }
 

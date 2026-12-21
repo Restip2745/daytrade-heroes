@@ -9,7 +9,17 @@ export {
   KEY_MOMENT_LINES,
   createDialoguePicker,
   fillGroupName,
+  cutinCandidates,
+  cutinReactionForLine,
   portraitCandidates,
   poseForSituation,
   situationForMoment,
 } from "./dialogue.js";
+export { CUTIN_LAYOUT } from "./overlay.js";
+export {
+  CUTIN_FONTS,
+  SPEECH_EMOTIONS,
+  SPEECH_STYLES,
+  emotionForLine,
+  speechStyleForLine,
+} from "./speech-style.js";
