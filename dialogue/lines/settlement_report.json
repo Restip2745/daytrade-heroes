@@ -1,0 +1,46 @@
+{
+  "situation": "settlement_report",
+  "label": "收盤回報",
+  "lines": {
+    "kai": [
+      { "id": "kai.settlement_report.profit.01", "text": "我今天 {pnl}。有跟上的單，先報給 {groupName}。", "tags": ["profit", "group_name"] },
+      { "id": "kai.settlement_report.loss.01", "text": "我今天 {pnl}。衝太快，結果先講清楚。", "tags": ["loss"] },
+      { "id": "kai.settlement_report.flat.01", "text": "我今天 {pnl}。沒賺也沒賠，照規則回報。", "tags": ["flat"] }
+    ],
+    "lin": [
+      { "id": "lin.settlement_report.profit.01", "text": "今日結果 {pnl}。部位已平，數字先核對。", "tags": ["profit"] },
+      { "id": "lin.settlement_report.loss.01", "text": "今日結果 {pnl}。先承認，再看哪裡超過風險。", "tags": ["loss"] },
+      { "id": "lin.settlement_report.flat.01", "text": "今日結果 {pnl}。空手收盤，紀錄留下。", "tags": ["flat"] }
+    ],
+    "yu": [
+      { "id": "yu.settlement_report.profit.01", "text": "我今天 {pnl}。這樣算有跟上嗎？我先報出來。", "tags": ["profit"] },
+      { "id": "yu.settlement_report.loss.01", "text": "我今天 {pnl}。我知道要先講結果，還是有點緊張。", "tags": ["loss"] },
+      { "id": "yu.settlement_report.flat.01", "text": "我今天 {pnl}。我先把結果貼在 {groupName}。", "tags": ["flat", "group_name"] }
+    ],
+    "zhou": [
+      { "id": "zhou.settlement_report.profit.01", "text": "我今天 {pnl}。等到的單，收盤再講。", "tags": ["profit"] },
+      { "id": "zhou.settlement_report.loss.01", "text": "我今天 {pnl}。慢也要把結果報完。", "tags": ["loss"] },
+      { "id": "zhou.settlement_report.flat.01", "text": "我今天 {pnl}。今天多半在等，結果還是要報。", "tags": ["flat"] }
+    ],
+    "mei": [
+      { "id": "mei.settlement_report.profit.01", "text": "今日損益 {pnl}。樣本已記錄。", "tags": ["profit"] },
+      { "id": "mei.settlement_report.loss.01", "text": "今日損益 {pnl}。虧損也要進紀錄。", "tags": ["loss"] },
+      { "id": "mei.settlement_report.flat.01", "text": "今日損益 {pnl}。接近平盤。", "tags": ["flat"] }
+    ],
+    "zhe": [
+      { "id": "zhe.settlement_report.profit.01", "text": "我今天 {pnl}。先報，免得又有人說我只會唱反調。", "tags": ["profit"] },
+      { "id": "zhe.settlement_report.loss.01", "text": "我今天 {pnl}。反向沒反向對，結果照貼。", "tags": ["loss"] },
+      { "id": "zhe.settlement_report.flat.01", "text": "我今天 {pnl}。今天沒站隊成功，也沒大錯。", "tags": ["flat"] }
+    ],
+    "nana": [
+      { "id": "nana.settlement_report.profit.01", "text": "我今天 {pnl}。手氣有來，結果還是要報給大家。", "tags": ["profit"] },
+      { "id": "nana.settlement_report.loss.01", "text": "我今天 {pnl}。運氣沒站我這邊，我還是講。", "tags": ["loss"] },
+      { "id": "nana.settlement_report.flat.01", "text": "我今天 {pnl}。今天風水普通，結果照規則貼上。", "tags": ["flat"] }
+    ],
+    "guan": [
+      { "id": "guan.settlement_report.profit.01", "text": "我今天 {pnl}。{groupName} 每個人都要回報，我也一樣。", "tags": ["profit", "group_name"] },
+      { "id": "guan.settlement_report.loss.01", "text": "我今天 {pnl}。主持也要把結果講完。", "tags": ["loss"] },
+      { "id": "guan.settlement_report.flat.01", "text": "我今天 {pnl}。先把今日結果收齊。", "tags": ["flat"] }
+    ]
+  }
+}

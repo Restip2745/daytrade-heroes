@@ -93,6 +93,7 @@ app.innerHTML = `
       <div class="notice" id="notice"></div>
     </section>
     <section class="result hidden" id="result"></section>
+    <div id="thought-screen" class="thought-screen hidden" aria-live="polite"></div>
     <div id="moment-stage" class="moment-stage hidden" aria-live="polite"></div>
     <div id="candle-window" class="candle-window hidden" aria-hidden="true"></div>
   </div>
@@ -102,6 +103,7 @@ const lobby = $("#lobby");
 const playUi = $("#play-ui");
 const actionsEl = $("#actions");
 const resultEl = $("#result");
+const thoughtEl = $("#thought-screen");
 const chartEl = $("#chart");
 const phasePill = $("#phase-pill");
 const statsEl = $("#stats");
@@ -194,6 +196,12 @@ function ensureChart(): void {
   chart.scene.setFxCanvas(fx);
 }
 
+function resetChart(): void {
+  chart?.game.destroy(true);
+  chart = null;
+  chartEl.replaceChildren();
+}
+
 function currentSegmentCandles(snapshot: SessionSnapshot) {
   if (!snapshot.day) return [];
   const prior = snapshot.day.segments
@@ -220,6 +228,9 @@ const PHASE_LABEL: Record<SessionSnapshot["phase"], string> = {
   reveal: "揭示",
   decision: "決策",
   day_end: "收盤",
+  settlement: "結算",
+  ranking: "排名",
+  thought: "心聲",
   result: "結算",
 };
 
@@ -422,7 +433,7 @@ function renderMoment(snapshot: SessionSnapshot): void {
 
 function renderChat(snapshot: SessionSnapshot): void {
   chatEl.innerHTML = snapshot.comments
-    .slice(-2)
+    .slice(-3)
     .map(
       (line) =>
         `<div class="line">${portrait(line.speakerId)}<div><b>${line.speakerName}</b> ${line.text}</div></div>`,
@@ -460,23 +471,80 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
   } else hintEl.textContent = "";
 }
 
-function renderResult(snapshot: SessionSnapshot): void {
+function resultSource(snapshot: SessionSnapshot): string {
+  const result = snapshot.result;
+  if (!result) return "";
+  return result.source === "placeholder"
+    ? "示範合成盤（非正式歷史資料）"
+    : `IEX 歷史重播 · ${snapshot.day?.symbol ?? "美股"}。${IEX_ATTRIBUTION.replace(/\.$/, "")}`;
+}
+
+function renderSettlement(snapshot: SessionSnapshot): void {
   const result = snapshot.result;
   if (!result) return;
-  const source =
-    result.source === "placeholder"
-      ? "示範合成盤（非正式歷史資料）"
-      : `IEX 歷史重播 · ${snapshot.day?.symbol ?? "美股"}。${IEX_ATTRIBUTION.replace(/\.$/, "")}`;
   resultEl.innerHTML = `
     <h1>${snapshot.groupName} · 收盤結算 · ${result.grade}</h1>
-    <p>總分 <b>${result.score}</b></p>
-    <p>損益 <b class="${result.pnl >= 0 ? "up" : "down"}">${signedExact(result.pnl)}</b>（${pctFromPnl(result.pnl, result.startCash)}）</p>
+    <p>總分 <b>${result.score}</b>　損益 <b class="${result.pnl >= 0 ? "up" : "down"}">${signedExact(result.pnl)}</b>（${pctFromPnl(result.pnl, result.startCash)}）</p>
     <p>預測命中 ${result.guessHits} / ${result.guessTotal}　紀律 ${result.discipline}</p>
-    <p class="muted">${source}。收盤後持倉已依規則處理。本結果僅供練習。</p>
-    <button class="primary" id="again-btn">再來一局</button>
+    <div class="settlement-log" id="settlement-log">
+      ${snapshot.settlementLines
+        .map(
+          (line) =>
+            `<div class="line">${portrait(line.speakerId)}<div><b>${line.speakerName}</b> ${line.text}</div></div>`,
+        )
+        .join("")}
+    </div>
+    <p class="muted">${resultSource(snapshot)}。收盤後持倉已依規則處理。本結果僅供練習。</p>
+    <button class="primary" id="ranking-btn">看群組排名</button>
   `;
-  $("#again-btn").addEventListener("click", () => {
-    engine.resetToLobby();
+  $("#ranking-btn").addEventListener("click", () => {
+    engine.continueFromSettlement();
+  });
+}
+
+function renderRanking(snapshot: SessionSnapshot): void {
+  const result = snapshot.result;
+  if (!result) return;
+  resultEl.innerHTML = `
+    <h1>${snapshot.groupName} · 群組排名</h1>
+    <p class="muted">依今日損益排列。這是練習紀錄，不是下單建議。</p>
+    <table class="board" id="ranking-board">
+      ${result.board
+        .map(
+          (row, index) => `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${row.name}</td>
+          <td class="${row.pnl >= 0 ? "up" : "down"}">${signedExact(row.pnl)}</td>
+        </tr>`,
+        )
+        .join("")}
+    </table>
+    <button class="primary" id="thought-btn">繼續</button>
+  `;
+  $("#thought-btn").addEventListener("click", () => {
+    engine.continueFromRanking();
+  });
+}
+
+function renderThought(snapshot: SessionSnapshot): void {
+  thoughtEl.innerHTML = `
+    <p class="thought-line" id="thought-line">${snapshot.innerThought ?? ""}</p>
+    <button class="primary" id="next-day-btn">下一天</button>
+  `;
+  $("#next-day-btn").addEventListener("click", () => {
+    void startNextDay();
+  });
+}
+
+async function startNextDay(): Promise<void> {
+  const days = await catalog.listDays();
+  const currentId = engine.snapshot().day?.id;
+  const pool = days.filter((day) => day.id !== currentId);
+  resetChart();
+  engine.startDay(pickRandomDay(pool.length ? pool : days));
+  requestAnimationFrame(() => {
+    chart?.scene.relayout();
   });
 }
 
@@ -495,22 +563,36 @@ function render(snapshot: SessionSnapshot): void {
   phasePill.textContent = `${title}${symbol} · ${PHASE_LABEL[snapshot.phase]}`;
 
   const inLobby = snapshot.phase === "lobby";
-  const inResult = snapshot.phase === "result";
+  const inSettlement = snapshot.phase === "settlement" || snapshot.phase === "result";
+  const inRanking = snapshot.phase === "ranking";
+  const inThought = snapshot.phase === "thought";
+  const inClose = inSettlement || inRanking || inThought;
   lobby.classList.toggle("hidden", !inLobby);
-  playUi.classList.toggle("hidden", inLobby || inResult);
-  actionsEl.classList.toggle("hidden", inLobby || inResult);
-  resultEl.classList.toggle("hidden", !inResult);
+  playUi.classList.toggle("hidden", inLobby || inClose);
+  actionsEl.classList.toggle("hidden", inLobby || inClose);
+  resultEl.classList.toggle("hidden", !(inSettlement || inRanking));
+  thoughtEl.classList.toggle("hidden", !inThought);
+  phoneEl.classList.toggle("thought-live", inThought);
 
   if (inLobby) {
     renderLobby(snapshot);
     return;
   }
-  if (inResult) {
-    renderResult(snapshot);
+  if (inSettlement) {
+    renderSettlement(snapshot);
+    return;
+  }
+  if (inRanking) {
+    renderRanking(snapshot);
+    return;
+  }
+  if (inThought) {
+    renderThought(snapshot);
     return;
   }
 
   ensureChart();
+  chart?.scene.relayout();
   chart?.scene.applySnapshot(snapshot);
   renderMoment(snapshot);
   renderStats(snapshot);

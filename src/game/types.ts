@@ -26,6 +26,9 @@ export type Phase =
   | "reveal"
   | "decision"
   | "day_end"
+  | "settlement"
+  | "ranking"
+  | "thought"
   | "result";
 
 export type Guess = "up" | "flat" | "down";
@@ -60,7 +63,11 @@ export type DialogueEvent =
   | "hesitation"
   | "npc_trade"
   | "day_end"
-  | "result";
+  | "result"
+  | "order"
+  | "settlement_report"
+  | "settlement_banter"
+  | "inner_thought";
 
 export type DialogueSituation =
   | "name_group"
@@ -77,7 +84,12 @@ export type DialogueSituation =
   | "profit"
   | "loss"
   | "end_of_day"
-  | "reply";
+  | "reply"
+  | "player"
+  | "orders"
+  | "settlement_report"
+  | "settlement_banter"
+  | "inner_thought";
 
 export type DialogueContext = {
   event: DialogueEvent;
@@ -179,7 +191,15 @@ export type SessionSnapshot = {
   reaction: KeyMomentBeat | null;
   moments: KeyMomentKind[];
   result: DayResult | null;
+  settlementLines: DialogueLine[];
+  innerThought: string | null;
   notice: string | null;
+};
+
+export type SettlementReport = {
+  id: string;
+  name: string;
+  pnl: number;
 };
 
 export type KeyMomentBeat = {

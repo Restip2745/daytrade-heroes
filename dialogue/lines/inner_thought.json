@@ -1,0 +1,24 @@
+{
+  "situation": "inner_thought",
+  "label": "收盤心聲",
+  "lines": {
+    "profit": [
+      { "id": "player.inner_thought.profit.01", "text": "今天有守住。明天還是先看完，再動手。" },
+      { "id": "player.inner_thought.profit.02", "text": "賺到的先記下。別把今天的順，當成明天的保證。" }
+    ],
+    "loss": [
+      { "id": "player.inner_thought.loss.01", "text": "今天虧了。明天先把停損講清楚。" },
+      { "id": "player.inner_thought.loss.02", "text": "這筆要記住。下次不要用感覺把洞補上。" }
+    ],
+    "flat": [
+      { "id": "player.inner_thought.flat.01", "text": "今天幾乎沒動。先把流程走完，也算數。" },
+      { "id": "player.inner_thought.flat.02", "text": "沒有大賺大賠。明天還是照規則出示、照規則回報。" }
+    ],
+    "strong_profit": [
+      { "id": "player.inner_thought.strong_profit.01", "text": "今天賺得比較明顯。更要記得，這只是練習盤。" }
+    ],
+    "heavy_loss": [
+      { "id": "player.inner_thought.heavy_loss.01", "text": "今天傷得比較重。先停下來，明天從空手重新看。" }
+    ]
+  }
+}

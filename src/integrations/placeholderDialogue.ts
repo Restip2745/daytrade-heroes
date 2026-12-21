@@ -1,13 +1,14 @@
 import type { DialogueHook } from "./contracts";
 import { CAST } from "../game/group";
-import type { DialogueContext, DialogueLine } from "../game/types";
+import type { DialogueContext, DialogueLine, SettlementReport } from "../game/types";
+import { px, signedExact } from "../ui/format";
 
 const NAMES = Object.fromEntries(CAST.map((member) => [member.id, member.name]));
 
 function line(speakerId: string, text: string, tags: string[] = []): DialogueLine {
   return {
     speakerId,
-    speakerName: NAMES[speakerId] ?? speakerId,
+    speakerName: speakerId === "player" ? "你" : (NAMES[speakerId] ?? speakerId),
     text,
     tags,
   };
@@ -19,6 +20,42 @@ function line(speakerId: string, text: string, tags: string[] = []): DialogueLin
  */
 export function createPlaceholderDialogue(): DialogueHook {
   return {
+    playerOrder(side, price) {
+      return line(
+        "player",
+        side === "buy"
+          ? `買進 10 股，成交 ${px(price)}。`
+          : `賣出 10 股，成交 ${px(price)}。`,
+      );
+    },
+    memberOrder(memberId, side, price) {
+      return line(
+        memberId,
+        side === "buy"
+          ? `我買進 10 股，成交 ${px(price)}。`
+          : `我賣出 10 股，成交 ${px(price)}。`,
+      );
+    },
+    settlementScript(args: {
+      groupName: string;
+      reports: SettlementReport[];
+      rng: () => number;
+    }) {
+      return [
+        line("guan", `${args.groupName} 收盤了。先把結果報完，再互相吐槽。`),
+        ...args.reports.map((report) =>
+          line(report.id, `我今天 ${signedExact(report.pnl)}。`),
+        ),
+        line("kai", "老周你今天又在等，等到收盤才肯講話。"),
+        line("lin", "阿凱，賺賠先放下。明天還是先講停損。"),
+        line("guan", `吐槽可以，催單不行。${args.groupName} 明天照樣先看再決定。`),
+      ];
+    },
+    innerThought(pnl: number) {
+      if (pnl > 0) return "今天有守住。明天還是先看完，再動手。";
+      if (pnl < 0) return "今天虧了。明天先把停損講清楚。";
+      return "今天幾乎沒動。先把流程走完，也算數。";
+    },
     linesFor(context: DialogueContext): DialogueLine[] {
       switch (context.event) {
         case "name_group":

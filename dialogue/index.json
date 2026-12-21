@@ -106,6 +106,36 @@
       "label": "回應他人",
       "file": "lines/reply.json",
       "when": "上一句剛有成員發言，需要接話"
+    },
+    {
+      "key": "player",
+      "label": "玩家",
+      "file": "lines/player.json",
+      "when": "玩家買進、賣出，或收盤回報今日結果"
+    },
+    {
+      "key": "orders",
+      "label": "出示買賣單",
+      "file": "lines/orders.json",
+      "when": "成員完成買進或賣出，必須在群組出示"
+    },
+    {
+      "key": "settlement_report",
+      "label": "收盤回報",
+      "file": "lines/settlement_report.json",
+      "when": "收盤後每位成員回報今日結果"
+    },
+    {
+      "key": "settlement_banter",
+      "label": "收盤互虧",
+      "file": "lines/settlement_banter.json",
+      "when": "全員回報之後的互相吐槽"
+    },
+    {
+      "key": "inner_thought",
+      "label": "收盤心聲",
+      "file": "lines/inner_thought.json",
+      "when": "排名之後、隔日開盤之前的一句內心話"
     }
   ],
   "speakers": ["kai", "lin", "yu", "zhou", "mei", "zhe", "nana", "guan"]

@@ -106,19 +106,31 @@ describe("session loop", () => {
       expect(session.snapshot().calls.length).toBe(CAST.length);
       session.setGuess(i % 2 === 0 ? "up" : "down");
       session.choose(i === 0 ? "buy" : i === 2 ? "sell" : "wait");
-      expect(["reveal", "result"]).toContain(session.snapshot().phase);
+      expect(["reveal", "settlement"]).toContain(session.snapshot().phase);
     }
 
     expect(session.snapshot().calls.length).toBe(CAST.length);
     session.continueFromReveal();
     const end = session.snapshot();
-    expect(end.phase).toBe("result");
+    expect(end.phase).toBe("settlement");
     expect(end.position).toBe(0);
     expect(end.result).not.toBeNull();
     expect(end.result?.guessTotal).toBe(day.segments.length - 1);
-    expect(end.comments.some((line) => line.speakerName === "館長" || line.speakerName === "阿凱")).toBe(
-      true,
-    );
+    expect(end.result?.board.length).toBe(CAST.length + 1);
+    expect(end.settlementLines.some((line) => line.speakerId === "player")).toBe(true);
+    expect(
+      CAST.every((member) =>
+        end.settlementLines.some((line) => line.speakerId === member.id),
+      ),
+    ).toBe(true);
+    session.continueFromSettlement();
+    expect(session.snapshot().phase).toBe("ranking");
+    session.continueFromRanking();
+    expect(session.snapshot().phase).toBe("thought");
+    expect(session.snapshot().innerThought).toBeTruthy();
+    session.startDay(PLACEHOLDER_DAYS[1]);
+    expect(session.snapshot().phase).toBe("reveal");
+    expect(session.snapshot().joined).toBe(true);
   });
 
   it("refuses an action before a guess", () => {
@@ -143,7 +155,31 @@ describe("session loop", () => {
     }
     expect(session.snapshot().phase).toBe("reveal");
     session.continueFromReveal();
-    expect(session.snapshot().phase).toBe("result");
+    expect(session.snapshot().phase).toBe("settlement");
+  });
+
+  it("keeps the player quiet except for orders and the daily report", () => {
+    const session = readyEngine();
+    session.startDay(PLACEHOLDER_DAYS[0]);
+    session.continueFromReveal();
+    session.setGuess("up");
+    session.choose("wait");
+    expect(
+      session.snapshot().comments.some((line) => line.speakerId === "player"),
+    ).toBe(false);
+
+    playUntilDecision(session);
+    session.setGuess("flat");
+    session.choose("buy");
+    const afterBuy = session.snapshot().comments.filter((line) => line.speakerId === "player");
+    expect(afterBuy.length).toBeGreaterThan(0);
+    expect(afterBuy[afterBuy.length - 1]?.text).toMatch(/買進 10 股/);
+
+    playUntilDecision(session);
+    session.setGuess("flat");
+    session.choose("sell");
+    const afterSell = session.snapshot().comments.filter((line) => line.speakerId === "player");
+    expect(afterSell[afterSell.length - 1]?.text).toMatch(/賣出 10 股/);
   });
 });
 
