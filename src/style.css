@@ -712,11 +712,17 @@ button.primary {
 
 .settlement-log .line {
   font-size: 12px;
+  align-items: center;
 }
 
 .settlement-log .avatar {
-  width: 22px;
-  height: 22px;
+  width: 36px;
+  height: 36px;
+}
+
+.settlement-log .portrait-img {
+  object-fit: cover;
+  object-position: center top;
 }
 
 .thought-screen {
