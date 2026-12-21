@@ -3,6 +3,17 @@
   "styleGuide": "docs/art-direction.md",
   "playerId": "player",
   "memberIds": ["kai", "lin", "yu", "zhou", "mei", "zhe", "nana", "guan"],
+  "displayNames": {
+    "player": "玩家",
+    "kai": "阿凱",
+    "lin": "林姐",
+    "yu": "小雨",
+    "zhou": "老周",
+    "mei": "美琪",
+    "zhe": "阿哲",
+    "nana": "娜娜",
+    "guan": "老師"
+  },
   "luckTraderId": "nana",
   "cutin": {
     "reactions": ["shout", "tease", "panic", "luck"],
