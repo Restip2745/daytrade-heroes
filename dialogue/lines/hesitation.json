@@ -106,9 +106,10 @@
       },
       {
         "id": "lin.hesitation.07",
-        "text": "猶豫時最該做的是回到計畫，不是問群組要勇氣。",
+        "text": "猶豫時最該做的是回到計畫，不是問{groupName}要勇氣。",
         "tags": [
-          "risk"
+          "risk",
+          "group_name"
         ]
       },
       {
@@ -302,9 +303,10 @@
     "zhe": [
       {
         "id": "zhe.hesitation.01",
-        "text": "猶豫很好，至少比被群組抬轎安全。",
+        "text": "猶豫很好，至少比被{groupName}抬轎安全。",
         "tags": [
-          "skeptic"
+          "skeptic",
+          "group_name"
         ]
       },
       {
@@ -427,9 +429,10 @@
       },
       {
         "id": "guan.hesitation.02",
-        "text": "猶豫時群組請降低音量，不要催單。",
+        "text": "猶豫時{groupName}請降低音量，不要催單。",
         "tags": [
-          "host"
+          "host",
+          "group_name"
         ]
       },
       {

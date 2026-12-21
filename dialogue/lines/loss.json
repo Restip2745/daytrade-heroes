@@ -460,9 +460,10 @@
       },
       {
         "id": "guan.loss.06",
-        "text": "群組現在給的是檢討，不是情緒審判。",
+        "text": "{groupName}現在給的是檢討，不是情緒審判。",
         "tags": [
-          "host"
+          "host",
+          "group_name"
         ]
       },
       {

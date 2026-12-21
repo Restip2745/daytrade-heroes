@@ -21,9 +21,10 @@
       },
       {
         "id": "kai.join.03",
-        "text": "你還沒進群？那我剛剛喊的突破你是聽不到的。",
+        "text": "你還沒進{groupName}？那我剛剛喊的突破你是聽不到的。",
         "tags": [
-          "join"
+          "join",
+          "group_name"
         ]
       },
       {
@@ -52,9 +53,10 @@
     "lin": [
       {
         "id": "lin.join.01",
-        "text": "請先加入群組。沒加入就不能開始今天的練習。",
+        "text": "請先加入{groupName}。沒加入就不能開始今天的練習。",
         "tags": [
-          "join"
+          "join",
+          "group_name"
         ]
       },
       {
@@ -73,9 +75,10 @@
       },
       {
         "id": "lin.join.04",
-        "text": "未加入前請不要操作。先成為群組成員。",
+        "text": "未加入前請不要操作。先成為{groupName}的成員。",
         "tags": [
-          "join"
+          "join",
+          "group_name"
         ]
       },
       {
@@ -198,10 +201,11 @@
       },
       {
         "id": "mei.join.02",
-        "text": "加入前不會載入完整群組對話。",
+        "text": "加入前不會載入{groupName}的完整對話。",
         "tags": [
           "join",
-          "data"
+          "data",
+          "group_name"
         ]
       },
       {
@@ -310,10 +314,11 @@
       },
       {
         "id": "nana.join.04",
-        "text": "快加入，我有預感今天群組會很熱鬧。",
+        "text": "快加入，我有預感今天{groupName}會很熱鬧。",
         "tags": [
           "join",
-          "luck"
+          "luck",
+          "group_name"
         ]
       },
       {
@@ -353,10 +358,11 @@
       },
       {
         "id": "guan.join.03",
-        "text": "這裡只有這一個群組。請先加入，再聽大家說話。",
+        "text": "這裡只有{groupName}。請先加入，再聽大家說話。",
         "tags": [
           "join",
-          "host"
+          "host",
+          "group_name"
         ]
       },
       {
@@ -369,10 +375,11 @@
       },
       {
         "id": "guan.join.05",
-        "text": "先完成加入。群組可以熱鬧，但流程要走完。",
+        "text": "先完成加入。{groupName}可以熱鬧，但流程要走完。",
         "tags": [
           "join",
-          "host"
+          "host",
+          "group_name"
         ]
       },
       {

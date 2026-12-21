@@ -38,9 +38,10 @@
     "lin": [
       {
         "id": "lin.name_group.01",
-        "text": "首次進入請先命名群組。預設名稱可以選，也可以自訂。",
+        "text": "首次進入請先為{groupName}取名。預設名稱可以選，也可以自訂。",
         "tags": [
-          "name_group"
+          "name_group",
+          "group_name"
         ]
       },
       {
@@ -52,9 +53,10 @@
       },
       {
         "id": "lin.name_group.03",
-        "text": "群組名稱不影響風控，但流程上必須先完成命名。",
+        "text": "{groupName}的名稱不影響風控，但流程上必須先完成命名。",
         "tags": [
-          "name_group"
+          "name_group",
+          "group_name"
         ]
       },
       {
@@ -135,10 +137,11 @@
     "mei": [
       {
         "id": "mei.name_group.01",
-        "text": "首次進入：請設定群組名稱。可選預設值。",
+        "text": "首次進入：請設定{groupName}的名稱。可選預設值。",
         "tags": [
           "name_group",
-          "data"
+          "data",
+          "group_name"
         ]
       },
       {
@@ -170,10 +173,11 @@
     "zhe": [
       {
         "id": "zhe.name_group.01",
-        "text": "先取名吧。沒名字的群組，吐槽起來都沒地方站。",
+        "text": "先取名吧。{groupName}還沒定名的話，吐槽起來都沒地方站。",
         "tags": [
           "name_group",
-          "banter"
+          "banter",
+          "group_name"
         ]
       },
       {
@@ -240,18 +244,20 @@
     "guan": [
       {
         "id": "guan.name_group.01",
-        "text": "第一次進入，請先為群組命名。可選預設名稱，也可自行輸入。",
+        "text": "第一次進入，請先為{groupName}命名。可選預設名稱，也可自行輸入。",
         "tags": [
           "name_group",
-          "host"
+          "host",
+          "group_name"
         ]
       },
       {
         "id": "guan.name_group.02",
-        "text": "「當沖群英練習室」只是預設選項之一，不是鎖定名稱。",
+        "text": "預設名稱只是選項，不會把{groupName}鎖死。",
         "tags": [
           "name_group",
-          "host"
+          "host",
+          "group_name"
         ]
       },
       {

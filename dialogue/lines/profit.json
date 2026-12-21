@@ -439,9 +439,10 @@
       },
       {
         "id": "guan.profit.03",
-        "text": "有賺很好。群組可以肯定，但不要起鬨加碼。",
+        "text": "有賺很好。{groupName}可以肯定，但不要起鬨加碼。",
         "tags": [
-          "host"
+          "host",
+          "group_name"
         ]
       },
       {

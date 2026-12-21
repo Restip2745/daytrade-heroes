@@ -1,9 +1,9 @@
 {
   "locale": "zh-Hant",
   "groupId": "practice_room",
-  "defaultGroupName": "當沖群英練習室",
+  "defaultGroupName": "當沖同學會",
   "defaultGroupNames": [
-    "當沖群英練習室",
+    "當沖同學會",
     "早盤練習群",
     "今日當沖室",
     "紅K觀察站",
@@ -13,7 +13,7 @@
   "playerNamesGroupOnFirstEntry": true,
   "versionScope": "v1-single-group",
   "joinRequired": true,
-  "note": "First version uses this one practice group only. The player names the group on first entry. 當沖群英練習室 is a default offer, not a locked name. Players must join before a session. Voices are commentary only, not trade signals.",
+  "note": "First version uses this one practice group only. The player names the group on first entry. 當沖同學會 is a default offer, not a locked name. Dialogue lines that mention the group use {groupName}. Players must join before a session. Voices are commentary only, not trade signals.",
   "members": [
     {
       "id": "kai",

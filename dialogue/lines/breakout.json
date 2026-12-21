@@ -319,9 +319,10 @@
       },
       {
         "id": "zhe.breakout.02",
-        "text": "全群都看見的突破，通常不便宜。",
+        "text": "{groupName}都看見的突破，通常不便宜。",
         "tags": [
-          "skeptic"
+          "skeptic",
+          "group_name"
         ]
       },
       {
@@ -455,9 +456,10 @@
       },
       {
         "id": "guan.breakout.04",
-        "text": "群組可以興奮，但不要把興奮傳成催促。",
+        "text": "{groupName}可以興奮，但不要把興奮傳成催促。",
         "tags": [
-          "host"
+          "host",
+          "group_name"
         ]
       },
       {

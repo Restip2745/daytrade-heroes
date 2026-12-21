@@ -112,9 +112,10 @@
       },
       {
         "id": "lin.sell.08",
-        "text": "出場理由若成立，就不要因為群組惋惜而追回。",
+        "text": "出場理由若成立，就不要因為{groupName}惋惜而追回。",
         "tags": [
-          "risk"
+          "risk",
+          "group_name"
         ]
       }
     ],
@@ -441,9 +442,10 @@
       },
       {
         "id": "guan.sell.05",
-        "text": "群組可以討論這筆，但最後評價留給紀錄。",
+        "text": "{groupName}可以討論這筆，但最後評價留給紀錄。",
         "tags": [
-          "host"
+          "host",
+          "group_name"
         ]
       },
       {

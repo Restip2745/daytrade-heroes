@@ -609,9 +609,10 @@
       },
       {
         "id": "guan.trend.09",
-        "text": "行情在走，群組可以討論，不要互相催單。",
+        "text": "行情在走，{groupName}可以討論，不要互相催單。",
         "tags": [
-          "host"
+          "host",
+          "group_name"
         ]
       },
       {

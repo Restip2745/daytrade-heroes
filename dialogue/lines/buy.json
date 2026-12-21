@@ -158,9 +158,10 @@
       },
       {
         "id": "yu.buy.06",
-        "text": "我有照自己的理由買，不是只聽群組。",
+        "text": "我有照自己的理由買，不是只聽{groupName}。",
         "tags": [
-          "learn"
+          "learn",
+          "group_name"
         ]
       },
       {
@@ -182,9 +183,10 @@
     "zhou": [
       {
         "id": "zhou.buy.01",
-        "text": "買了就買了，接下來少看群組，多看結構。",
+        "text": "買了就買了，接下來少看{groupName}，多看結構。",
         "tags": [
-          "patient"
+          "patient",
+          "group_name"
         ]
       },
       {
@@ -423,9 +425,10 @@
       },
       {
         "id": "guan.buy.02",
-        "text": "進場了。群組接下來評論走勢，不評論人格。",
+        "text": "進場了。{groupName}接下來評論走勢，不評論人格。",
         "tags": [
-          "host"
+          "host",
+          "group_name"
         ]
       },
       {

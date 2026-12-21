@@ -447,9 +447,10 @@
       },
       {
         "id": "guan.session_start.05",
-        "text": "群組開始記錄。有不同意見很正常。",
+        "text": "{groupName}開始記錄。有不同意見很正常。",
         "tags": [
-          "host"
+          "host",
+          "group_name"
         ]
       },
       {
