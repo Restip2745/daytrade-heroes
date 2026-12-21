@@ -1,0 +1,7 @@
+# Raw IEX HIST captures are multi-gigabyte and must not be committed.
+raw/
+*.pcap
+*.pcap.gz
+__pycache__/
+*.pyc
+.pytest_cache/
