@@ -7,6 +7,7 @@ type CharacterArt = {
   tease?: string;
   panic?: string;
   full?: string;
+  cutins?: Partial<Record<"shout" | "tease" | "panic" | "luck", string>>;
 };
 
 type ArtManifest = {
@@ -27,7 +28,21 @@ async function readManifest(): Promise<ArtManifest | null> {
   }
 }
 
-function actionPath(character: CharacterArt | undefined, kind: KeyMomentKind): string | null {
+function cutinReaction(memberId: string, kind: KeyMomentKind): "shout" | "tease" | "panic" | "luck" {
+  if (memberId === "nana") return "luck";
+  if (kind === "breakout") return "shout";
+  if (kind === "reversal") return "panic";
+  return "tease";
+}
+
+function actionPath(
+  memberId: string,
+  character: CharacterArt | undefined,
+  kind: KeyMomentKind,
+): string | null {
+  const reaction = cutinReaction(memberId, kind);
+  const cutin = character?.cutins?.[reaction] ?? `art/cutins/${memberId}-${reaction}.png`;
+  if (cutin) return cutin;
   if (!character) return null;
   if (kind === "reversal") return character.panic ?? character.full ?? character.portrait ?? null;
   if (kind === "breakout") return character.tease ?? character.full ?? character.portrait ?? null;
@@ -49,7 +64,7 @@ export async function loadArtHook(): Promise<ArtHook> {
       return character?.portrait ? assetUrl(character.portrait) : null;
     },
     actionImageFor(memberId: string, kind: KeyMomentKind) {
-      const path = actionPath(manifest.characters?.[memberId], kind);
+      const path = actionPath(memberId, manifest.characters?.[memberId], kind);
       return path ? assetUrl(path) : null;
     },
   };

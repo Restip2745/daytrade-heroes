@@ -191,35 +191,38 @@ body {
 
 .moment-action {
   position: absolute;
-  left: -4%;
+  left: 0;
   right: auto;
   top: auto;
-  bottom: 176px;
-  width: auto;
-  height: 58%;
-  max-width: 84%;
-  object-fit: contain;
+  bottom: 232px;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  aspect-ratio: 540 / 960;
+  object-fit: fill;
   object-position: left bottom;
   filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
 }
 
 .moment-stall .moment-action {
-  object-fit: contain;
+  object-fit: fill;
   object-position: left bottom;
   inset: auto;
-  left: -4%;
+  left: 0;
   top: auto;
-  bottom: 176px;
-  width: auto;
-  height: 58%;
-  max-width: 84%;
+  bottom: 232px;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  aspect-ratio: 540 / 960;
 }
 
 .moment-action.fallback {
   left: 8%;
-  bottom: 18%;
+  bottom: 248px;
   width: 58%;
-  height: 58%;
+  height: 42%;
+  aspect-ratio: auto;
   border-radius: 28px;
   display: grid;
   place-items: center;
@@ -230,17 +233,20 @@ body {
 
 .moment-copy {
   position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 196px;
+  left: 18px;
+  right: auto;
+  bottom: 248px;
   z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-width: 62%;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: rgba(8, 6, 14, 0.62);
+  width: min(54%, 210px);
+  max-width: 54%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .moment-kind,
@@ -248,9 +254,14 @@ body {
 .moment-speaker,
 .moment-line {
   margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  overflow-wrap: anywhere;
   text-shadow:
     0 2px 0 #140c22,
-    0 0 12px #140c22;
+    0 0 10px #140c22,
+    0 0 18px #140c22;
 }
 
 .moment-kind {
@@ -606,6 +617,8 @@ button.primary {
 }
 
 .actions {
+  position: relative;
+  z-index: 40;
   flex: none;
   display: flex;
   flex-direction: column;
