@@ -2,12 +2,12 @@ import { cpSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 
-function dialogueAssets(): Plugin {
-  const source = resolve(__dirname, "dialogue");
+function folderAssets(route: string, folder: string, contentType?: string): Plugin {
+  const source = resolve(__dirname, folder);
   return {
-    name: "dialogue-assets",
+    name: `${folder}-assets`,
     configureServer(server) {
-      server.middlewares.use("/dialogue", (req, res, next) => {
+      server.middlewares.use(route, (req, res, next) => {
         if (!existsSync(source)) {
           next();
           return;
@@ -18,7 +18,18 @@ function dialogueAssets(): Plugin {
           next();
           return;
         }
-        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        const type =
+          contentType ??
+          (file.endsWith(".png")
+            ? "image/png"
+            : file.endsWith(".jpg") || file.endsWith(".jpeg")
+              ? "image/jpeg"
+              : file.endsWith(".webp")
+                ? "image/webp"
+                : file.endsWith(".json")
+                  ? "application/json; charset=utf-8"
+                  : "application/octet-stream");
+        res.setHeader("Content-Type", type);
         void import("node:fs").then(({ createReadStream }) => {
           createReadStream(file).pipe(res);
         });
@@ -26,14 +37,18 @@ function dialogueAssets(): Plugin {
     },
     closeBundle() {
       if (!existsSync(source)) return;
-      cpSync(source, resolve(__dirname, "dist/dialogue"), { recursive: true });
+      cpSync(source, resolve(__dirname, `dist/${folder}`), { recursive: true });
     },
   };
 }
 
 export default defineConfig({
   base: "./",
-  plugins: [dialogueAssets()],
+  plugins: [
+    folderAssets("/dialogue", "dialogue", "application/json; charset=utf-8"),
+    folderAssets("/art", "art"),
+    folderAssets("/data", "data"),
+  ],
   server: {
     host: "127.0.0.1",
     port: 5173,

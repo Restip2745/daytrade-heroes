@@ -3,8 +3,8 @@ import type { CandleEffectHook } from "../integrations/contracts";
 import { candleChangePct, isKeyCandle } from "../game/market";
 import type { CameraCue, Candle, SessionSnapshot } from "../game/types";
 
-const UP = 0xe24b4b;
-const DOWN = 0x2fbf71;
+const UP = 0x2fbf71;
+const DOWN = 0xe24b4b;
 const FLAT = 0xd7c7a3;
 
 export class PlayScene extends Phaser.Scene {
@@ -15,6 +15,7 @@ export class PlayScene extends Phaser.Scene {
   private effects: CandleEffectHook | null = null;
   private lastDrawn = 0;
   private pending: SessionSnapshot | null = null;
+  private highlightLatest = false;
 
   constructor() {
     super("play");
@@ -29,6 +30,63 @@ export class PlayScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor("#140c22");
     this.scale.on("resize", () => this.redraw());
     if (this.pending) this.applySnapshot(this.pending);
+    this.relayout();
+  }
+
+  relayout(): void {
+    const canvas = this.game?.canvas;
+    const parent = canvas?.parentElement;
+    if (!parent || !this.scale) return;
+    const width = parent.clientWidth || 360;
+    const height = parent.clientHeight || 220;
+    this.scale.resize(width, height);
+    this.redraw();
+  }
+
+  latestCandleFrame(): { x: number; y: number; width: number; height: number } | null {
+    if (!this.candles.length || !this.scale) return null;
+    const layout = this.plotLayout();
+    if (!layout) return null;
+    const index = this.candles.length - 1;
+    const candle = this.candles[index];
+    if (!candle) return null;
+    const x = layout.left + layout.slot * index + layout.slot / 2;
+    const yHigh = layout.yOf(candle.h);
+    const yLow = layout.yOf(candle.l);
+    const pad = 12;
+    const top = Math.min(yHigh, yLow) - pad;
+    const bottom = Math.max(yHigh, yLow) + pad;
+    return {
+      x: Math.max(0, x - layout.bodyW / 2 - pad),
+      y: Math.max(0, top),
+      width: layout.bodyW + pad * 2,
+      height: Math.max(28, bottom - top),
+    };
+  }
+
+  private plotLayout(): {
+    left: number;
+    slot: number;
+    bodyW: number;
+    yOf: (price: number) => number;
+  } | null {
+    if (!this.candles.length) return null;
+    const { width, height } = this.scale;
+    const highs = this.candles.map((c) => c.h);
+    const lows = this.candles.map((c) => c.l);
+    const max = Math.max(...highs);
+    const min = Math.min(...lows);
+    const pad = Math.max(0.4, (max - min) * 0.12);
+    const top = max + pad;
+    const bottom = min - pad;
+    const span = Math.max(0.01, top - bottom);
+    const left = 28;
+    const right = width - 20;
+    const plotW = right - left;
+    const slot = plotW / Math.max(this.candles.length, 8);
+    const bodyW = Math.max(4, slot * 0.55);
+    const yOf = (price: number) => 12 + ((top - price) / span) * (height - 24);
+    return { left, slot, bodyW, yOf };
   }
 
   applySnapshot(snapshot: SessionSnapshot): void {
@@ -39,8 +97,9 @@ export class PlayScene extends Phaser.Scene {
     this.pending = null;
     const grew = snapshot.revealed.length > this.lastDrawn;
     this.candles = snapshot.revealed;
-    this.cue = snapshot.reaction ? "zoom_in" : snapshot.cameraCue;
-    this.shakeIntensity = snapshot.shakeIntensity;
+    this.cue = snapshot.reaction ? "follow" : snapshot.cameraCue;
+    this.shakeIntensity = snapshot.reaction ? 0 : snapshot.shakeIntensity;
+    this.highlightLatest = Boolean(snapshot.reaction);
     if (grew) {
       const candle = snapshot.revealed[snapshot.revealed.length - 1];
       if (candle) {
@@ -63,6 +122,10 @@ export class PlayScene extends Phaser.Scene {
 
   private applyCamera(): void {
     const cam = this.cameras.main;
+    if (this.highlightLatest) {
+      cam.setZoom(1);
+      return;
+    }
     if (this.cue === "shake") {
       cam.shake(180, Math.max(0.004, this.shakeIntensity));
       cam.zoomTo(1.12, 160);
@@ -97,28 +160,16 @@ export class PlayScene extends Phaser.Scene {
       return;
     }
 
-    const highs = this.candles.map((c) => c.h);
-    const lows = this.candles.map((c) => c.l);
-    const max = Math.max(...highs);
-    const min = Math.min(...lows);
-    const pad = Math.max(0.4, (max - min) * 0.12);
-    const top = max + pad;
-    const bottom = min - pad;
-    const span = Math.max(0.01, top - bottom);
-    const left = 28;
-    const right = width - 20;
-    const plotW = right - left;
-    const slot = plotW / Math.max(this.candles.length, 8);
-    const bodyW = Math.max(4, slot * 0.55);
-
-    const yOf = (price: number) =>
-      12 + ((top - price) / span) * (height - 24);
+    const layout = this.plotLayout();
+    if (!layout) return;
+    const { left, slot, bodyW, yOf } = layout;
 
     this.candles.forEach((candle, index) => {
       const x = left + slot * index + slot / 2;
       const up = candle.c >= candle.o;
       const color = candle.c === candle.o ? FLAT : up ? UP : DOWN;
-      this.gfx.lineStyle(2, color, 1);
+      const latest = this.highlightLatest && index === this.candles.length - 1;
+      this.gfx.lineStyle(latest ? 3 : 2, latest ? 0xe8c36a : color, 1);
       this.gfx.lineBetween(x, yOf(candle.h), x, yOf(candle.l));
       const yO = yOf(candle.o);
       const yC = yOf(candle.c);
@@ -126,6 +177,10 @@ export class PlayScene extends Phaser.Scene {
       const bodyH = Math.max(2, Math.abs(yC - yO));
       this.gfx.fillStyle(color, 1);
       this.gfx.fillRect(x - bodyW / 2, bodyTop, bodyW, bodyH);
+      if (latest) {
+        this.gfx.lineStyle(2, 0xe8c36a, 1);
+        this.gfx.strokeRect(x - bodyW / 2 - 3, bodyTop - 3, bodyW + 6, bodyH + 6);
+      }
     });
   }
 }

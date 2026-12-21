@@ -2,6 +2,7 @@ import type {
   Candle,
   DialogueContext,
   DialogueLine,
+  KeyMomentKind,
   TradingDay,
 } from "../game/types";
 
@@ -27,6 +28,8 @@ export type CandleEffectHook = {
 
 export type ArtHook = {
   portraitFor(memberId: string): { label: string; hue: number };
+  imageFor?(memberId: string): string | null;
+  actionImageFor?(memberId: string, kind: KeyMomentKind): string | null;
 };
 
 export type GameHooks = {

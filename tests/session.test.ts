@@ -5,13 +5,18 @@ import { createPlaceholderDialogue } from "../src/integrations/placeholderDialog
 import { applyAction, forceClose } from "../src/game/market";
 import { detectKeyMoment } from "../src/game/moments";
 import type { Candle } from "../src/game/types";
-import { START_CASH } from "../src/game/types";
+import { LOT_SIZE, START_CASH } from "../src/game/types";
+import {
+  aggregateFiveMinute,
+  cutSegments,
+} from "../src/integrations/iexCatalog";
 import { CAST } from "../src/game/group";
 import {
   DEFAULT_GROUP_NAME,
   normalizeGroupName,
   substituteGroupName,
 } from "../src/game/groupName";
+import { cutInEmotion } from "../src/game/emotion";
 
 function engine(groupName?: string) {
   return new SessionEngine({
@@ -203,6 +208,41 @@ describe("key chart moments", () => {
   });
 });
 
+describe("IEX replay shaping", () => {
+  it("aggregates one-minute bars into five-minute candles and segments", () => {
+    const bars = [
+      { t: "09:30", stamp: "2026-12-16T09:30:00-05:00", o: 10, h: 11, l: 9, c: 10.5, v: 100 },
+      { t: "09:31", stamp: "2026-12-16T09:31:00-05:00", o: 10.5, h: 12, l: 10, c: 11, v: 80 },
+      { t: "09:35", stamp: "2026-12-16T09:35:00-05:00", o: 11, h: 11.2, l: 10.8, c: 11.1, v: 40 },
+    ];
+    const five = aggregateFiveMinute(bars);
+    expect(five).toHaveLength(2);
+    expect(five[0]).toMatchObject({ t: "09:30", o: 10, h: 12, l: 9, c: 11, v: 180 });
+    const candles = Array.from({ length: 14 }, (_, index) => ({
+      t: `10:${String(index).padStart(2, "0")}`,
+      o: 10,
+      h: 10,
+      l: 10,
+      c: 10,
+      v: 1,
+    }));
+    expect(cutSegments(candles).map((segment) => segment.candles.length)).toEqual([
+      6, 6,
+    ]);
+  });
+});
+
+describe("cut-in emotion type", () => {
+  it("changes emotion from line tags and speaker", () => {
+    expect(cutInEmotion({ speakerId: "kai", tags: ["eager"] }, "breakout")).toBe("eager");
+    expect(cutInEmotion({ speakerId: "yu", tags: ["nervous"] }, "reversal")).toBe("panic");
+    expect(cutInEmotion({ speakerId: "mei", tags: ["data"] }, "stall")).toBe("precise");
+    expect(cutInEmotion({ speakerId: "nana", tags: ["luck"] }, "breakout")).toBe("playful");
+    expect(cutInEmotion({ speakerId: "lin" }, "breakout")).toBe("calm");
+    expect(cutInEmotion({ speakerId: "kai" }, "reversal")).toBe("panic");
+  });
+});
+
 describe("trading math", () => {
   it("force-closes a long at the last price", () => {
     const opened = applyAction(
@@ -218,7 +258,7 @@ describe("trading math", () => {
       0,
       1,
     );
-    expect(opened.book.position).toBe(1000);
+    expect(opened.book.position).toBe(LOT_SIZE);
     const closed = forceClose(opened.book, 101, 5);
     expect(closed.book.position).toBe(0);
     expect(closed.fills[0]?.reason).toBe("forced_close");

@@ -68,6 +68,8 @@ export type DialogueSituation =
   | "trend"
   | "breakout"
   | "fakeout"
+  | "reversal"
+  | "stall"
   | "hesitation"
   | "buy"
   | "sell"
@@ -94,6 +96,7 @@ export type DialogueLine = {
   speakerName: string;
   text: string;
   lineId?: string;
+  tags?: string[];
 };
 
 export type Fill = {
@@ -203,11 +206,11 @@ export type DayResult = {
   forcedClose: boolean;
 };
 
-export const START_CASH = 1_000_000;
-export const LOT_SIZE = 1000;
+export const START_CASH = 100_000;
+export const LOT_SIZE = 10;
 export const MAX_LOTS = 1;
-export const FEE_RATE = 0.001425;
-export const TAX_RATE = 0.0015;
+export const FEE_RATE = 0;
+export const TAX_RATE = 0;
 export const FLAT_BAND = 0.0025;
 export const KEY_CANDLE_PCT = 0.008;
 export const SHORT_MARGIN = 0.9;

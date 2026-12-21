@@ -15,6 +15,7 @@ export function roundMoney(n: number): number {
 }
 
 export function feeOn(notional: number): number {
+  if (FEE_RATE <= 0) return 0;
   return Math.max(1, roundMoney(Math.abs(notional) * FEE_RATE));
 }
 

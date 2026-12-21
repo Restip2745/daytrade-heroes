@@ -22,6 +22,7 @@ type LineItem = {
   text: string;
   tags?: string[];
   to?: string;
+  overlay?: boolean;
 };
 
 type SituationFile = {
@@ -36,6 +37,8 @@ const SITUATION_FILES: DialogueSituation[] = [
   "trend",
   "breakout",
   "fakeout",
+  "reversal",
+  "stall",
   "hesitation",
   "buy",
   "sell",
@@ -59,9 +62,9 @@ function situationFor(context: DialogueContext): DialogueSituation {
     case "breakout":
       return "breakout";
     case "reversal":
-      return "fakeout";
+      return "reversal";
     case "stall":
-      return "trend";
+      return "stall";
     case "reveal":
       return "trend";
     case "hesitation":
@@ -144,8 +147,15 @@ export async function loadDialogueHook(
   ): LineItem | null => {
     const pool = banks.get(situation)?.lines[speakerId] ?? [];
     const unused = pool.filter((line) => !used.has(line.id));
-    const tagged = unused.filter((line) => line.tags?.includes(tagFor(changePct)));
-    const source = tagged.length ? tagged : unused.length ? unused : pool;
+    const overlayPool =
+      situation === "breakout" || situation === "reversal" || situation === "stall"
+        ? unused.filter(
+            (line) => line.overlay || line.tags?.includes("overlay") || line.tags?.includes("key_moment"),
+          )
+        : unused;
+    const base = overlayPool.length ? overlayPool : unused;
+    const tagged = base.filter((line) => line.tags?.includes(tagFor(changePct)));
+    const source = tagged.length ? tagged : base.length ? base : pool;
     if (!source.length) return null;
     return source[Math.floor(rng() * source.length)] ?? null;
   };
@@ -179,6 +189,7 @@ export async function loadDialogueHook(
           speakerName: names.get(speaker.id) ?? speaker.name,
           text: chosen.text,
           lineId: chosen.id,
+          tags: chosen.tags,
         },
       ];
 
@@ -204,6 +215,7 @@ export async function loadDialogueHook(
               speakerName: names.get(replySpeaker.id) ?? replySpeaker.name,
               text: reply.text,
               lineId: reply.id,
+              tags: reply.tags,
             });
           }
         }

@@ -4,11 +4,12 @@ import type { DialogueContext, DialogueLine } from "../game/types";
 
 const NAMES = Object.fromEntries(CAST.map((member) => [member.id, member.name]));
 
-function line(speakerId: string, text: string): DialogueLine {
+function line(speakerId: string, text: string, tags: string[] = []): DialogueLine {
   return {
     speakerId,
     speakerName: NAMES[speakerId] ?? speakerId,
     text,
+    tags,
   };
 }
 
@@ -27,7 +28,7 @@ export function createPlaceholderDialogue(): DialogueHook {
         case "day_start":
           return [
             line("guan", "今天在 {groupName} 練流程。先看完這一段，再決定要不要動手。"),
-            line("kai", "開了！我眼睛已經熱好了。"),
+            line("kai", "開了！我眼睛已經熱好了。", ["eager"]),
           ];
         case "segment_play":
           return [
@@ -45,8 +46,9 @@ export function createPlaceholderDialogue(): DialogueHook {
               context.changePct >= 0
                 ? "這根衝出去了，先看是不是真的。"
                 : "殺成這樣，先別急著當英雄。",
+              ["eager"],
             ),
-            line("nana", "我心跳有點快，這根好兇。"),
+            line("nana", "我心跳有點快，這根好兇。", ["nervous"]),
           ];
         case "breakout":
           return [
@@ -55,18 +57,19 @@ export function createPlaceholderDialogue(): DialogueHook {
               context.changePct >= 0
                 ? "{groupName}看這根，前高被掀開了！"
                 : "{groupName}看這根，前低被砸穿了！",
+              ["eager"],
             ),
-            line("lin", "先確認是不是真的離開區間，別只看熱鬧。"),
+            line("lin", "先確認是不是真的離開區間，別只看熱鬧。", ["risk"]),
           ];
         case "reversal":
           return [
-            line("zhe", "方向翻了。剛才追的人，現在要不要先停？"),
-            line("yu", "{groupName}裡誰還敢說這段會一直走？"),
+            line("zhe", "方向翻了。剛才追的人，現在要不要先停？", ["skeptic"]),
+            line("yu", "{groupName}裡誰還敢說這段會一直走？", ["nervous"]),
           ];
         case "stall":
           return [
-            line("zhou", "停住了。{groupName}先別搶著下結論。"),
-            line("mei", "振幅收窄，這段先當整理看。"),
+            line("zhou", "停住了。{groupName}先別搶著下結論。", ["patient"]),
+            line("mei", "振幅收窄，這段先當整理看。", ["data"]),
           ];
         case "reveal":
           return [

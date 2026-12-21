@@ -47,7 +47,7 @@ import {
   type TradingDay,
 } from "./types";
 
-const MOMENT_HOLD_MS = 1600;
+const MOMENT_HOLD_MS = 2200;
 
 export type SessionListener = (snapshot: SessionSnapshot) => void;
 
@@ -355,8 +355,8 @@ export class SessionEngine {
     this.reaction = null;
     this.holdMs = 0;
     this.pushDialogue("segment_play");
-    this.emit();
     this.scheduleNextCandle();
+    this.emit();
   }
 
   private scheduleNextCandle(): void {

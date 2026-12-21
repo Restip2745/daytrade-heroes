@@ -1,5 +1,7 @@
 export function money(n: number): string {
-  return n.toLocaleString("zh-TW", {
+  return n.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   });

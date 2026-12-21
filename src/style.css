@@ -1,3 +1,31 @@
+@font-face {
+  font-family: "CutIn Sans";
+  src: url("./fonts/cutin-sans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "CutIn Serif";
+  src: url("./fonts/cutin-serif.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "CutIn Kai";
+  src: url("./fonts/cutin-kai.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "CutIn Round";
+  src: url("./fonts/cutin-round.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --bg: #0d0714;
@@ -7,11 +35,11 @@
   --text: #f4ecff;
   --muted: #b7a6cc;
   --gold: #e8c36a;
-  --up: #e24b4b;
-  --down: #2fbf71;
+  --up: #2fbf71;
+  --down: #e24b4b;
   --wait: #7ea0d6;
-  --buy: #e24b4b;
-  --sell: #2fbf71;
+  --buy: #2fbf71;
+  --sell: #e24b4b;
   font-family: "Noto Sans TC", "PingFang TC", "Heiti TC", sans-serif;
 }
 
@@ -38,6 +66,7 @@ body {
 }
 
 .phone {
+  position: relative;
   width: min(430px, 100vw);
   min-height: 100dvh;
   height: 100dvh;
@@ -106,122 +135,232 @@ body {
   flex: none;
 }
 
+.phone.moment-live .chart-wrap {
+  position: relative;
+  z-index: 32;
+}
+
+.candle-window {
+  position: absolute;
+  z-index: 33;
+  pointer-events: none;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgba(20, 12, 34, 0.8);
+}
+
+.candle-window.hidden {
+  display: none !important;
+}
+
 .moment-stage {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 24;
   pointer-events: none;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 6px;
+  overflow: hidden;
+  background: #0b0712;
 }
 
 .moment-burst {
   position: absolute;
   inset: 0;
   background:
-    repeating-linear-gradient(
-      118deg,
-      transparent 0 10px,
-      rgba(232, 195, 106, 0.05) 10px 12px
-    ),
-    linear-gradient(180deg, transparent 28%, rgba(20, 12, 34, 0.55) 100%);
+    radial-gradient(circle at 28% 42%, rgba(232, 195, 106, 0.22), transparent 46%),
+    linear-gradient(180deg, rgba(11, 7, 18, 0.15), rgba(11, 7, 18, 0.72));
 }
 
 .moment-reversal .moment-burst {
   background:
-    repeating-linear-gradient(
-      62deg,
-      transparent 0 10px,
-      rgba(226, 75, 75, 0.1) 10px 12px
-    ),
-    radial-gradient(circle at 78% 78%, rgba(226, 75, 75, 0.16), transparent 42%);
+    radial-gradient(circle at 28% 42%, rgba(226, 75, 75, 0.24), transparent 46%),
+    linear-gradient(180deg, rgba(11, 7, 18, 0.15), rgba(11, 7, 18, 0.72));
 }
 
 .moment-stall .moment-burst {
   background:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0 14px,
-      rgba(126, 160, 214, 0.1) 14px 16px
-    ),
-    radial-gradient(circle at 78% 78%, rgba(126, 160, 214, 0.16), transparent 42%);
+    radial-gradient(circle at 28% 42%, rgba(126, 160, 214, 0.22), transparent 46%),
+    linear-gradient(180deg, rgba(11, 7, 18, 0.15), rgba(11, 7, 18, 0.72));
 }
 
-.moment-banner,
-.moment-bubbles,
-.moment-cast {
-  position: relative;
-  z-index: 1;
-}
-
-.moment-banner {
+.moment-action {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  right: 8px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
+}
+
+.moment-stall .moment-action {
+  object-fit: contain;
+  object-position: left bottom;
+  inset: auto;
+  left: -6%;
+  bottom: 0;
+  width: auto;
+  height: 100%;
+  max-width: 92%;
+}
+
+.moment-action.fallback {
+  left: 8%;
+  bottom: 18%;
+  width: 58%;
+  height: 58%;
+  border-radius: 28px;
+  display: grid;
+  place-items: center;
+  color: #f4ecff;
+  font-size: 72px;
+  font-weight: 800;
+}
+
+.moment-copy {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 28px;
+  z-index: 2;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 72%;
+}
+
+.moment-kind,
+.moment-group,
+.moment-speaker,
+.moment-line {
+  margin: 0;
+  text-shadow:
+    0 2px 0 #140c22,
+    0 0 12px #140c22;
 }
 
 .moment-kind {
-  background: #f4ecff;
-  color: #1a1028;
+  color: #f4ecff;
+  font-family: "CutIn Sans", "WenQuanYi Micro Hei", sans-serif;
   font-weight: 800;
-  letter-spacing: 0.12em;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 13px;
+  letter-spacing: 0.16em;
+  font-size: 28px;
 }
 
 .moment-group {
   color: var(--gold);
-  font-size: 11px;
-  text-shadow: 0 1px 2px #140c22;
+  font-family: "CutIn Sans", "WenQuanYi Micro Hei", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
 }
 
-.moment-bubbles {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-width: 78%;
+.moment-speaker,
+.moment-line {
+  color: #fff8ea;
 }
 
-.moment-bubble {
-  background: #f7f1e4;
-  color: #1a1028;
-  border-radius: 14px 14px 14px 4px;
-  padding: 6px 8px;
-  font-size: 12px;
-  line-height: 1.35;
-  box-shadow: 0 2px 0 rgba(20, 12, 34, 0.35);
+.emotion-eager .moment-speaker,
+.emotion-eager .moment-line {
+  font-family: "CutIn Sans", "WenQuanYi Micro Hei", sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.01em;
 }
 
-.moment-bubble.reply {
-  align-self: flex-end;
-  border-radius: 14px 14px 4px 14px;
-  background: #efe4c8;
+.emotion-eager .moment-speaker { font-size: 18px; }
+.emotion-eager .moment-line {
+  font-size: 28px;
+  line-height: 1.2;
 }
 
-.moment-cast {
-  align-self: flex-end;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(20, 12, 34, 0.72);
-  border: 1px solid var(--gold);
-  border-radius: 999px;
-  padding: 3px 8px 3px 3px;
-  font-size: 11px;
+.emotion-panic .moment-speaker,
+.emotion-panic .moment-line,
+.emotion-angry .moment-speaker,
+.emotion-angry .moment-line {
+  font-family: "CutIn Sans", "WenQuanYi Micro Hei", sans-serif;
+  font-weight: 800;
 }
 
-.moment-cast .avatar {
-  width: 36px;
-  height: 36px;
+.emotion-panic .moment-speaker,
+.emotion-angry .moment-speaker { font-size: 17px; }
+.emotion-panic .moment-line,
+.emotion-angry .moment-line {
+  font-size: 26px;
+  line-height: 1.22;
+  transform: rotate(-1.4deg);
+  transform-origin: left bottom;
+}
+
+.emotion-playful .moment-speaker,
+.emotion-playful .moment-line {
+  font-family: "CutIn Round", "WenQuanYi Micro Hei", sans-serif;
+  font-weight: 400;
+}
+
+.emotion-playful .moment-speaker { font-size: 17px; }
+.emotion-playful .moment-line {
+  font-size: 24px;
+  line-height: 1.28;
+}
+
+.emotion-teasing .moment-speaker,
+.emotion-teasing .moment-line {
+  font-family: "CutIn Kai", "WenQuanYi Micro Hei", sans-serif;
+  font-weight: 500;
+}
+
+.emotion-teasing .moment-speaker { font-size: 16px; }
+.emotion-teasing .moment-line {
+  font-size: 22px;
+  line-height: 1.3;
+  font-style: italic;
+}
+
+.emotion-unsure .moment-speaker,
+.emotion-unsure .moment-line {
+  font-family: "CutIn Kai", "WenQuanYi Micro Hei", sans-serif;
+  font-weight: 500;
+}
+
+.emotion-unsure .moment-speaker { font-size: 15px; }
+.emotion-unsure .moment-line {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.emotion-calm .moment-speaker,
+.emotion-calm .moment-line,
+.emotion-precise .moment-speaker,
+.emotion-precise .moment-line,
+.emotion-patient .moment-speaker,
+.emotion-patient .moment-line,
+.emotion-host .moment-speaker,
+.emotion-host .moment-line {
+  font-family: "CutIn Serif", "WenQuanYi Micro Hei", serif;
+}
+
+.emotion-calm .moment-speaker,
+.emotion-host .moment-speaker { font-size: 15px; font-weight: 600; }
+.emotion-calm .moment-line,
+.emotion-host .moment-line {
+  font-size: 17px;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.emotion-precise .moment-speaker { font-size: 14px; font-weight: 500; }
+.emotion-precise .moment-line {
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.emotion-patient .moment-speaker { font-size: 15px; font-weight: 500; }
+.emotion-patient .moment-line {
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0.06em;
 }
 
 .stats {
@@ -302,6 +441,11 @@ body {
   font-weight: 700;
 }
 
+.portrait-img {
+  object-fit: cover;
+  background: #140c22;
+}
+
 .actions {
   padding: 10px;
   display: flex;
@@ -335,22 +479,22 @@ button.selected {
 }
 
 button.up-btn {
-  background: #8d2430;
+  background: #1d6b48;
 }
 button.flat-btn {
   background: #3d4d73;
 }
 button.down-btn {
-  background: #1d6b48;
+  background: #8d2430;
 }
 button.wait {
   background: #35507a;
 }
 button.buy {
-  background: #a12834;
+  background: #1f7a4d;
 }
 button.sell {
-  background: #1f7a4d;
+  background: #a12834;
 }
 button.primary {
   background: linear-gradient(180deg, #c9a24a, #8d6a22);
@@ -367,6 +511,15 @@ button.primary {
   color: var(--gold);
   font-size: 12px;
   min-height: 16px;
+}
+
+.iex-note {
+  margin-top: 8px;
+  line-height: 1.4;
+}
+
+.iex-note a {
+  color: var(--gold);
 }
 
 .members {

@@ -9,19 +9,20 @@ import {
 import { SessionEngine } from "./game/session";
 import { segmentStats } from "./game/market";
 import type { Action, Guess, SessionSnapshot } from "./game/types";
+import { loadArtHook } from "./integrations/castArt";
 import { createPlaceholderArt } from "./integrations/placeholderArt";
-import {
-  createPlaceholderCatalog,
-  pickRandomDay,
-} from "./integrations/placeholderData";
+import type { ArtHook } from "./integrations/contracts";
+import { createIexCatalog, IEX_ATTRIBUTION } from "./integrations/iexCatalog";
+import { pickRandomDay } from "./integrations/placeholderData";
 import { loadDialogueHook } from "./integrations/dialogueBank";
 import { createPlaceholderEffects } from "./integrations/placeholderEffects";
 import { createChartGame, type PlayScene } from "./scenes/PlayScene";
 import { money, pct, px, signed } from "./ui/format";
+import { cutInEmotion } from "./game/emotion";
 
-const catalog = createPlaceholderCatalog();
+const catalog = createIexCatalog();
 const effects = createPlaceholderEffects();
-const art = createPlaceholderArt();
+let art: ArtHook = createPlaceholderArt();
 
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("missing #app");
@@ -45,7 +46,8 @@ app.innerHTML = `
       </div>
       <div id="join-panel" class="hidden">
         <h1 id="lobby-group-name"></h1>
-        <p class="muted">加入這個群之後才能開始。群組成員會在盤中吐槽、接話、喊單。這不是真實下單，也不構成投資建議。</p>
+        <p class="muted">加入這個群之後才能開始。第一版重播美股 IEX 歷史分鐘線，綠漲紅跌。群組成員會在盤中吐槽、接話、喊單。這不是真實下單，也不構成投資建議。</p>
+        <p class="muted iex-note">${IEX_ATTRIBUTION} <a href="https://www.iex.io/legal/hist-data-terms" target="_blank" rel="noreferrer">IEX Historical Data Terms of Use</a></p>
         <div class="members" id="lobby-members"></div>
         <button class="primary" id="join-btn">加入這個群</button>
         <button class="primary hidden" id="start-btn">開始今日練習</button>
@@ -55,9 +57,7 @@ app.innerHTML = `
       <div class="notice" id="lobby-notice"></div>
     </section>
     <div id="play-ui" class="hidden">
-      <div class="chart-wrap" id="chart">
-        <div id="moment-stage" class="moment-stage hidden" aria-live="polite"></div>
-      </div>
+      <div class="chart-wrap" id="chart"></div>
       <section class="stats" id="stats"></section>
       <section class="panel" id="reveal-panel">
         <h2>本段資料</h2>
@@ -70,12 +70,12 @@ app.innerHTML = `
       <section class="chat" id="chat"></section>
       <section class="actions" id="actions">
         <div class="muted" id="action-hint">播放中，先看盤。</div>
-        <div class="row" id="guess-row">
+        <div class="row hidden" id="guess-row">
           <button class="up-btn" data-guess="up">看漲</button>
           <button class="flat-btn" data-guess="flat">看平</button>
           <button class="down-btn" data-guess="down">看跌</button>
         </div>
-        <div class="row" id="action-row">
+        <div class="row hidden" id="action-row">
           <button class="wait" data-action="wait">等待</button>
           <button class="buy" data-action="buy">買進</button>
           <button class="sell" data-action="sell">賣出</button>
@@ -85,6 +85,8 @@ app.innerHTML = `
       </section>
     </div>
     <section class="result hidden" id="result"></section>
+    <div id="moment-stage" class="moment-stage hidden" aria-live="polite"></div>
+    <div id="candle-window" class="candle-window hidden" aria-hidden="true"></div>
   </div>
 `;
 
@@ -95,7 +97,11 @@ const chartEl = $("#chart");
 const phasePill = $("#phase-pill");
 const statsEl = $("#stats");
 const ohlcEl = $("#ohlc");
+const phoneNode = document.querySelector<HTMLElement>(".phone");
+if (!phoneNode) throw new Error("missing .phone");
+const phoneEl: HTMLElement = phoneNode;
 const momentStage = $("#moment-stage");
+const candleWindow = $("#candle-window");
 const chatEl = $("#chat");
 const callsEl = $("#calls");
 const noticeEl = $("#notice");
@@ -125,6 +131,10 @@ function $(selector: string): HTMLElement {
 }
 
 function portrait(id: string): string {
+  const src = art.imageFor?.(id);
+  if (src) {
+    return `<img class="avatar portrait-img" src="${src}" alt="" />`;
+  }
   const artInfo = art.portraitFor(id);
   return `<div class="avatar" style="background:hsl(${artInfo.hue} 70% 62%)">${artInfo.label}</div>`;
 }
@@ -230,40 +240,68 @@ function renderCalls(snapshot: SessionSnapshot): void {
     .join("");
 }
 
+function syncChartLayout(): void {
+  chart?.scene.relayout();
+  requestAnimationFrame(() => {
+    chart?.scene.relayout();
+    placeMovingCandle();
+  });
+}
+
+function placeMovingCandle(): void {
+  const live = phoneEl.classList.contains("moment-live");
+  const frame = live ? chart?.scene.latestCandleFrame() : null;
+  if (!live || !frame) {
+    chartEl.style.clipPath = "";
+    candleWindow.classList.add("hidden");
+    return;
+  }
+  const right = Math.max(0, chartEl.clientWidth - frame.x - frame.width);
+  const bottom = Math.max(0, chartEl.clientHeight - frame.y - frame.height);
+  chartEl.style.clipPath = `inset(${frame.y}px ${right}px ${bottom}px ${frame.x}px)`;
+  const chartRect = chartEl.getBoundingClientRect();
+  const phoneRect = phoneEl.getBoundingClientRect();
+  candleWindow.classList.remove("hidden");
+  candleWindow.style.left = `${chartRect.left - phoneRect.left + frame.x}px`;
+  candleWindow.style.top = `${chartRect.top - phoneRect.top + frame.y}px`;
+  candleWindow.style.width = `${frame.width}px`;
+  candleWindow.style.height = `${frame.height}px`;
+}
+
 function renderMoment(snapshot: SessionSnapshot): void {
   const beat = snapshot.reaction;
-  if (!beat) {
+  const live = Boolean(beat) && snapshot.phase === "playback";
+  phoneEl.classList.toggle("moment-live", live);
+  chartEl.classList.toggle("chart-focus", live);
+  if (!beat || !live) {
     momentStage.classList.add("hidden");
     momentStage.innerHTML = "";
+    delete momentStage.dataset.emotion;
+    syncChartLayout();
     return;
   }
   const lead = beat.lines[0];
-  const reply = beat.lines[1];
-  const cast = lead ? portrait(lead.speakerId) : portrait("guan");
-  momentStage.className = `moment-stage moment-${beat.kind}`;
+  const speakerId = lead?.speakerId ?? "guan";
+  const emotion = cutInEmotion(lead, beat.kind);
+  const actionSrc = art.actionImageFor?.(speakerId, beat.kind) ?? art.imageFor?.(speakerId);
+  const fallback = art.portraitFor(speakerId);
+  momentStage.className = `moment-stage moment-${beat.kind} emotion-${emotion}`;
+  momentStage.dataset.emotion = emotion;
   momentStage.innerHTML = `
     <div class="moment-burst" aria-hidden="true"></div>
-    <div class="moment-banner">
-      <span class="moment-kind">${beat.label}</span>
-      <span class="moment-group">${beat.groupName}</span>
-    </div>
-    <div class="moment-bubbles">
-      ${
-        lead
-          ? `<div class="moment-bubble"><b>${lead.speakerName}</b> ${lead.text}</div>`
-          : ""
-      }
-      ${
-        reply
-          ? `<div class="moment-bubble reply"><b>${reply.speakerName}</b> ${reply.text}</div>`
-          : ""
-      }
-    </div>
-    <div class="moment-cast">
-      ${cast}
-      <span>${lead?.speakerName ?? "群組"} · ${beat.reaction}</span>
+    ${
+      actionSrc
+        ? `<img class="moment-action" src="${actionSrc}" alt="" />`
+        : `<div class="moment-action fallback" style="background:hsl(${fallback.hue} 70% 42%)">${fallback.label}</div>`
+    }
+    <div class="moment-copy">
+      <div class="moment-kind">${beat.label}</div>
+      <div class="moment-group">${beat.groupName}</div>
+      <div class="moment-speaker">${lead?.speakerName ?? "群組"} · ${beat.reaction}</div>
+      ${lead ? `<p class="moment-line">${lead.text}</p>` : ""}
     </div>
   `;
+  syncChartLayout();
 }
 
 function renderChat(snapshot: SessionSnapshot): void {
@@ -310,7 +348,9 @@ function renderResult(snapshot: SessionSnapshot): void {
   const result = snapshot.result;
   if (!result) return;
   const source =
-    result.source === "placeholder" ? "示範合成盤（非正式歷史資料）" : "歷史資料";
+    result.source === "placeholder"
+      ? "示範合成盤（非正式歷史資料）"
+      : `IEX 歷史重播 · ${snapshot.day?.symbol ?? "美股"}。${IEX_ATTRIBUTION}`;
   resultEl.innerHTML = `
     <h1>${snapshot.groupName} · 收盤結算 · ${result.grade}</h1>
     <p>總分 <b>${result.score}</b></p>
@@ -335,7 +375,8 @@ function armHesitation(snapshot: SessionSnapshot): void {
 
 function render(snapshot: SessionSnapshot): void {
   const title = snapshot.groupName || "尚未命名";
-  phasePill.textContent = `${title} · ${PHASE_LABEL[snapshot.phase]}`;
+  const symbol = snapshot.day?.symbol ? ` · ${snapshot.day.symbol}` : "";
+  phasePill.textContent = `${title}${symbol} · ${PHASE_LABEL[snapshot.phase]}`;
 
   const inLobby = snapshot.phase === "lobby";
   const inResult = snapshot.phase === "result";
@@ -364,7 +405,20 @@ function render(snapshot: SessionSnapshot): void {
   armHesitation(snapshot);
 }
 
+function preloadActionArt(): void {
+  for (const member of CAST) {
+    for (const kind of ["breakout", "reversal", "stall"] as const) {
+      const src = art.actionImageFor?.(member.id, kind);
+      if (!src) continue;
+      const image = new Image();
+      image.src = src;
+    }
+  }
+}
+
 async function boot(): Promise<void> {
+  art = await loadArtHook();
+  preloadActionArt();
   const dialogue = await loadDialogueHook();
   engine = new SessionEngine({
     dialogue,
