@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>當沖群英 · 演出原型</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23120e1a'/><rect x='4' y='3' width='3' height='10' fill='%23e23b3b'/><rect x='9' y='5' width='3' height='8' fill='%231faa59'/></svg>" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="phone">
+      <header class="top">
+        <p class="eyebrow">Daytrade Heroes</p>
+        <h1>當沖群英 · 關卡演出</h1>
+        <p class="disclaimer">練習用讀圖標註，不是投資建議，也不構成買賣依據。</p>
+      </header>
+
+      <nav class="segments" id="segments" aria-label="範例行情"></nav>
+
+      <section class="stage-wrap">
+        <div class="chart-stage">
+          <canvas id="chart" width="390" height="580" aria-label="K 線演出畫布"></canvas>
+          <aside id="dialogue-overlay" class="cutin" hidden>
+            <canvas data-cutin aria-hidden="true"></canvas>
+            <p class="sr-only" data-live aria-live="polite"></p>
+          </aside>
+        </div>
+        <div class="hud">
+          <span id="stage-chip" class="chip">尚未播放</span>
+          <span id="progress" class="muted">0 / 0</span>
+        </div>
+      </section>
+
+      <label class="group-name">
+        群組名稱
+        <input id="group-name" type="text" maxlength="16" value="當沖同學會" />
+      </label>
+
+      <section class="panel">
+        <h2>這一段在練什麼</h2>
+        <p id="blurb" class="muted"></p>
+        <ul id="explain"></ul>
+      </section>
+
+      <section class="controls">
+        <button type="button" id="play">播放</button>
+        <button type="button" id="pause">暫停</button>
+        <button type="button" id="step">下一根</button>
+        <button type="button" id="show-all">一次看完</button>
+        <button type="button" id="reset">重來</button>
+      </section>
+
+      <section class="controls secondary">
+        <button type="button" data-beat="zoomOut">鏡頭拉遠</button>
+        <button type="button" data-beat="zoomIn">鏡頭拉近</button>
+        <button type="button" data-beat="shake">鏡頭震動</button>
+        <button type="button" data-effect="flame">上漲火焰</button>
+        <button type="button" data-effect="inkTide">下跌墨潮</button>
+        <button type="button" data-effect="frostShatter">跌破霜裂</button>
+      </section>
+
+      <section class="panel">
+        <h2>可讀價位</h2>
+        <ul id="levels"></ul>
+        <h2>關鍵時刻</h2>
+        <ul id="moments"></ul>
+      </section>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
