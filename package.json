@@ -1,0 +1,24 @@
+{
+  "name": "daytrade-heroes",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "當沖群英 Daytrade Heroes — mobile day-trading practice game",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "cap:sync": "npm run build && cap sync"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

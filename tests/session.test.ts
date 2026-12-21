@@ -1,0 +1,284 @@
+import { describe, expect, it } from "vitest";
+import { SessionEngine } from "../src/game/session";
+import { PLACEHOLDER_DAYS } from "../src/integrations/placeholderData";
+import { createPlaceholderDialogue } from "../src/integrations/placeholderDialogue";
+import { applyAction, forceClose } from "../src/game/market";
+import { detectKeyMoment } from "../src/game/moments";
+import type { Candle } from "../src/game/types";
+import { LOT_SIZE, START_CASH } from "../src/game/types";
+import {
+  aggregateFiveMinute,
+  cutSegments,
+} from "../src/integrations/iexCatalog";
+import { CAST } from "../src/game/group";
+import {
+  DEFAULT_GROUP_NAME,
+  normalizeGroupName,
+  substituteGroupName,
+} from "../src/game/groupName";
+import { cutInEmotion } from "../src/game/emotion";
+import { wrapCutInLine } from "../src/game/cutInWrap";
+
+function engine(groupName?: string) {
+  return new SessionEngine({
+    dialogue: createPlaceholderDialogue(),
+    candleMs: 0,
+    groupName,
+    rng: () => 0.1,
+  });
+}
+
+function readyEngine(groupName = DEFAULT_GROUP_NAME) {
+  const session = engine(groupName);
+  session.joinGroup();
+  return session;
+}
+
+function playUntilDecision(session: SessionEngine): void {
+  session.flushPlayback();
+  const snap = session.snapshot();
+  if (snap.phase === "reveal") session.continueFromReveal();
+}
+
+describe("group naming and join", () => {
+  it("requires a name and a join before play", () => {
+    const session = engine();
+    session.startDay(PLACEHOLDER_DAYS[0]);
+    expect(session.snapshot().phase).toBe("lobby");
+    expect(session.snapshot().notice).toMatch(/取名/);
+    expect(session.snapshot().groupName).toBe(DEFAULT_GROUP_NAME);
+    expect(session.snapshot().named).toBe(false);
+
+    expect(session.nameGroup("紅K研究所")).toBe(true);
+    session.startDay(PLACEHOLDER_DAYS[0]);
+    expect(session.snapshot().phase).toBe("lobby");
+    expect(session.snapshot().notice).toMatch(/加入/);
+
+    expect(session.joinGroup()).toBe(true);
+    session.startDay(PLACEHOLDER_DAYS[0]);
+    expect(session.snapshot().phase).toBe("reveal");
+    expect(session.snapshot().groupName).toBe("紅K研究所");
+  });
+
+  it("rejects an empty group name", () => {
+    expect(normalizeGroupName("   ")).toBeNull();
+    const session = engine();
+    expect(session.nameGroup("")).toBe(false);
+  });
+
+  it("substitutes the chosen group name into dialogue", () => {
+    expect(substituteGroupName("歡迎來到 {groupName}", "紅K研究所")).toBe(
+      "歡迎來到 紅K研究所",
+    );
+    const session = engine();
+    session.nameGroup("紅K研究所");
+    session.joinGroup();
+    session.startDay(PLACEHOLDER_DAYS[0]);
+    expect(
+      session.snapshot().comments.some((line) => line.text.includes("{groupName}")),
+    ).toBe(false);
+    expect(
+      session.snapshot().comments.some((line) => line.text.includes("紅K研究所")),
+    ).toBe(true);
+  });
+});
+
+describe("session loop", () => {
+  it("plays a full placeholder day and ends flat", () => {
+    const session = readyEngine();
+    const day = PLACEHOLDER_DAYS[0];
+    session.startDay(day);
+
+    expect(session.snapshot().groupId).toBe("practice_room");
+    expect(session.snapshot().phase).toBe("reveal");
+    expect(session.snapshot().revealed.length).toBe(day.segments[0].candles.length);
+    expect(session.snapshot().members.map((member) => member.name)).toEqual(
+      CAST.map((member) => member.name),
+    );
+    expect(session.snapshot().members.some((member) => member.style === "luck")).toBe(
+      true,
+    );
+
+    for (let i = 0; i < day.segments.length - 1; i += 1) {
+      session.continueFromReveal();
+      expect(session.snapshot().phase).toBe("decision");
+      expect(session.snapshot().calls.length).toBe(CAST.length);
+      session.setGuess(i % 2 === 0 ? "up" : "down");
+      session.choose(i === 0 ? "buy" : i === 2 ? "sell" : "wait");
+      expect(["reveal", "result"]).toContain(session.snapshot().phase);
+    }
+
+    expect(session.snapshot().calls.length).toBe(CAST.length);
+    session.continueFromReveal();
+    const end = session.snapshot();
+    expect(end.phase).toBe("result");
+    expect(end.position).toBe(0);
+    expect(end.result).not.toBeNull();
+    expect(end.result?.guessTotal).toBe(day.segments.length - 1);
+    expect(end.comments.some((line) => line.speakerName === "館長" || line.speakerName === "阿凱")).toBe(
+      true,
+    );
+  });
+
+  it("refuses an action before a guess", () => {
+    const session = readyEngine();
+    session.startDay(PLACEHOLDER_DAYS[0]);
+    session.continueFromReveal();
+    session.choose("buy");
+    const snap = session.snapshot();
+    expect(snap.phase).toBe("decision");
+    expect(snap.position).toBe(0);
+    expect(snap.notice).toMatch(/先猜/);
+  });
+
+  it("does not open a decision window after the last segment", () => {
+    const session = readyEngine();
+    const day = PLACEHOLDER_DAYS[1];
+    session.startDay(day);
+    for (let i = 0; i < day.segments.length - 1; i += 1) {
+      playUntilDecision(session);
+      session.setGuess("flat");
+      session.choose("wait");
+    }
+    expect(session.snapshot().phase).toBe("reveal");
+    session.continueFromReveal();
+    expect(session.snapshot().phase).toBe("result");
+  });
+});
+
+describe("key chart moments", () => {
+  const candle = (
+    t: string,
+    o: number,
+    h: number,
+    l: number,
+    c: number,
+  ): Candle => ({ t, o, h, l, c, v: 1000 });
+
+  it("classifies breakout, reversal, and stall", () => {
+    expect(
+      detectKeyMoment([
+        candle("1", 100, 100.4, 99.8, 100.2),
+        candle("2", 100.2, 100.9, 100.1, 100.8),
+      ]),
+    ).toBe("breakout");
+    expect(
+      detectKeyMoment([
+        candle("1", 100.2, 100.9, 100.1, 100.8),
+        candle("2", 100.8, 100.9, 100.1, 100.3),
+      ]),
+    ).toBe("reversal");
+    expect(
+      detectKeyMoment([
+        candle("1", 100, 101.2, 99.9, 101.0),
+        candle("2", 101.0, 101.2, 100.9, 101.05),
+        candle("3", 101.05, 101.15, 100.95, 101.02),
+      ]),
+    ).toBe("stall");
+  });
+
+  it("inserts on-chart group reactions and substitutes the group name", () => {
+    const session = readyEngine("紅K研究所");
+    const day = PLACEHOLDER_DAYS[0];
+    const seen = new Set<string>();
+    session.subscribe((snap) => {
+      if (snap.reaction) {
+        seen.add(snap.reaction.kind);
+        expect(snap.reaction.groupName).toBe("紅K研究所");
+        expect(snap.reaction.lines.length).toBeGreaterThan(0);
+        expect(
+          snap.reaction.lines.every((line) => !line.text.includes("{groupName}")),
+        ).toBe(true);
+        expect(snap.reaction.groupName).toBe("紅K研究所");
+      }
+    });
+    session.startDay(day);
+    for (let i = 0; i < day.segments.length - 1; i += 1) {
+      session.continueFromReveal();
+      session.setGuess("flat");
+      session.choose("wait");
+    }
+    expect(seen.has("breakout")).toBe(true);
+    expect(seen.has("reversal")).toBe(true);
+    expect(seen.has("stall")).toBe(true);
+    expect(session.snapshot().moments.length).toBeGreaterThan(0);
+    expect(session.snapshot().reaction).toBeNull();
+    expect(
+      session.snapshot().comments.some((line) => line.text.includes("紅K研究所")),
+    ).toBe(true);
+  });
+});
+
+describe("IEX replay shaping", () => {
+  it("aggregates one-minute bars into five-minute candles and segments", () => {
+    const bars = [
+      { t: "09:30", stamp: "2026-12-16T09:30:00-05:00", o: 10, h: 11, l: 9, c: 10.5, v: 100 },
+      { t: "09:31", stamp: "2026-12-16T09:31:00-05:00", o: 10.5, h: 12, l: 10, c: 11, v: 80 },
+      { t: "09:35", stamp: "2026-12-16T09:35:00-05:00", o: 11, h: 11.2, l: 10.8, c: 11.1, v: 40 },
+    ];
+    const five = aggregateFiveMinute(bars);
+    expect(five).toHaveLength(2);
+    expect(five[0]).toMatchObject({ t: "09:30", o: 10, h: 12, l: 9, c: 11, v: 180 });
+    const candles = Array.from({ length: 14 }, (_, index) => ({
+      t: `10:${String(index).padStart(2, "0")}`,
+      o: 10,
+      h: 10,
+      l: 10,
+      c: 10,
+      v: 1,
+    }));
+    expect(cutSegments(candles).map((segment) => segment.candles.length)).toEqual([
+      6, 6,
+    ]);
+  });
+});
+
+describe("cut-in emotion type", () => {
+  it("changes emotion from line tags and speaker", () => {
+    expect(cutInEmotion({ speakerId: "kai", tags: ["eager"] }, "breakout")).toBe("eager");
+    expect(cutInEmotion({ speakerId: "yu", tags: ["nervous"] }, "reversal")).toBe("panic");
+    expect(cutInEmotion({ speakerId: "mei", tags: ["data"] }, "stall")).toBe("precise");
+    expect(cutInEmotion({ speakerId: "nana", tags: ["luck"] }, "breakout")).toBe("playful");
+    expect(cutInEmotion({ speakerId: "lin" }, "breakout")).toBe("calm");
+    expect(cutInEmotion({ speakerId: "kai" }, "reversal")).toBe("panic");
+  });
+});
+
+describe("cut-in line wrap", () => {
+  it("wraps on phrase boundaries and keeps the last line from becoming one character", () => {
+    expect(wrapCutInLine("請用練習的方式處理：條件、風險、出場。", 12)).toEqual([
+      "請用練習的方式處理：",
+      "條件、風險、出場。",
+    ]);
+    expect(wrapCutInLine("請用練習的方式處理：條件、風險、出場。", 12).at(-1)).not.toBe("出");
+    expect(wrapCutInLine("請用練習的方式處理：條件、風險、出場。", 12).join("")).toBe(
+      "請用練習的方式處理：條件、風險、出場。",
+    );
+    const long = wrapCutInLine("這種磨盤最容易做出多餘的單。", 8);
+    expect(long.join("")).toBe("這種磨盤最容易做出多餘的單。");
+    expect(long.at(-1)?.replace(/[。]/g, "").length ?? 0).toBeGreaterThan(1);
+    expect(long.every((part) => part.length <= 8)).toBe(true);
+  });
+});
+
+describe("trading math", () => {
+  it("force-closes a long at the last price", () => {
+    const opened = applyAction(
+      {
+        cash: START_CASH,
+        position: 0,
+        avgPrice: 0,
+        realized: 0,
+        feesPaid: 0,
+      },
+      "buy",
+      100,
+      0,
+      1,
+    );
+    expect(opened.book.position).toBe(LOT_SIZE);
+    const closed = forceClose(opened.book, 101, 5);
+    expect(closed.book.position).toBe(0);
+    expect(closed.fills[0]?.reason).toBe("forced_close");
+  });
+});
