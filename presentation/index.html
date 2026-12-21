@@ -20,15 +20,9 @@
       <section class="stage-wrap">
         <div class="chart-stage">
           <canvas id="chart" width="390" height="500" aria-label="K 線演出畫布"></canvas>
-          <aside id="dialogue-overlay" class="dialogue-overlay" hidden>
-            <canvas data-portrait width="72" height="72" aria-hidden="true"></canvas>
-            <div class="speech">
-              <p class="speech-meta">
-                <strong data-speaker></strong>
-                <span data-reaction></span>
-              </p>
-              <p data-line></p>
-            </div>
+          <aside id="dialogue-overlay" class="cutin" hidden>
+            <canvas data-cutin aria-hidden="true"></canvas>
+            <p class="sr-only" data-live aria-live="polite"></p>
           </aside>
         </div>
         <div class="hud">

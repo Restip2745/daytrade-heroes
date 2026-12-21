@@ -6,7 +6,12 @@ import { createStage } from "./player.js";
 
 const canvas = document.querySelector("#chart");
 const overlay = createDialogueOverlay(document.querySelector("#dialogue-overlay"));
-const stage = createStage(canvas, { groupName: DEFAULT_GROUP_NAME });
+const stage = createStage(canvas, {
+  groupName: DEFAULT_GROUP_NAME,
+  onFrame(snapshot) {
+    overlay.show(snapshot.dialogue, snapshot.latestCandle);
+  },
+});
 const segmentsEl = document.querySelector("#segments");
 const explainEl = document.querySelector("#explain");
 const levelsEl = document.querySelector("#levels");
@@ -49,7 +54,7 @@ function renderSnapshot(snapshot) {
   const segment = getSegment(currentId);
   blurbEl.textContent = segment.blurb;
   progressEl.textContent = `${snapshot.visibleCount} / ${snapshot.total}`;
-  overlay.show(snapshot.dialogue);
+  overlay.show(snapshot.dialogue, snapshot.latestCandle);
 
   if (!snapshot.analysis) {
     stageChip.textContent = "尚未播放";

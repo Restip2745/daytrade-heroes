@@ -68,6 +68,23 @@ export function situationForMoment(moment) {
   return null;
 }
 
+/** Cut-in pose: tease on breakout, panic on reversal, portrait otherwise. */
+export function poseForSituation(situation) {
+  if (situation === "breakout") return "tease";
+  if (situation === "reversal") return "panic";
+  return "portrait";
+}
+
+export function portraitCandidates(speakerId, pose = "portrait") {
+  const id = speakerId || "guan";
+  const files = [];
+  if (pose === "tease" || pose === "panic") {
+    files.push(`../art/portraits/${id}-${pose}.png`);
+  }
+  files.push(`../art/portraits/${id}.png`);
+  return files;
+}
+
 export function normalizeDialogueLine(raw, groupName = DEFAULT_GROUP_NAME) {
   if (!raw) return null;
   const speakerId = raw.speaker || raw.speakerId || "guan";

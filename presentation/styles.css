@@ -95,59 +95,32 @@ body {
   background: #120e1a;
 }
 
-.dialogue-overlay {
+.cutin {
   position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 10px;
-  display: flex;
-  gap: 10px;
-  align-items: flex-end;
+  inset: 0;
   pointer-events: none;
 }
 
-.dialogue-overlay[hidden] {
+.cutin[hidden] {
   display: none;
 }
 
-.dialogue-overlay canvas {
-  flex: 0 0 auto;
-  border-radius: 50%;
-  border: 2px solid var(--speaker-accent, var(--gold));
-  background: #1a1424;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+.cutin canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.speech {
-  flex: 1;
-  min-width: 0;
-  padding: 8px 10px 10px;
-  border-radius: 14px 14px 14px 4px;
-  background: rgba(18, 14, 26, 0.92);
-  border: 1px solid var(--speaker-accent, var(--gold));
-  color: var(--text);
-}
-
-.speech-meta {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  margin: 0 0 4px;
-  font-size: 0.78rem;
-}
-
-.speech-meta strong {
-  color: var(--speaker-accent, var(--gold));
-}
-
-.speech-meta span,
-.speech p:last-child {
-  margin: 0;
-}
-
-.speech p:last-child {
-  font-size: 0.92rem;
-  line-height: 1.4;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .group-name {

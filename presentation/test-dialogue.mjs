@@ -3,6 +3,8 @@ import {
   KEY_MOMENT_LINES,
   createDialoguePicker,
   fillGroupName,
+  portraitCandidates,
+  poseForSituation,
 } from "./src/dialogue.js";
 
 function assert(condition, message) {
@@ -40,5 +42,18 @@ picker.setBank({
 const bankLine = picker.pick({ kind: "reversal" });
 assert(bankLine.speakerId === "lin", "bank speaker");
 assert(bankLine.text === "紅K觀察站 先承認反轉。", bankLine.text);
+
+assert(poseForSituation("breakout") === "tease", "breakout uses tease art");
+assert(poseForSituation("reversal") === "panic", "reversal uses panic art");
+assert(poseForSituation("stall") === "portrait", "stall uses portrait art");
+assert(
+  portraitCandidates("kai", "tease")[0] === "../art/portraits/kai-tease.png",
+  "tease art path",
+);
+assert(
+  portraitCandidates("lin", "panic")[0] === "../art/portraits/lin-panic.png",
+  "panic art path",
+);
+assert(portraitCandidates("guan", "portrait")[0] === "../art/portraits/guan.png", "portrait path");
 
 console.log("dialogue tests passed");

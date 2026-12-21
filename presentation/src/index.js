@@ -9,5 +9,7 @@ export {
   KEY_MOMENT_LINES,
   createDialoguePicker,
   fillGroupName,
+  portraitCandidates,
+  poseForSituation,
   situationForMoment,
 } from "./dialogue.js";

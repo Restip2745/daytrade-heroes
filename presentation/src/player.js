@@ -32,6 +32,7 @@ export function createStage(canvas, options = {}) {
     lastBeatAt: -Infinity,
     holdUntil: 0,
     dialogue: null,
+    latestCandle: null,
     running: true,
   };
 
@@ -43,7 +44,7 @@ export function createStage(canvas, options = {}) {
 
   function drawNow(now = performance.now()) {
     const cam = camera.update(now);
-    drawChart(ctx, canvas, {
+    const drawn = drawChart(ctx, canvas, {
       bars: visibleBars(),
       analysis: state.analysis,
       camera: cam,
@@ -51,6 +52,7 @@ export function createStage(canvas, options = {}) {
       now,
       highlightIndex: state.highlightIndex,
     });
+    state.latestCandle = drawn?.latestCandle ?? null;
   }
 
   function emit() {
@@ -69,6 +71,7 @@ export function createStage(canvas, options = {}) {
       highlightIndex: state.highlightIndex,
       camera: camera.snapshot(),
       dialogue: state.dialogue,
+      latestCandle: state.latestCandle,
       groupName: dialogue.getGroupName(),
     };
   }
@@ -237,7 +240,7 @@ export function createStage(canvas, options = {}) {
     }
     const cam = camera.update(now);
     state.effects = state.effects.filter((item) => now - item.startedAt < TIMING.effectMs);
-    drawChart(ctx, canvas, {
+    const drawn = drawChart(ctx, canvas, {
       bars: visibleBars(),
       analysis: state.analysis,
       camera: cam,
@@ -245,6 +248,8 @@ export function createStage(canvas, options = {}) {
       now,
       highlightIndex: state.highlightIndex,
     });
+    state.latestCandle = drawn?.latestCandle ?? null;
+    options.onFrame?.(snapshot());
     requestAnimationFrame(frame);
   }
 

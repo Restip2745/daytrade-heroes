@@ -10,6 +10,8 @@ python3 -m http.server 4173
 
 然後打開 `http://127.0.0.1:4173/presentation/`。
 
+若倉庫根目錄已有 `art/portraits/`，關鍵時刻會載入阿凱、林姐、小雨、老周、美琪、阿哲、娜娜、館長的肖像與 tease／panic 反應圖。沒有這些檔時，切入仍會出現，只是改用簡易剪影。
+
 分析與對白測試：
 
 ```bash

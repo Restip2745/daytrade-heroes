@@ -13,7 +13,7 @@ function priceRange(bars, levels) {
 }
 
 export function layoutChart(width, height, bars, analysis) {
-  const pad = { top: 18, right: 52, bottom: 108, left: 12 };
+  const pad = { top: 18, right: 52, bottom: 28, left: 12 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
   const range = priceRange(bars, analysis?.levels.all ?? []);
@@ -144,6 +144,33 @@ function drawMomentMark(ctx, layout, moment) {
   ctx.fill();
 }
 
+export function projectCameraPoint(x, y, camera, focusX, focusY) {
+  const zoom = camera?.zoom ?? 1;
+  return {
+    x: focusX + (camera?.panX || 0) + (camera?.shakeX || 0) + (x - focusX) * zoom,
+    y: focusY + (camera?.panY || 0) + (camera?.shakeY || 0) + (y - focusY) * zoom,
+  };
+}
+
+export function candleScreenRect(layout, bar, index, camera, focusX, focusY, padPx = 4) {
+  const geom = candleLayout(layout, bar, index);
+  const left = geom.x - geom.bodyWidth / 2 - padPx;
+  const right = geom.x + geom.bodyWidth / 2 + padPx;
+  const top = geom.wickTop - padPx;
+  const bottom = geom.wickBottom + padPx;
+  const corners = [
+    projectCameraPoint(left, top, camera, focusX, focusY),
+    projectCameraPoint(right, top, camera, focusX, focusY),
+    projectCameraPoint(left, bottom, camera, focusX, focusY),
+    projectCameraPoint(right, bottom, camera, focusX, focusY),
+  ];
+  const xs = corners.map((point) => point.x);
+  const ys = corners.map((point) => point.y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+}
+
 export function drawChart(ctx, canvas, state) {
   const { bars, analysis, camera, effects, now, highlightIndex } = state;
   const dpr = canvas._dpr || 1;
@@ -194,7 +221,13 @@ export function drawChart(ctx, canvas, state) {
 
   ctx.restore();
   if (analysis) drawLevels(ctx, layout, analysis.levels.all);
-  return layout;
+
+  const latestIndex = highlightIndex >= 0 ? highlightIndex : bars.length - 1;
+  const latestBar = bars[latestIndex];
+  const latestCandle = latestBar
+    ? candleScreenRect(layout, latestBar, latestIndex, camera, focusX, focusY)
+    : null;
+  return { layout, latestCandle, focusX, focusY };
 }
 
 export function resizeCanvas(canvas) {
