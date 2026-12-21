@@ -1,0 +1,282 @@
+{
+  "situation": "name_group",
+  "label": "命名群組",
+  "lines": {
+    "kai": [
+      {
+        "id": "kai.name_group.01",
+        "text": "第一次進來先取名啦，叫什麼都行，叫完再衝。",
+        "tags": [
+          "name_group"
+        ]
+      },
+      {
+        "id": "kai.name_group.02",
+        "text": "預設那些名字都能用，你也可以自己取一個比較殺的。",
+        "tags": [
+          "name_group",
+          "banter"
+        ]
+      },
+      {
+        "id": "kai.name_group.03",
+        "text": "名字取好，{groupName}才算正式開張。",
+        "tags": [
+          "name_group",
+          "group_name"
+        ]
+      },
+      {
+        "id": "kai.name_group.04",
+        "text": "不要取到一半又改，我記名字比記停損還慢。",
+        "tags": [
+          "name_group",
+          "banter"
+        ]
+      }
+    ],
+    "lin": [
+      {
+        "id": "lin.name_group.01",
+        "text": "首次進入請先為{groupName}取名。預設名稱可以選，也可以自訂。",
+        "tags": [
+          "name_group",
+          "group_name"
+        ]
+      },
+      {
+        "id": "lin.name_group.02",
+        "text": "名字定了再加入。之後對話會使用你取的名稱。",
+        "tags": [
+          "name_group"
+        ]
+      },
+      {
+        "id": "lin.name_group.03",
+        "text": "{groupName}的名稱不影響風控，但流程上必須先完成命名。",
+        "tags": [
+          "name_group",
+          "group_name"
+        ]
+      },
+      {
+        "id": "lin.name_group.04",
+        "text": "選一個你看得懂的名字即可，不必取得很熱血。",
+        "tags": [
+          "name_group"
+        ]
+      }
+    ],
+    "yu": [
+      {
+        "id": "yu.name_group.01",
+        "text": "我可以選預設的名字嗎？自己取好像有點緊張。",
+        "tags": [
+          "name_group",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.name_group.02",
+        "text": "取好之後，大家就會叫它{groupName}嗎？",
+        "tags": [
+          "name_group",
+          "group_name",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.name_group.03",
+        "text": "第一次進來要先取名喔？我還以為直接就能看盤。",
+        "tags": [
+          "name_group",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.name_group.04",
+        "text": "那我選一個比較普通的，可以嗎？",
+        "tags": [
+          "name_group",
+          "question"
+        ]
+      }
+    ],
+    "zhou": [
+      {
+        "id": "zhou.name_group.01",
+        "text": "先取名，再進場。名字不急，但沒名字就不像一個局。",
+        "tags": [
+          "name_group"
+        ]
+      },
+      {
+        "id": "zhou.name_group.02",
+        "text": "預設名稱夠用。你要自訂也可以，取完再說盤。",
+        "tags": [
+          "name_group"
+        ]
+      },
+      {
+        "id": "zhou.name_group.03",
+        "text": "以後我們就在{groupName}裡吵，先把招牌掛上。",
+        "tags": [
+          "name_group",
+          "group_name"
+        ]
+      },
+      {
+        "id": "zhou.name_group.04",
+        "text": "年輕人愛取很響的名字，我比較在乎你有沒有加入。",
+        "tags": [
+          "name_group",
+          "banter"
+        ]
+      }
+    ],
+    "mei": [
+      {
+        "id": "mei.name_group.01",
+        "text": "首次進入：請設定{groupName}的名稱。可選預設值。",
+        "tags": [
+          "name_group",
+          "data",
+          "group_name"
+        ]
+      },
+      {
+        "id": "mei.name_group.02",
+        "text": "名稱確認後，對話中的{groupName}會替換成該名稱。",
+        "tags": [
+          "name_group",
+          "group_name",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.name_group.03",
+        "text": "未命名前，不進入加入與開盤流程。",
+        "tags": [
+          "name_group",
+          "data"
+        ]
+      },
+      {
+        "id": "mei.name_group.04",
+        "text": "名稱只影響顯示，不影響行情資料。",
+        "tags": [
+          "name_group",
+          "data"
+        ]
+      }
+    ],
+    "zhe": [
+      {
+        "id": "zhe.name_group.01",
+        "text": "先取名吧。{groupName}還沒定名的話，吐槽起來都沒地方站。",
+        "tags": [
+          "name_group",
+          "banter",
+          "group_name"
+        ]
+      },
+      {
+        "id": "zhe.name_group.02",
+        "text": "預設名稱我沒意見。你要取很中二的也可以，反正盤不會因此比較準。",
+        "tags": [
+          "name_group",
+          "banter"
+        ]
+      },
+      {
+        "id": "zhe.name_group.03",
+        "text": "取好了就叫{groupName}。之後我會用這個名字損人。",
+        "tags": [
+          "name_group",
+          "group_name",
+          "banter"
+        ]
+      },
+      {
+        "id": "zhe.name_group.04",
+        "text": "命名是你少數能完全做主的步驟，好好把握。",
+        "tags": [
+          "name_group",
+          "banter"
+        ]
+      }
+    ],
+    "nana": [
+      {
+        "id": "nana.name_group.01",
+        "text": "取名字好有趣！我本來想推薦一個幸運一點的。",
+        "tags": [
+          "name_group",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.name_group.02",
+        "text": "預設也可以，自訂也可以，我投給聽起來會旺的那個。",
+        "tags": [
+          "name_group",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.name_group.03",
+        "text": "以後這裡就叫{groupName}了嗎？那我要重新許願一次。",
+        "tags": [
+          "name_group",
+          "group_name",
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.name_group.04",
+        "text": "名字取可愛一點嘛，盤已經夠嚴肅了。",
+        "tags": [
+          "name_group",
+          "banter"
+        ]
+      }
+    ],
+    "guan": [
+      {
+        "id": "guan.name_group.01",
+        "text": "第一次進入，請先為{groupName}命名。可選預設名稱，也可自行輸入。",
+        "tags": [
+          "name_group",
+          "host",
+          "group_name"
+        ]
+      },
+      {
+        "id": "guan.name_group.02",
+        "text": "預設名稱只是選項，不會把{groupName}鎖死。",
+        "tags": [
+          "name_group",
+          "host",
+          "group_name"
+        ]
+      },
+      {
+        "id": "guan.name_group.03",
+        "text": "命名完成後，請再加入{groupName}。",
+        "tags": [
+          "name_group",
+          "group_name",
+          "host"
+        ]
+      },
+      {
+        "id": "guan.name_group.04",
+        "text": "名稱由你決定。成員與練習流程維持這一組。",
+        "tags": [
+          "name_group",
+          "host"
+        ]
+      }
+    ]
+  }
+}

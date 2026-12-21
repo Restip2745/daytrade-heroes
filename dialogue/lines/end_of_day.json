@@ -1,0 +1,481 @@
+{
+  "situation": "end_of_day",
+  "label": "收盤",
+  "lines": {
+    "kai": [
+      {
+        "id": "kai.end_of_day.01",
+        "text": "收了。今天有跟上的，也有看走眼的。",
+        "tags": [
+          "review"
+        ]
+      },
+      {
+        "id": "kai.end_of_day.02",
+        "text": "收盤了，我還在回想那一段突破。",
+        "tags": [
+          "review"
+        ]
+      },
+      {
+        "id": "kai.end_of_day.03",
+        "text": "今天先到這。明天我想更早看清方向。",
+        "tags": [
+          "review"
+        ]
+      },
+      {
+        "id": "kai.end_of_day.04",
+        "text": "收工。有做完的單，比空想一整天強。",
+        "tags": [
+          "review"
+        ]
+      },
+      {
+        "id": "kai.end_of_day.05",
+        "text": "盤關了，熱血也該降溫。",
+        "tags": [
+          "calm"
+        ]
+      },
+      {
+        "id": "kai.end_of_day.06",
+        "text": "今天有衝也有停，至少不是亂槍打鳥。",
+        "tags": [
+          "review"
+        ]
+      },
+      {
+        "id": "kai.end_of_day.07",
+        "text": "收盤鐘響了，我才發現自己盯了一整天。",
+        "tags": [
+          "tired"
+        ]
+      },
+      {
+        "id": "kai.end_of_day.08",
+        "text": "明天再來。今天先把該記的記完。",
+        "tags": [
+          "review"
+        ]
+      }
+    ],
+    "lin": [
+      {
+        "id": "lin.end_of_day.01",
+        "text": "收盤。請核對今日總盈虧與最大回撤。",
+        "tags": [
+          "risk",
+          "review"
+        ]
+      },
+      {
+        "id": "lin.end_of_day.02",
+        "text": "不管結果如何，先確認沒有留下未處理的部位。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.end_of_day.03",
+        "text": "今天若有破功，寫下來，不要只寫心情。",
+        "tags": [
+          "learn"
+        ]
+      },
+      {
+        "id": "lin.end_of_day.04",
+        "text": "收工前最後一件事：檢查自己有沒有守住上限。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.end_of_day.05",
+        "text": "一天結束，紀律的分數比損益更值得看。",
+        "tags": [
+          "learn"
+        ]
+      },
+      {
+        "id": "lin.end_of_day.06",
+        "text": "收盤後不要再模擬加碼，讓今天停在今天。",
+        "tags": [
+          "risk"
+        ]
+      },
+      {
+        "id": "lin.end_of_day.07",
+        "text": "好，練習日結束。明天重新計算風險。",
+        "tags": [
+          "review"
+        ]
+      },
+      {
+        "id": "lin.end_of_day.08",
+        "text": "請用三行寫完今天：做了什麼、守了什麼、下次改什麼。",
+        "tags": [
+          "learn"
+        ]
+      }
+    ],
+    "yu": [
+      {
+        "id": "yu.end_of_day.01",
+        "text": "收盤了……今天我學到好多，也緊張了好久。",
+        "tags": [
+          "review"
+        ]
+      },
+      {
+        "id": "yu.end_of_day.02",
+        "text": "結束了，我終於可以把肩膀放下來。",
+        "tags": [
+          "tired"
+        ]
+      },
+      {
+        "id": "yu.end_of_day.03",
+        "text": "今天有些地方還是不懂，我想明天再問。",
+        "tags": [
+          "learn",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.end_of_day.04",
+        "text": "收工後我想把猶豫的那幾次再想一遍。",
+        "tags": [
+          "review"
+        ]
+      },
+      {
+        "id": "yu.end_of_day.05",
+        "text": "原來一天可以這麼長，也可以這麼快。",
+        "tags": [
+          "emotion"
+        ]
+      },
+      {
+        "id": "yu.end_of_day.06",
+        "text": "不管賺賠，我今天有把流程走完。",
+        "tags": [
+          "learn"
+        ]
+      },
+      {
+        "id": "yu.end_of_day.07",
+        "text": "收盤了，我可以去喝熱的東西了嗎？",
+        "tags": [
+          "tired",
+          "question"
+        ]
+      },
+      {
+        "id": "yu.end_of_day.08",
+        "text": "明天我希望自己比較敢講出真正的理由。",
+        "tags": [
+          "learn"
+        ]
+      }
+    ],
+    "zhou": [
+      {
+        "id": "zhou.end_of_day.01",
+        "text": "收盤了。能平安結束，就是好日子的一種。",
+        "tags": [
+          "calm"
+        ]
+      },
+      {
+        "id": "zhou.end_of_day.02",
+        "text": "今天的盤已經寫完，再盯也不會改答案。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.end_of_day.03",
+        "text": "收工。把圖關掉，讓腦子也收盤。",
+        "tags": [
+          "calm"
+        ]
+      },
+      {
+        "id": "zhou.end_of_day.04",
+        "text": "一天的對錯先放下，留下可改進的那一點就好。",
+        "tags": [
+          "learn"
+        ]
+      },
+      {
+        "id": "zhou.end_of_day.05",
+        "text": "市場明天還在，你也要還在。",
+        "tags": [
+          "patient"
+        ]
+      },
+      {
+        "id": "zhou.end_of_day.06",
+        "text": "收盤後最該做的不是懊悔，是休息。",
+        "tags": [
+          "calm"
+        ]
+      },
+      {
+        "id": "zhou.end_of_day.07",
+        "text": "收工。阿凱的熱血跟娜娜的吊飾都可以下班。",
+        "tags": [
+          "banter"
+        ]
+      },
+      {
+        "id": "zhou.end_of_day.08",
+        "text": "今天的盤已經寫完，再互虧也不會改答案。",
+        "tags": [
+          "banter"
+        ]
+      }
+    ],
+    "mei": [
+      {
+        "id": "mei.end_of_day.01",
+        "text": "收盤。今日交易筆數、勝率與平均盈虧可開始統計。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.end_of_day.02",
+        "text": "我已保存今日關鍵價位與進出點。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.end_of_day.03",
+        "text": "收盤價相對開盤價的位置，可作為今日摘要。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.end_of_day.04",
+        "text": "今日最大連續虧損與規則上限已核對。",
+        "tags": [
+          "data",
+          "risk"
+        ]
+      },
+      {
+        "id": "mei.end_of_day.05",
+        "text": "建議把有效樣本與違規樣本分開存。",
+        "tags": [
+          "data",
+          "learn"
+        ]
+      },
+      {
+        "id": "mei.end_of_day.06",
+        "text": "資料停止更新。今日觀察紀錄封存。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.end_of_day.07",
+        "text": "收盤後適合做靜態回看，不再即時反應。",
+        "tags": [
+          "data"
+        ]
+      },
+      {
+        "id": "mei.end_of_day.08",
+        "text": "今日報告欄位：方向判斷、執行、風險、情緒。",
+        "tags": [
+          "data"
+        ]
+      }
+    ],
+    "zhe": [
+      {
+        "id": "zhe.end_of_day.01",
+        "text": "收盤了。今天市場又發了幾張免費考卷。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.end_of_day.02",
+        "text": "結束也好，至少不會再被最後一根誘惑。",
+        "tags": [
+          "calm"
+        ]
+      },
+      {
+        "id": "zhe.end_of_day.03",
+        "text": "收工。請誠實面對今天追過幾次熱鬧。",
+        "tags": [
+          "review"
+        ]
+      },
+      {
+        "id": "zhe.end_of_day.04",
+        "text": "一天結束，英雄榜可以先收起來。",
+        "tags": [
+          "skeptic"
+        ]
+      },
+      {
+        "id": "zhe.end_of_day.05",
+        "text": "收盤後最誠實的，是你的紀錄，不是你的回憶。",
+        "tags": [
+          "review"
+        ]
+      },
+      {
+        "id": "zhe.end_of_day.06",
+        "text": "今天若還活著、規則還在，就算沒白練。",
+        "tags": [
+          "calm"
+        ]
+      },
+      {
+        "id": "zhe.end_of_day.07",
+        "text": "收盤了。今天阿凱衝了幾次，娜娜問了幾次運氣？",
+        "tags": [
+          "banter"
+        ]
+      },
+      {
+        "id": "zhe.end_of_day.08",
+        "text": "英雄榜可以收起來，籤詩也可以。",
+        "tags": [
+          "banter"
+        ]
+      }
+    ],
+    "nana": [
+      {
+        "id": "nana.end_of_day.01",
+        "text": "收盤了！今天的手氣坐了一整天雲霄飛車。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.end_of_day.02",
+        "text": "終於結束，我想先把幸運吊飾收起來。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.end_of_day.03",
+        "text": "不管今天怎樣，謝謝大家忍受我的玄學。",
+        "tags": [
+          "warm",
+          "banter"
+        ]
+      },
+      {
+        "id": "nana.end_of_day.04",
+        "text": "收工後我才發現，我今天幾乎沒看懂任何一根。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.end_of_day.05",
+        "text": "今天有笑也有慌，籤詩只能解釋一半。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.end_of_day.06",
+        "text": "收盤了，我想把硬幣放回口袋，明天再問。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.end_of_day.07",
+        "text": "明天還要練，今晚先不當運氣分析師。",
+        "tags": [
+          "luck"
+        ]
+      },
+      {
+        "id": "nana.end_of_day.08",
+        "text": "結束了。我希望大家都把心情帶回家，把運氣留在{groupName}。",
+        "tags": [
+          "warm",
+          "group_name"
+        ]
+      }
+    ],
+    "guan": [
+      {
+        "id": "guan.end_of_day.01",
+        "text": "今日練習結束。請提交簡短紀錄後離場。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.end_of_day.02",
+        "text": "收盤。感謝各位今天提出不同看法。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.end_of_day.03",
+        "text": "今天的重點不是誰最會喊，而是誰把流程走完。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.end_of_day.04",
+        "text": "請各自寫下一個明天要改進的動作。",
+        "tags": [
+          "host",
+          "learn"
+        ]
+      },
+      {
+        "id": "guan.end_of_day.05",
+        "text": "{groupName}收盤。未完成的情緒，留在檢討裡就好。",
+        "tags": [
+          "host",
+          "group_name"
+        ]
+      },
+      {
+        "id": "guan.end_of_day.06",
+        "text": "今日結果已封存。明天開盤前再重新開始。",
+        "tags": [
+          "host"
+        ]
+      },
+      {
+        "id": "guan.end_of_day.07",
+        "text": "今日練習結束。互虧可以，檢討也要留下。",
+        "tags": [
+          "banter",
+          "host"
+        ]
+      },
+      {
+        "id": "guan.end_of_day.08",
+        "text": "散會。記得先加入、再練習，明天也一樣。",
+        "tags": [
+          "join",
+          "host"
+        ]
+      }
+    ]
+  }
+}
