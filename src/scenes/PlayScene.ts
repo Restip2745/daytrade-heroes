@@ -16,6 +16,7 @@ export class PlayScene extends Phaser.Scene {
   private lastDrawn = 0;
   private pending: SessionSnapshot | null = null;
   private highlightLatest = false;
+  private highlightStarted = 0;
 
   constructor() {
     super("play");
@@ -55,14 +56,17 @@ export class PlayScene extends Phaser.Scene {
     const candle = this.candles[index];
     if (!candle) return null;
     const x = layout.left + layout.slot * index + layout.slot / 2;
+    const scale = this.liveScale();
     const yHigh = layout.yOf(candle.h);
     const yLow = layout.yOf(candle.l);
+    const mid = (yHigh + yLow) / 2;
+    const half = (Math.abs(yLow - yHigh) / 2) * scale;
     const pad = 12;
     const world = {
-      x: x - layout.bodyW / 2 - pad,
-      y: Math.min(yHigh, yLow) - pad,
-      width: layout.bodyW + pad * 2,
-      height: Math.max(28, Math.abs(yLow - yHigh) + pad * 2),
+      x: x - (layout.bodyW * scale) / 2 - pad,
+      y: mid - half - pad,
+      width: layout.bodyW * scale + pad * 2,
+      height: Math.max(28, half * 2 + pad * 2),
     };
     const topLeft = this.worldToScreen(world.x, world.y);
     const bottomRight = this.worldToScreen(world.x + world.width, world.y + world.height);
@@ -125,6 +129,8 @@ export class PlayScene extends Phaser.Scene {
     this.candles = snapshot.revealed;
     this.cue = snapshot.cameraCue;
     this.shakeIntensity = snapshot.shakeIntensity;
+    if (highlight && !this.highlightLatest) this.highlightStarted = this.time?.now ?? 0;
+    if (!highlight) this.highlightStarted = 0;
     this.highlightLatest = highlight;
     if (grew) {
       const candle = snapshot.revealed[snapshot.revealed.length - 1];
@@ -151,34 +157,28 @@ export class PlayScene extends Phaser.Scene {
     }
   }
 
+  private liveScale(): number {
+    if (!this.highlightLatest) return 1;
+    const elapsed = Math.max(0, (this.time?.now ?? 0) - this.highlightStarted);
+    const t = Math.min(1, elapsed / 280);
+    const eased = 1 - (1 - t) * (1 - t);
+    const zoom = 1 + 0.55 * eased;
+    const pulse = 1 + Math.sin((this.time?.now ?? 0) / 140) * 0.08;
+    return zoom * pulse;
+  }
+
   private applyCamera(): void {
     const cam = this.cameras.main;
-    if (this.highlightLatest) {
-      const layout = this.plotLayout();
-      const candle = this.candles[this.candles.length - 1];
-      if (layout && candle) {
-        const index = this.candles.length - 1;
-        const x = layout.left + layout.slot * index + layout.slot / 2;
-        const y = (layout.yOf(candle.h) + layout.yOf(candle.l)) / 2;
-        cam.centerOn(x, y);
-      }
-      if (this.cue === "shake") {
-        cam.shake(180, Math.max(0.004, this.shakeIntensity));
-        cam.zoomTo(1.42, 220);
-        return;
-      }
-      cam.zoomTo(1.55, 280);
-      return;
-    }
-
     cam.centerOn(this.scale.width / 2, this.scale.height / 2);
-    if (this.cue === "shake") {
+    if (this.highlightLatest && this.cue === "shake") {
+      cam.shake(180, Math.max(0.004, this.shakeIntensity));
+    } else if (this.cue === "shake") {
       cam.shake(180, Math.max(0.004, this.shakeIntensity));
     }
     if (this.cue === "day_close") {
       cam.shake(240, 0.004);
     }
-    cam.zoomTo(1, 220);
+    cam.zoomTo(1, 180);
   }
 
   private redraw(): void {
@@ -207,19 +207,23 @@ export class PlayScene extends Phaser.Scene {
       const up = candle.c >= candle.o;
       const color = candle.c === candle.o ? FLAT : up ? UP : DOWN;
       const latest = this.highlightLatest && index === this.candles.length - 1;
+      const scale = latest ? this.liveScale() : 1;
+      const yHigh = yOf(candle.h);
+      const yLow = yOf(candle.l);
+      const mid = (yHigh + yLow) / 2;
+      const half = (Math.abs(yLow - yHigh) / 2) * scale;
       this.gfx.lineStyle(latest ? 3 : 2, latest ? 0xe8c36a : color, 1);
-      this.gfx.lineBetween(x, yOf(candle.h), x, yOf(candle.l));
+      this.gfx.lineBetween(x, mid - half, x, mid + half);
       const yO = yOf(candle.o);
       const yC = yOf(candle.c);
-      const bodyTop = Math.min(yO, yC);
-      const bodyH = Math.max(2, Math.abs(yC - yO));
-      const pulse = latest ? 1 + Math.sin(this.time.now / 140) * 0.12 : 1;
-      const drawW = bodyW * pulse;
+      const bodyMid = (yO + yC) / 2;
+      const bodyH = Math.max(2, Math.abs(yC - yO)) * scale;
+      const drawW = bodyW * scale;
       this.gfx.fillStyle(color, 1);
-      this.gfx.fillRect(x - drawW / 2, bodyTop, drawW, bodyH);
+      this.gfx.fillRect(x - drawW / 2, bodyMid - bodyH / 2, drawW, bodyH);
       if (latest) {
         this.gfx.lineStyle(2, 0xe8c36a, 1);
-        this.gfx.strokeRect(x - drawW / 2 - 3, bodyTop - 3, drawW + 6, bodyH + 6);
+        this.gfx.strokeRect(x - drawW / 2 - 4, bodyMid - bodyH / 2 - 4, drawW + 8, bodyH + 8);
       }
     });
   }

@@ -273,19 +273,51 @@ function placeMovingCandle(): void {
   const frame = live ? chart?.scene.latestCandleFrame() : null;
   if (!live || !frame) {
     chartEl.style.clipPath = "";
+    momentStage.style.clipPath = "";
     candleWindow.classList.add("hidden");
     return;
   }
-  const right = Math.max(0, chartEl.clientWidth - frame.x - frame.width);
-  const bottom = Math.max(0, chartEl.clientHeight - frame.y - frame.height);
-  chartEl.style.clipPath = `inset(${frame.y}px ${right}px ${bottom}px ${frame.x}px)`;
+  chartEl.style.clipPath = "";
   const chartRect = chartEl.getBoundingClientRect();
   const phoneRect = phoneEl.getBoundingClientRect();
+  const left = chartRect.left - phoneRect.left + frame.x;
+  const top = chartRect.top - phoneRect.top + frame.y;
   candleWindow.classList.remove("hidden");
-  candleWindow.style.left = `${chartRect.left - phoneRect.left + frame.x}px`;
-  candleWindow.style.top = `${chartRect.top - phoneRect.top + frame.y}px`;
+  candleWindow.style.left = `${left}px`;
+  candleWindow.style.top = `${top}px`;
   candleWindow.style.width = `${frame.width}px`;
   candleWindow.style.height = `${frame.height}px`;
+  const holeLeft = Math.max(0, left - 2);
+  const holeTop = Math.max(0, top - 2);
+  const holeRight = Math.min(phoneRect.width, left + frame.width + 2);
+  const holeBottom = Math.min(phoneRect.height, top + frame.height + 2);
+  momentStage.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holeLeft}px ${holeTop}px, ${holeRight}px ${holeTop}px, ${holeRight}px ${holeBottom}px, ${holeLeft}px ${holeBottom}px, ${holeLeft}px ${holeTop}px)`;
+}
+
+const cutinArtCache = new Map<string, string>();
+
+async function chartSafeArt(src: string): Promise<string> {
+  const cached = cutinArtCache.get(src);
+  if (cached) return cached;
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return src;
+  ctx.drawImage(image, 0, 0);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    if (pixels.data[i]! < 18 && pixels.data[i + 1]! < 18 && pixels.data[i + 2]! < 18) {
+      pixels.data[i + 3] = 0;
+    }
+  }
+  ctx.putImageData(pixels, 0, 0);
+  const url = canvas.toDataURL("image/png");
+  cutinArtCache.set(src, url);
+  return url;
 }
 
 function renderMoment(snapshot: SessionSnapshot): void {
@@ -324,6 +356,12 @@ function renderMoment(snapshot: SessionSnapshot): void {
   `;
   syncChartLayout();
   trackMovingCandle();
+  if (actionSrc) {
+    void chartSafeArt(actionSrc).then((safeSrc) => {
+      const image = momentStage.querySelector<HTMLImageElement>(".moment-action");
+      if (image && phoneEl.classList.contains("moment-live")) image.src = safeSrc;
+    });
+  }
 }
 
 function renderChat(snapshot: SessionSnapshot): void {

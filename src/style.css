@@ -135,9 +135,22 @@ body {
   flex: none;
 }
 
+.phone.moment-live #play-ui {
+  overflow: hidden;
+}
+
 .phone.moment-live .chart-wrap {
   position: relative;
-  z-index: 32;
+  z-index: 20;
+  flex: 1;
+  height: auto;
+  min-height: 320px;
+}
+
+.phone.moment-live .stats,
+.phone.moment-live .panel,
+.phone.moment-live .chat {
+  display: none;
 }
 
 .candle-window {
@@ -159,39 +172,34 @@ body {
   z-index: 24;
   pointer-events: none;
   overflow: hidden;
-  background: #0b0712;
+  background: transparent;
 }
 
 .moment-burst {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 28% 42%, rgba(232, 195, 106, 0.22), transparent 46%),
-    linear-gradient(180deg, rgba(11, 7, 18, 0.15), rgba(11, 7, 18, 0.72));
+  background: linear-gradient(180deg, transparent 42%, rgba(11, 7, 18, 0.28));
 }
 
 .moment-reversal .moment-burst {
-  background:
-    radial-gradient(circle at 28% 42%, rgba(226, 75, 75, 0.24), transparent 46%),
-    linear-gradient(180deg, rgba(11, 7, 18, 0.15), rgba(11, 7, 18, 0.72));
+  background: linear-gradient(180deg, transparent 42%, rgba(42, 12, 18, 0.28));
 }
 
 .moment-stall .moment-burst {
-  background:
-    radial-gradient(circle at 28% 42%, rgba(126, 160, 214, 0.22), transparent 46%),
-    linear-gradient(180deg, rgba(11, 7, 18, 0.15), rgba(11, 7, 18, 0.72));
+  background: linear-gradient(180deg, transparent 42%, rgba(12, 18, 32, 0.28));
 }
 
 .moment-action {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 28%;
-  bottom: 0;
-  width: 100%;
-  height: 72%;
-  object-fit: cover;
-  object-position: center 12%;
+  left: -4%;
+  right: auto;
+  top: auto;
+  bottom: 176px;
+  width: auto;
+  height: 58%;
+  max-width: 84%;
+  object-fit: contain;
+  object-position: left bottom;
   filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
 }
 
@@ -199,12 +207,12 @@ body {
   object-fit: contain;
   object-position: left bottom;
   inset: auto;
-  left: -6%;
+  left: -4%;
   top: auto;
-  bottom: 0;
+  bottom: 176px;
   width: auto;
-  height: 78%;
-  max-width: 92%;
+  height: 58%;
+  max-width: 84%;
 }
 
 .moment-action.fallback {
@@ -224,12 +232,15 @@ body {
   position: absolute;
   left: 16px;
   right: 16px;
-  bottom: 28px;
+  bottom: 196px;
   z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-width: 72%;
+  max-width: 62%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(8, 6, 14, 0.62);
 }
 
 .moment-kind,
