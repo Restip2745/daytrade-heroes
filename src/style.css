@@ -191,11 +191,11 @@ body {
 
 .moment-action {
   position: absolute;
-  left: 0;
+  left: -14%;
   right: auto;
   top: auto;
-  bottom: 8px;
-  width: 100%;
+  bottom: -28px;
+  width: 132%;
   height: auto;
   max-width: none;
   aspect-ratio: 540 / 960;
@@ -208,10 +208,10 @@ body {
   object-fit: fill;
   object-position: left bottom;
   inset: auto;
-  left: 0;
+  left: -14%;
   top: auto;
-  bottom: 8px;
-  width: 100%;
+  bottom: -28px;
+  width: 132%;
   height: auto;
   max-width: none;
   aspect-ratio: 540 / 960;
@@ -233,22 +233,22 @@ body {
 
 .moment-copy {
   position: absolute;
-  left: 16px;
-  right: 16px;
-  top: 328px;
-  bottom: auto;
+  left: auto;
+  right: 10px;
+  top: auto;
+  bottom: 214px;
   z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  width: auto;
-  max-width: none;
+  width: min(44%, 172px);
+  max-width: 44%;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
-  text-align: left;
+  text-align: right;
 }
 
 .moment-kind,

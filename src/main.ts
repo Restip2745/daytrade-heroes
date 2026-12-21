@@ -286,11 +286,11 @@ function holeClip(
 function placeCutInCopy(): void {
   const copy = momentStage.querySelector<HTMLElement>(".moment-copy");
   if (!copy) return;
-  copy.style.left = "16px";
-  copy.style.right = "16px";
-  copy.style.top = "328px";
-  copy.style.bottom = "auto";
-  copy.style.textAlign = "left";
+  copy.style.left = "auto";
+  copy.style.right = "10px";
+  copy.style.top = "auto";
+  copy.style.bottom = "214px";
+  copy.style.textAlign = "right";
 }
 
 function placeMovingCandle(): void {
