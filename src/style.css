@@ -127,7 +127,7 @@ body {
 
 .chart-wrap {
   position: relative;
-  height: 220px;
+  height: 188px;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -184,11 +184,14 @@ body {
 
 .moment-action {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: 28%;
+  bottom: 0;
   width: 100%;
-  height: 100%;
+  height: 72%;
   object-fit: cover;
-  object-position: center 18%;
+  object-position: center 12%;
   filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
 }
 
@@ -197,9 +200,10 @@ body {
   object-position: left bottom;
   inset: auto;
   left: -6%;
+  top: auto;
   bottom: 0;
   width: auto;
-  height: 100%;
+  height: 78%;
   max-width: 92%;
 }
 
@@ -414,8 +418,8 @@ body {
 }
 
 .chat {
-  min-height: 72px;
-  max-height: 96px;
+  min-height: 56px;
+  max-height: 72px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -586,14 +590,37 @@ button.primary {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   overflow: auto;
 }
 
 .actions {
-  position: sticky;
-  bottom: 0;
-  background: color-mix(in srgb, var(--panel) 94%, black);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: color-mix(in srgb, var(--panel) 96%, black);
+  border: 1px solid var(--gold);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.action-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.action-label {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.actions button {
+  min-height: 58px;
+  font-size: 18px;
 }
 
 .member .avatar {
@@ -614,4 +641,16 @@ button.primary {
 
 .hidden {
   display: none !important;
+}
+
+@media (orientation: landscape) {
+  #app {
+    align-items: center;
+  }
+
+  .phone {
+    width: min(430px, calc(100dvh * 9 / 16));
+    height: 100dvh;
+    min-height: 100dvh;
+  }
 }

@@ -54,13 +54,33 @@ export class PlayScene extends Phaser.Scene {
     const yHigh = layout.yOf(candle.h);
     const yLow = layout.yOf(candle.l);
     const pad = 12;
-    const top = Math.min(yHigh, yLow) - pad;
-    const bottom = Math.max(yHigh, yLow) + pad;
-    return {
-      x: Math.max(0, x - layout.bodyW / 2 - pad),
-      y: Math.max(0, top),
+    const world = {
+      x: x - layout.bodyW / 2 - pad,
+      y: Math.min(yHigh, yLow) - pad,
       width: layout.bodyW + pad * 2,
-      height: Math.max(28, bottom - top),
+      height: Math.max(28, Math.abs(yLow - yHigh) + pad * 2),
+    };
+    const topLeft = this.worldToScreen(world.x, world.y);
+    const bottomRight = this.worldToScreen(world.x + world.width, world.y + world.height);
+    const leftPx = Math.max(0, Math.min(topLeft.x, bottomRight.x));
+    const topPx = Math.max(0, Math.min(topLeft.y, bottomRight.y));
+    const rightPx = Math.min(this.scale.width, Math.max(topLeft.x, bottomRight.x));
+    const bottomPx = Math.min(this.scale.height, Math.max(topLeft.y, bottomRight.y));
+    return {
+      x: leftPx,
+      y: topPx,
+      width: Math.max(24, rightPx - leftPx),
+      height: Math.max(28, bottomPx - topPx),
+    };
+  }
+
+  private worldToScreen(x: number, y: number): { x: number; y: number } {
+    const cam = this.cameras?.main;
+    if (!cam) return { x, y };
+    const view = cam.worldView;
+    return {
+      x: ((x - view.x) / view.width) * cam.width,
+      y: ((y - view.y) / view.height) * cam.height,
     };
   }
 
@@ -97,8 +117,8 @@ export class PlayScene extends Phaser.Scene {
     this.pending = null;
     const grew = snapshot.revealed.length > this.lastDrawn;
     this.candles = snapshot.revealed;
-    this.cue = snapshot.reaction ? "follow" : snapshot.cameraCue;
-    this.shakeIntensity = snapshot.reaction ? 0 : snapshot.shakeIntensity;
+    this.cue = snapshot.cameraCue;
+    this.shakeIntensity = snapshot.shakeIntensity;
     this.highlightLatest = Boolean(snapshot.reaction);
     if (grew) {
       const candle = snapshot.revealed[snapshot.revealed.length - 1];
@@ -123,16 +143,22 @@ export class PlayScene extends Phaser.Scene {
   private applyCamera(): void {
     const cam = this.cameras.main;
     if (this.highlightLatest) {
-      cam.setZoom(1);
-      return;
+      const layout = this.plotLayout();
+      const candle = this.candles[this.candles.length - 1];
+      if (layout && candle) {
+        const index = this.candles.length - 1;
+        const x = layout.left + layout.slot * index + layout.slot / 2;
+        const y = (layout.yOf(candle.h) + layout.yOf(candle.l)) / 2;
+        cam.centerOn(x, y);
+      }
     }
     if (this.cue === "shake") {
       cam.shake(180, Math.max(0.004, this.shakeIntensity));
-      cam.zoomTo(1.12, 160);
+      cam.zoomTo(this.highlightLatest ? 1.28 : 1.12, 180);
       return;
     }
     if (this.cue === "zoom_in") {
-      cam.zoomTo(1.16, 220);
+      cam.zoomTo(this.highlightLatest ? 1.36 : 1.16, 260);
       return;
     }
     if (this.cue === "zoom_out" || this.cue === "day_close") {

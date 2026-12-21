@@ -68,22 +68,28 @@ app.innerHTML = `
         <div id="calls"></div>
       </section>
       <section class="chat" id="chat"></section>
-      <section class="actions" id="actions">
-        <div class="muted" id="action-hint">播放中，先看盤。</div>
-        <div class="row hidden" id="guess-row">
+    </div>
+    <section class="actions hidden" id="actions">
+      <div class="muted" id="action-hint">播放中，先看盤。</div>
+      <div class="action-block">
+        <div class="action-label">預測方向</div>
+        <div class="row" id="guess-row">
           <button class="up-btn" data-guess="up">看漲</button>
           <button class="flat-btn" data-guess="flat">看平</button>
           <button class="down-btn" data-guess="down">看跌</button>
         </div>
-        <div class="row hidden" id="action-row">
+      </div>
+      <div class="action-block">
+        <div class="action-label">操作</div>
+        <div class="row" id="action-row">
           <button class="wait" data-action="wait">等待</button>
           <button class="buy" data-action="buy">買進</button>
           <button class="sell" data-action="sell">賣出</button>
         </div>
-        <button class="primary hidden" id="continue-btn">看完資料，準備決策</button>
-        <div class="notice" id="notice"></div>
-      </section>
-    </div>
+      </div>
+      <button class="primary hidden" id="continue-btn">看完資料，準備決策</button>
+      <div class="notice" id="notice"></div>
+    </section>
     <section class="result hidden" id="result"></section>
     <div id="moment-stage" class="moment-stage hidden" aria-live="polite"></div>
     <div id="candle-window" class="candle-window hidden" aria-hidden="true"></div>
@@ -92,6 +98,7 @@ app.innerHTML = `
 
 const lobby = $("#lobby");
 const playUi = $("#play-ui");
+const actionsEl = $("#actions");
 const resultEl = $("#result");
 const chartEl = $("#chart");
 const phasePill = $("#phase-pill");
@@ -240,12 +247,24 @@ function renderCalls(snapshot: SessionSnapshot): void {
     .join("");
 }
 
+let candleTrack = 0;
+
 function syncChartLayout(): void {
   chart?.scene.relayout();
   requestAnimationFrame(() => {
     chart?.scene.relayout();
     placeMovingCandle();
   });
+}
+
+function trackMovingCandle(): void {
+  cancelAnimationFrame(candleTrack);
+  const tick = () => {
+    if (!phoneEl.classList.contains("moment-live")) return;
+    placeMovingCandle();
+    candleTrack = requestAnimationFrame(tick);
+  };
+  candleTrack = requestAnimationFrame(tick);
 }
 
 function placeMovingCandle(): void {
@@ -277,6 +296,7 @@ function renderMoment(snapshot: SessionSnapshot): void {
     momentStage.classList.add("hidden");
     momentStage.innerHTML = "";
     delete momentStage.dataset.emotion;
+    cancelAnimationFrame(candleTrack);
     syncChartLayout();
     return;
   }
@@ -302,6 +322,7 @@ function renderMoment(snapshot: SessionSnapshot): void {
     </div>
   `;
   syncChartLayout();
+  trackMovingCandle();
 }
 
 function renderChat(snapshot: SessionSnapshot): void {
@@ -321,8 +342,8 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
     !!snapshot.day &&
     snapshot.segmentIndex >= snapshot.day.segments.length - 1;
 
-  guessRow.classList.toggle("hidden", !deciding);
-  actionRow.classList.toggle("hidden", !deciding);
+  guessRow.classList.remove("hidden");
+  actionRow.classList.remove("hidden");
   guessRow.querySelectorAll("button").forEach((button) => {
     const guess = button.getAttribute("data-guess") as Guess;
     button.toggleAttribute("disabled", !deciding);
@@ -382,6 +403,7 @@ function render(snapshot: SessionSnapshot): void {
   const inResult = snapshot.phase === "result";
   lobby.classList.toggle("hidden", !inLobby);
   playUi.classList.toggle("hidden", inLobby || inResult);
+  actionsEl.classList.toggle("hidden", inLobby || inResult);
   resultEl.classList.toggle("hidden", !inResult);
 
   if (inLobby) {
@@ -417,6 +439,10 @@ function preloadActionArt(): void {
 }
 
 async function boot(): Promise<void> {
+  const orientation = screen.orientation as ScreenOrientation & {
+    lock?: (orientation: string) => Promise<void>;
+  };
+  void orientation.lock?.("portrait").catch(() => undefined);
   art = await loadArtHook();
   preloadActionArt();
   const dialogue = await loadDialogueHook();
