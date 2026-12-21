@@ -17,6 +17,7 @@ import {
   substituteGroupName,
 } from "../src/game/groupName";
 import { cutInEmotion } from "../src/game/emotion";
+import { wrapCutInLine } from "../src/game/cutInWrap";
 
 function engine(groupName?: string) {
   return new SessionEngine({
@@ -240,6 +241,23 @@ describe("cut-in emotion type", () => {
     expect(cutInEmotion({ speakerId: "nana", tags: ["luck"] }, "breakout")).toBe("playful");
     expect(cutInEmotion({ speakerId: "lin" }, "breakout")).toBe("calm");
     expect(cutInEmotion({ speakerId: "kai" }, "reversal")).toBe("panic");
+  });
+});
+
+describe("cut-in line wrap", () => {
+  it("wraps on phrase boundaries and keeps the last line from becoming one character", () => {
+    expect(wrapCutInLine("請用練習的方式處理：條件、風險、出場。", 12)).toEqual([
+      "請用練習的方式處理：",
+      "條件、風險、出場。",
+    ]);
+    expect(wrapCutInLine("請用練習的方式處理：條件、風險、出場。", 12).at(-1)).not.toBe("出");
+    expect(wrapCutInLine("請用練習的方式處理：條件、風險、出場。", 12).join("")).toBe(
+      "請用練習的方式處理：條件、風險、出場。",
+    );
+    const long = wrapCutInLine("這種磨盤最容易做出多餘的單。", 8);
+    expect(long.join("")).toBe("這種磨盤最容易做出多餘的單。");
+    expect(long.at(-1)?.replace(/[。]/g, "").length ?? 0).toBeGreaterThan(1);
+    expect(long.every((part) => part.length <= 8)).toBe(true);
   });
 });
 

@@ -19,6 +19,7 @@ import { createPlaceholderEffects } from "./integrations/placeholderEffects";
 import { createChartGame, type PlayScene } from "./scenes/PlayScene";
 import { money, pct, px, signed } from "./ui/format";
 import { cutInEmotion } from "./game/emotion";
+import { escapeCutInHtml, wrapCutInLineBy } from "./game/cutInWrap";
 
 const catalog = createIexCatalog();
 const effects = createPlaceholderEffects();
@@ -283,14 +284,46 @@ function holeClip(
   return `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${left}px ${top}px, ${right}px ${top}px, ${right}px ${bottom}px, ${left}px ${bottom}px, ${left}px ${top}px)`;
 }
 
+function cutInLineFits(line: HTMLElement, copy: HTMLElement, text: string): boolean {
+  const width = copy.clientWidth || 320;
+  const style = getComputedStyle(line);
+  const probe = document.createElement("span");
+  probe.textContent = text;
+  probe.style.cssText = [
+    "position:absolute",
+    "visibility:hidden",
+    "white-space:nowrap",
+    "pointer-events:none",
+    `font:${style.font}`,
+    `letter-spacing:${style.letterSpacing}`,
+    `font-style:${style.fontStyle}`,
+    `font-weight:${style.fontWeight}`,
+  ].join(";");
+  document.body.appendChild(probe);
+  const fits = probe.offsetWidth <= width;
+  probe.remove();
+  return fits;
+}
+
+function renderCutInLine(text: string): string {
+  const line = momentStage.querySelector<HTMLElement>(".moment-line");
+  const copy = momentStage.querySelector<HTMLElement>(".moment-copy");
+  const fits = line && copy ? (part: string) => cutInLineFits(line, copy, part) : (part: string) => part.length <= 12;
+  return wrapCutInLineBy(text, fits)
+    .map((part) => `<span class="moment-phrase">${escapeCutInHtml(part)}</span>`)
+    .join("");
+}
+
 function placeCutInCopy(): void {
   const copy = momentStage.querySelector<HTMLElement>(".moment-copy");
+  const line = momentStage.querySelector<HTMLElement>(".moment-line");
   if (!copy) return;
-  copy.style.left = "auto";
-  copy.style.right = "10px";
+  copy.style.left = "16px";
+  copy.style.right = "16px";
   copy.style.top = "auto";
-  copy.style.bottom = "214px";
-  copy.style.textAlign = "right";
+  copy.style.bottom = "248px";
+  copy.style.textAlign = "left";
+  if (line?.dataset.raw) line.innerHTML = renderCutInLine(line.dataset.raw);
 }
 
 function placeMovingCandle(): void {
@@ -363,7 +396,7 @@ function renderMoment(snapshot: SessionSnapshot): void {
       <div class="moment-kind">${beat.label}</div>
       <div class="moment-group">${beat.groupName}</div>
       <div class="moment-speaker">${lead?.speakerName ?? "群組"} · ${beat.reaction}</div>
-      ${lead ? `<p class="moment-line">${lead.text}</p>` : ""}
+      ${lead ? `<p class="moment-line" data-raw="${escapeCutInHtml(lead.text)}">${escapeCutInHtml(lead.text)}</p>` : ""}
     </div>
   `;
   const image = momentStage.querySelector<HTMLImageElement>("img.moment-action");
@@ -373,6 +406,7 @@ function renderMoment(snapshot: SessionSnapshot): void {
       if (fallbackSrc && image.src !== fallbackSrc) image.src = fallbackSrc;
     });
   }
+  placeCutInCopy();
   syncChartLayout();
   trackMovingCandle();
 }
