@@ -168,6 +168,58 @@ body {
   display: none;
 }
 
+.phone.decision-live .chart-wrap {
+  height: 108px;
+}
+
+.phone.decision-live .panel,
+.phone.decision-live .stats,
+.phone.decision-live .chat {
+  padding: 6px 8px;
+}
+
+.phone.decision-live #tape-panel h2,
+.phone.decision-live #reveal-panel h2,
+.phone.decision-live #calls-panel h2 {
+  margin-bottom: 2px;
+}
+
+.phone.decision-live .quote-note {
+  margin-top: 4px;
+}
+
+.phone.decision-live .chat {
+  gap: 4px;
+}
+
+.phone.decision-live .actions {
+  gap: 6px;
+  padding: 8px;
+}
+
+.phone.decision-live .actions button {
+  min-height: 44px;
+}
+
+.tape {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px 6px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+.quote-note {
+  margin: 6px 0 0;
+}
+
+#tape-panel h2,
+#reveal-panel h2,
+#calls-panel h2 {
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
 .candle-window {
   position: absolute;
   z-index: 33;
@@ -456,7 +508,7 @@ body {
 
 .ohlc {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 6px;
   font-variant-numeric: tabular-nums;
   font-size: 12px;

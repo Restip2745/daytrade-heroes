@@ -100,6 +100,9 @@ describe("integrated assets", () => {
     expect(five.length).toBeGreaterThan(70);
     expect(cutSegments(five).length).toBeGreaterThan(8);
     expect(session.symbol).toMatch(/^[A-Z]+$/);
+    const header = csv.trim().split(/\r?\n/)[0];
+    expect(header).toBe("time,open,high,low,close,volume");
+    expect(header).not.toMatch(/bid|ask/i);
   });
 
   it("ships a company name for every IEX sample symbol", () => {

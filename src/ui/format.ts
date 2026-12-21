@@ -50,6 +50,10 @@ export function maskSessionDate(date: string | undefined): string | null {
   return "20xx/xx/xx";
 }
 
+export function shares(n: number): string {
+  return Math.round(n).toLocaleString("en-US");
+}
+
 export function instrumentLabel(symbol: string, companyName?: string): string {
   const ticker = symbol.trim();
   const company = companyName?.trim();

@@ -18,7 +18,7 @@ import { pickRandomDay } from "./integrations/placeholderData";
 import { loadDialogueHook } from "./integrations/dialogueBank";
 import { createPresentationEffects } from "./integrations/candleEffects";
 import { createChartGame, type PlayScene } from "./scenes/PlayScene";
-import { instrumentLabel, maskSessionDate, money, pct, pctFromPnl, px, signed, signedExact } from "./ui/format";
+import { instrumentLabel, maskSessionDate, money, pct, pctFromPnl, px, shares, signed, signedExact } from "./ui/format";
 import { cutInEmotion } from "./game/emotion";
 import { escapeCutInHtml, wrapCutInLineBy } from "./game/cutInWrap";
 
@@ -58,6 +58,11 @@ app.innerHTML = `
     <div id="play-ui" class="hidden">
       <div class="chart-wrap" id="chart"></div>
       <section class="stats" id="stats"></section>
+      <section class="panel" id="tape-panel">
+        <h2>成交</h2>
+        <div id="tape"></div>
+        <p class="muted quote-note" id="quote-note">這份樣本沒有買價、賣價、買量、賣量。</p>
+      </section>
       <section class="panel" id="reveal-panel">
         <h2>本段資料</h2>
         <div id="ohlc"></div>
@@ -70,7 +75,7 @@ app.innerHTML = `
     </div>
     <section class="actions hidden" id="actions">
       <div class="muted" id="action-hint">播放中，先看盤。</div>
-      <div class="action-block">
+      <div class="action-block" id="guess-block">
         <div class="action-label">預測方向</div>
         <div class="row" id="guess-row">
           <button class="up-btn" data-guess="up">看漲</button>
@@ -78,7 +83,7 @@ app.innerHTML = `
           <button class="down-btn" data-guess="down">看跌</button>
         </div>
       </div>
-      <div class="action-block">
+      <div class="action-block" id="action-block">
         <div class="action-label">操作</div>
         <div class="row" id="action-row">
           <button class="wait" data-action="wait">等待</button>
@@ -105,6 +110,7 @@ const chartEl = $("#chart");
 const phasePill = $("#phase-pill");
 const instrumentEl = $("#instrument");
 const statsEl = $("#stats");
+const tapeEl = $("#tape");
 const ohlcEl = $("#ohlc");
 const phoneNode = document.querySelector<HTMLElement>(".phone");
 if (!phoneNode) throw new Error("missing .phone");
@@ -127,6 +133,8 @@ const namePanel = $("#name-panel");
 const joinPanel = $("#join-panel");
 const guessRow = $("#guess-row");
 const actionRow = $("#action-row");
+const guessBlock = $("#guess-block");
+const actionBlock = $("#action-block");
 
 let chart: { game: Phaser.Game; scene: PlayScene } | null = null;
 let renaming = false;
@@ -208,6 +216,14 @@ function currentSegmentCandles(snapshot: SessionSnapshot) {
   return snapshot.revealed.slice(prior);
 }
 
+function liveCandle(snapshot: SessionSnapshot): SessionSnapshot["playingCandle"] {
+  return snapshot.playingCandle ?? snapshot.revealed[snapshot.revealed.length - 1] ?? null;
+}
+
+function sessionVolume(snapshot: SessionSnapshot): number {
+  return snapshot.revealed.reduce((sum, candle) => sum + candle.v, 0);
+}
+
 function renderStats(snapshot: SessionSnapshot): void {
   const pos =
     snapshot.position > 0 ? "多單" : snapshot.position < 0 ? "空單" : "空手";
@@ -217,6 +233,27 @@ function renderStats(snapshot: SessionSnapshot): void {
     <div class="stat"><span class="muted">權益</span><b>${money(snapshot.equity)}</b></div>
     <div class="stat"><span class="muted">${pos}</span><b class="${pnlClass}">${signed(snapshot.unrealized)}</b></div>
     <div class="stat"><span class="muted">現金</span><b>${money(snapshot.cash)}</b></div>
+  `;
+}
+
+function renderTape(snapshot: SessionSnapshot): void {
+  const candle = liveCandle(snapshot);
+  if (!candle) {
+    tapeEl.className = "muted";
+    tapeEl.textContent = "開盤後顯示這一根的時間、開高低收與成交量。";
+    return;
+  }
+  const changePct = candle.o === 0 ? 0 : (candle.c - candle.o) / candle.o;
+  const cls = changePct > 0 ? "up" : changePct < 0 ? "down" : "";
+  tapeEl.className = "tape";
+  tapeEl.innerHTML = `
+    <div>時間<br><b>${candle.t}</b></div>
+    <div>開<br><b>${px(candle.o)}</b></div>
+    <div>高<br><b>${px(candle.h)}</b></div>
+    <div>低<br><b>${px(candle.l)}</b></div>
+    <div>收<br><b class="${cls}">${px(candle.c)}</b></div>
+    <div>量<br><b>${shares(candle.v)}</b></div>
+    <div>累計量<br><b>${shares(sessionVolume(snapshot))}</b></div>
   `;
 }
 
@@ -248,6 +285,7 @@ function renderReveal(snapshot: SessionSnapshot): void {
     <div>低<br><b>${px(stats.l)}</b></div>
     <div>收<br><b>${px(stats.c)}</b></div>
     <div>幅<br><b class="${cls}">${pct(stats.changePct)}</b></div>
+    <div>量<br><b>${shares(stats.v)}</b></div>
   `;
 }
 
@@ -430,8 +468,9 @@ function renderMoment(snapshot: SessionSnapshot): void {
 }
 
 function renderChat(snapshot: SessionSnapshot): void {
+  const chatLimit = snapshot.phase === "decision" || snapshot.phase === "reveal" ? 2 : 3;
   chatEl.innerHTML = snapshot.comments
-    .slice(-3)
+    .slice(-chatLimit)
     .map(
       (line) =>
         `<div class="line">${portrait(line.speakerId)}<div><b>${line.speakerName}</b> ${line.text}</div></div>`,
@@ -446,8 +485,8 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
     !!snapshot.day &&
     snapshot.segmentIndex >= snapshot.day.segments.length - 1;
 
-  guessRow.classList.remove("hidden");
-  actionRow.classList.remove("hidden");
+  guessBlock.classList.toggle("hidden", !deciding);
+  actionBlock.classList.toggle("hidden", !deciding);
   guessRow.querySelectorAll("button").forEach((button) => {
     const guess = button.getAttribute("data-guess") as Guess;
     button.toggleAttribute("disabled", !deciding);
@@ -460,13 +499,13 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
   continueBtn.classList.toggle("hidden", !revealing);
   continueBtn.textContent = last ? "看完資料，進入收盤" : "看完資料，準備決策";
 
-  if (snapshot.phase === "playback") hintEl.textContent = "播放中，先看盤。";
-  else if (snapshot.phase === "reveal") hintEl.textContent = "資料已攤開，確認後再決定。";
+  if (snapshot.phase === "reveal") hintEl.textContent = "資料已攤開，確認後再決定。";
   else if (snapshot.phase === "decision") {
     hintEl.textContent = snapshot.pendingGuess
       ? "已選預測，請選擇等待、買進或賣出。"
       : "先猜下一段方向。";
   } else hintEl.textContent = "";
+  hintEl.classList.toggle("hidden", snapshot.phase !== "reveal" && snapshot.phase !== "decision");
 }
 
 function resultSource(snapshot: SessionSnapshot): string {
@@ -619,11 +658,13 @@ function render(snapshot: SessionSnapshot): void {
   const inClose = inSettlement || inRanking || inThought;
   lobby.classList.toggle("hidden", !inLobby);
   playUi.classList.toggle("hidden", inLobby || inClose);
-  actionsEl.classList.toggle("hidden", inLobby || inClose);
+  const waitingForPlayer = snapshot.phase === "reveal" || snapshot.phase === "decision";
+  actionsEl.classList.toggle("hidden", inLobby || inClose || !waitingForPlayer);
   resultEl.classList.toggle("hidden", !(inSettlement || inRanking));
   resultEl.classList.toggle("settlement-live", inSettlement);
   thoughtEl.classList.toggle("hidden", !inThought);
   phoneEl.classList.toggle("thought-live", inThought);
+  phoneEl.classList.toggle("decision-live", waitingForPlayer);
 
   if (inLobby) {
     renderLobby(snapshot);
@@ -647,6 +688,7 @@ function render(snapshot: SessionSnapshot): void {
   chart?.scene.applySnapshot(snapshot);
   renderMoment(snapshot);
   renderStats(snapshot);
+  renderTape(snapshot);
   renderReveal(snapshot);
   renderCalls(snapshot);
   renderChat(snapshot);
