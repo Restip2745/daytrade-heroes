@@ -7,6 +7,7 @@ export const TIMING = {
   beatOutMs: 280,
   minBeatGapMs: 1000,
   settleMs: 180,
+  dialogueMs: 3200,
 };
 
 export const ANALYSIS = {

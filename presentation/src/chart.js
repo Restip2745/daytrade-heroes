@@ -13,7 +13,7 @@ function priceRange(bars, levels) {
 }
 
 export function layoutChart(width, height, bars, analysis) {
-  const pad = { top: 18, right: 52, bottom: 28, left: 12 };
+  const pad = { top: 18, right: 52, bottom: 108, left: 12 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
   const range = priceRange(bars, analysis?.levels.all ?? []);

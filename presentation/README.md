@@ -10,10 +10,11 @@ python3 -m http.server 4173
 
 然後打開 `http://127.0.0.1:4173/presentation/`。
 
-分析測試：
+分析與對白測試：
 
 ```bash
 node presentation/test-analyze.mjs
+node presentation/test-dialogue.mjs
 ```
 
 本模組只吃 OHLC 樣本，不改遊戲核心循環。標註僅供練習讀圖。

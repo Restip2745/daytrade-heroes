@@ -2,3 +2,12 @@ export { analyzeSegment, beatForMoment, effectForBar, momentAt } from "./analyze
 export { SAMPLE_SEGMENTS, getSegment } from "./sample-data.js";
 export { createStage } from "./player.js";
 export { TIMING, CAMERA, ANALYSIS, COLORS } from "./config.js";
+export {
+  CAST,
+  DEFAULT_GROUP_NAME,
+  GROUP_NAME_PLACEHOLDER,
+  KEY_MOMENT_LINES,
+  createDialoguePicker,
+  fillGroupName,
+  situationForMoment,
+} from "./dialogue.js";

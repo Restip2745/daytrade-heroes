@@ -1,9 +1,12 @@
 import { KIND_LABEL } from "./analyze.js";
+import { DEFAULT_GROUP_NAME } from "./dialogue.js";
+import { createDialogueOverlay } from "./overlay.js";
 import { SAMPLE_SEGMENTS, getSegment } from "./sample-data.js";
 import { createStage } from "./player.js";
 
 const canvas = document.querySelector("#chart");
-const stage = createStage(canvas);
+const overlay = createDialogueOverlay(document.querySelector("#dialogue-overlay"));
+const stage = createStage(canvas, { groupName: DEFAULT_GROUP_NAME });
 const segmentsEl = document.querySelector("#segments");
 const explainEl = document.querySelector("#explain");
 const levelsEl = document.querySelector("#levels");
@@ -11,6 +14,7 @@ const momentsEl = document.querySelector("#moments");
 const stageChip = document.querySelector("#stage-chip");
 const progressEl = document.querySelector("#progress");
 const blurbEl = document.querySelector("#blurb");
+const groupNameInput = document.querySelector("#group-name");
 
 let currentId = SAMPLE_SEGMENTS[0].id;
 
@@ -45,6 +49,7 @@ function renderSnapshot(snapshot) {
   const segment = getSegment(currentId);
   blurbEl.textContent = segment.blurb;
   progressEl.textContent = `${snapshot.visibleCount} / ${snapshot.total}`;
+  overlay.show(snapshot.dialogue);
 
   if (!snapshot.analysis) {
     stageChip.textContent = "尚未播放";
@@ -86,6 +91,10 @@ document.querySelector("#step").addEventListener("click", () => stage.step());
 document.querySelector("#show-all").addEventListener("click", () => stage.showAll());
 document.querySelector("#reset").addEventListener("click", () => stage.reset());
 
+groupNameInput.addEventListener("input", () => {
+  stage.setGroupName(groupNameInput.value);
+});
+
 for (const button of document.querySelectorAll("[data-beat]")) {
   button.addEventListener("click", () => {
     if (stage.snapshot().visibleCount === 0) stage.showAll();
@@ -102,3 +111,8 @@ for (const button of document.querySelectorAll("[data-effect]")) {
 
 stage.subscribe(renderSnapshot);
 loadSegment(currentId);
+
+window.DaytradePresentation = {
+  stage,
+  showDialogue: (line) => stage.showDialogue(line),
+};

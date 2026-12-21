@@ -84,11 +84,90 @@ body {
   overflow: hidden;
 }
 
+.chart-stage {
+  position: relative;
+}
+
 #chart {
   display: block;
   width: 100%;
-  height: 420px;
+  height: 500px;
   background: #120e1a;
+}
+
+.dialogue-overlay {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.dialogue-overlay[hidden] {
+  display: none;
+}
+
+.dialogue-overlay canvas {
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 2px solid var(--speaker-accent, var(--gold));
+  background: #1a1424;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.speech {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px 10px;
+  border-radius: 14px 14px 14px 4px;
+  background: rgba(18, 14, 26, 0.92);
+  border: 1px solid var(--speaker-accent, var(--gold));
+  color: var(--text);
+}
+
+.speech-meta {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0 0 4px;
+  font-size: 0.78rem;
+}
+
+.speech-meta strong {
+  color: var(--speaker-accent, var(--gold));
+}
+
+.speech-meta span,
+.speech p:last-child {
+  margin: 0;
+}
+
+.speech p:last-child {
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.group-name {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.group-name input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #241c33;
+  color: var(--text);
+  padding: 8px 12px;
+  font: inherit;
 }
 
 .hud {
