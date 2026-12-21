@@ -47,7 +47,7 @@ import {
   type TradingDay,
 } from "./types";
 
-const MOMENT_HOLD_MS = 2200;
+const MOMENT_HOLD_MS = 2800;
 
 export type SessionListener = (snapshot: SessionSnapshot) => void;
 

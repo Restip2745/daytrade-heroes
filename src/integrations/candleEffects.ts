@@ -29,9 +29,7 @@ const COLORS = {
   flameCore: "#ffe08a",
   flameMid: "#ff8a2a",
   flameEdge: "#ff3b1f",
-  ink: "#3ec6d8",
-  inkDeep: "#1a6f86",
-  frost: "#d7f4ff",
+  frost: "#f0b4b4",
 };
 
 function clamp01(value: number): number {
@@ -105,31 +103,23 @@ function drawEmbers(
   }
 }
 
-function drawInkTide(
+function drawDownWash(
   ctx: CanvasRenderingContext2D,
   x: number,
+  top: number,
   bottom: number,
   width: number,
-  height: number,
-  t: number,
   intensity: number,
 ): void {
-  ctx.globalAlpha = 0.55;
-  for (let i = 0; i < 5; i += 1) {
-    const ox = x + (i - 2) * (width * 0.16);
-    const drip = ((t / 16 + i * 9) % 36) / 36;
-    const len = height * (0.45 + intensity * 0.5) * (0.6 + drip);
-    ctx.strokeStyle = i % 2 ? COLORS.ink : COLORS.inkDeep;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(ox, bottom);
-    ctx.quadraticCurveTo(ox + Math.sin(t * 0.02 + i) * 3, bottom + len * 0.55, ox, bottom + len);
-    ctx.stroke();
-    ctx.fillStyle = COLORS.ink;
-    ctx.beginPath();
-    ctx.ellipse(ox, bottom + len, 1.8, 2.6, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  const washTop = top;
+  const washBottom = Math.max(bottom, top + 4);
+  const gradient = ctx.createLinearGradient(x, washTop, x, washBottom);
+  gradient.addColorStop(0, "rgba(226, 75, 75, 0)");
+  gradient.addColorStop(0.45, `rgba(226, 75, 75, ${0.18 + intensity * 0.16})`);
+  gradient.addColorStop(1, "rgba(141, 36, 48, 0)");
+  ctx.fillStyle = gradient;
+  ctx.globalAlpha = 0.9;
+  ctx.fillRect(x - width * 0.55, washTop, width * 1.1, washBottom - washTop);
 }
 
 function drawFrost(
@@ -211,9 +201,9 @@ export function createPresentationEffects(): PresentationEffects {
         drawEmbers(ctx, x, wickTop, elapsed, intensity);
       } else if (effect === "drip" || effect === "inkTide") {
         const intensity = effect === "drip" ? 0.5 : 0.95;
-        drawInkTide(ctx, x, bodyBottom, bodyWidth, bodyHeight, elapsed, intensity);
+        drawDownWash(ctx, x, bodyTop, bodyBottom, bodyWidth, intensity);
       } else if (effect === "frostShatter") {
-        drawInkTide(ctx, x, bodyBottom, bodyWidth, bodyHeight, elapsed, 1);
+        drawDownWash(ctx, x, bodyTop, bodyBottom, bodyWidth, 1);
         drawFrost(ctx, x, (bodyTop + bodyBottom) / 2, bodyWidth, bodyHeight, elapsed);
       } else if (effect === "pulse") {
         drawPulse(ctx, x, (bodyTop + bodyBottom) / 2, bodyWidth, bodyHeight, elapsed);

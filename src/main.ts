@@ -18,7 +18,7 @@ import { pickRandomDay } from "./integrations/placeholderData";
 import { loadDialogueHook } from "./integrations/dialogueBank";
 import { createPresentationEffects } from "./integrations/candleEffects";
 import { createChartGame, type PlayScene } from "./scenes/PlayScene";
-import { money, pct, px, signed } from "./ui/format";
+import { money, pct, pctFromPnl, px, signed, signedExact } from "./ui/format";
 import { cutInEmotion } from "./game/emotion";
 import { escapeCutInHtml, wrapCutInLineBy } from "./game/cutInWrap";
 
@@ -470,7 +470,7 @@ function renderResult(snapshot: SessionSnapshot): void {
   resultEl.innerHTML = `
     <h1>${snapshot.groupName} · 收盤結算 · ${result.grade}</h1>
     <p>總分 <b>${result.score}</b></p>
-    <p>損益 <b class="${result.pnl >= 0 ? "up" : "down"}">${signed(result.pnl)}</b>（${pct(result.returnPct)}）</p>
+    <p>損益 <b class="${result.pnl >= 0 ? "up" : "down"}">${signedExact(result.pnl)}</b>（${pctFromPnl(result.pnl, result.startCash)}）</p>
     <p>預測命中 ${result.guessHits} / ${result.guessTotal}　紀律 ${result.discipline}</p>
     <p class="muted">${source}。收盤後持倉已依規則處理。本結果僅供練習。</p>
     <button class="primary" id="again-btn">再來一局</button>

@@ -18,6 +18,7 @@ import {
 } from "../src/game/groupName";
 import { cutInEmotion } from "../src/game/emotion";
 import { wrapCutInLine } from "../src/game/cutInWrap";
+import { pctFromPnl, signedExact } from "../src/ui/format";
 
 function engine(groupName?: string) {
   return new SessionEngine({
@@ -258,6 +259,15 @@ describe("cut-in line wrap", () => {
     expect(long.join("")).toBe("這種磨盤最容易做出多餘的單。");
     expect(long.at(-1)?.replace(/[。]/g, "").length ?? 0).toBeGreaterThan(1);
     expect(long.every((part) => part.length <= 8)).toBe(true);
+  });
+});
+
+describe("result formatting", () => {
+  it("keeps a small dollar loss from rounding to 0.00%", () => {
+    expect(signedExact(-5)).toBe("-$5.00");
+    expect(pctFromPnl(-5, 100_000)).toBe("-0.005%");
+    expect(pctFromPnl(-5, 100_000)).not.toBe("-0.00%");
+    expect(pctFromPnl(0, 100_000)).toBe("0.00%");
   });
 });
 

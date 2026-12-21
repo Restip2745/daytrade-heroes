@@ -190,7 +190,7 @@ export class PlayScene extends Phaser.Scene {
     this.candles = snapshot.revealed;
     this.cue = snapshot.cameraCue;
     this.shakeIntensity = snapshot.shakeIntensity;
-    if (highlight && !this.highlightLatest) this.highlightStarted = this.time?.now ?? 0;
+    if (highlight && !this.highlightLatest) this.highlightStarted = performance.now();
     if (!highlight) this.highlightStarted = 0;
     this.highlightLatest = highlight;
     if (grew) {
@@ -220,11 +220,11 @@ export class PlayScene extends Phaser.Scene {
 
   private liveScale(): number {
     if (!this.highlightLatest) return 1;
-    const elapsed = Math.max(0, (this.time?.now ?? 0) - this.highlightStarted);
-    const t = Math.min(1, elapsed / 700);
+    const elapsed = Math.max(0, performance.now() - this.highlightStarted);
+    const t = Math.min(1, Math.max(0, elapsed - 220) / 1000);
     const eased = 1 - (1 - t) * (1 - t);
-    const zoom = 1 + 1.15 * eased;
-    const pulse = 1 + Math.sin((this.time?.now ?? 0) / 120) * 0.12;
+    const zoom = 1 + 2.2 * eased;
+    const pulse = 1 + Math.sin(performance.now() / 120) * 0.08;
     return zoom * pulse;
   }
 
@@ -243,8 +243,8 @@ export class PlayScene extends Phaser.Scene {
     const scale = this.liveScale();
     const yHigh = layout.yOf(candle.h);
     const yLow = layout.yOf(candle.l);
-    const baseHalf = Math.max(22, Math.abs(yLow - yHigh) / 2);
-    const half = Math.min(92, baseHalf * scale);
+    const baseHalf = Math.max(14, Math.min(26, Math.abs(yLow - yHigh) / 2));
+    const half = Math.min(112, baseHalf * scale);
     const yO = layout.yOf(candle.o);
     const yC = layout.yOf(candle.c);
     const up = candle.c >= candle.o;
@@ -252,8 +252,8 @@ export class PlayScene extends Phaser.Scene {
       x: this.scale.width - 42,
       mid: 18 + half,
       half,
-      bodyW: Math.min(28, 12 * scale),
-      bodyH: Math.max(10, Math.abs(yC - yO) * 0.55 * scale),
+      bodyW: Math.min(34, 9 * scale),
+      bodyH: Math.max(8, Math.min(22, Math.abs(yC - yO) * 0.55) * scale),
       bodyMid: 18 + half,
       color: candle.c === candle.o ? FLAT : up ? UP : DOWN,
     };
