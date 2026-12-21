@@ -444,7 +444,7 @@
         "id": "guan.reversal.01",
         "text": "反轉出現。先分開講：看到什麼、原本理由還在不在。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -452,9 +452,9 @@
       },
       {
         "id": "guan.reversal.02",
-        "text": "方向變了，舊討論可以放下。",
+        "text": "方向變了，舊筆記可以放下。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -464,7 +464,7 @@
         "id": "guan.reversal.03",
         "text": "關鍵翻面，不要互相指責。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -474,7 +474,7 @@
         "id": "guan.reversal.04",
         "text": "先確認這是反轉，還是一次深回檔。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -484,7 +484,7 @@
         "id": "guan.reversal.05",
         "text": "圖上這一轉很重，決定仍由操作的人做。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -494,7 +494,7 @@
         "id": "guan.reversal.06",
         "text": "反轉後請重寫理由，不要沿用上一句。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],

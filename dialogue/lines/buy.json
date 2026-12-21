@@ -420,14 +420,14 @@
         "id": "guan.buy.01",
         "text": "買進已記錄。請說明這筆的理由與失效條件。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.buy.02",
         "text": "進場了。{groupName}接下來評論走勢，不評論人格。",
         "tags": [
-          "host",
+          "teacher",
           "group_name"
         ]
       },
@@ -435,42 +435,42 @@
         "id": "guan.buy.03",
         "text": "好，練習單成立。請按自己的規則管理。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.buy.04",
         "text": "買進後請把注意力放回圖，不要放回掌聲。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.buy.05",
         "text": "這是練習帳戶，但流程要當成真的在做。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.buy.06",
         "text": "已買進。若條件消失，請練習果斷處理。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.buy.07",
         "text": "記錄完成。我們繼續看後續，不預支結果。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.buy.08",
         "text": "進場只是流程中的一步，後面還有持有與出場。",
         "tags": [
-          "host"
+          "teacher"
         ]
       }
     ]

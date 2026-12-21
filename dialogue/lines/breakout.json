@@ -890,19 +890,19 @@
         "id": "guan.breakout.01",
         "text": "有人看到突破。請分開講：看到什麼、擔心什麼。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
       {
         "id": "guan.breakout.02",
-        "text": "突破是事件，不是命令。",
+        "text": "突破是事件，不是作業答案。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
@@ -910,9 +910,9 @@
         "id": "guan.breakout.03",
         "text": "先確認是向上還是向下，再聽各方理由。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
@@ -920,20 +920,20 @@
         "id": "guan.breakout.04",
         "text": "{groupName}可以興奮，但不要把興奮傳成催促。",
         "tags": [
-          "host",
+          "teacher",
           "group_name",
-          "key_moment",
-          "overlay"
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
       {
         "id": "guan.breakout.05",
-        "text": "請用練習的方式處理：條件、風險、出場。",
+        "text": "請用課堂方式處理：條件、風險、出場。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
@@ -941,9 +941,9 @@
         "id": "guan.breakout.06",
         "text": "突破後最容易意見分裂，這正好拿來練。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
@@ -951,19 +951,19 @@
         "id": "guan.breakout.07",
         "text": "先讓下一根走完，再決定要不要改看法。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
       {
         "id": "guan.breakout.08",
-        "text": "記住，看到突破的人不一定要立刻動作。",
+        "text": "記住，看到突破的人，不一定要立刻動作。",
         "tags": [
-          "host",
-          "key_moment",
-          "overlay"
+          "teacher",
+          "overlay",
+          "key_moment"
         ],
         "overlay": true
       },
@@ -971,7 +971,7 @@
         "id": "guan.breakout.09",
         "text": "關鍵一根出現。先看，再決定。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -979,9 +979,9 @@
       },
       {
         "id": "guan.breakout.10",
-        "text": "圖上這一擊很重，討論可以熱，催單不行。",
+        "text": "圖上這一擊很重。討論可以熱，催單不行。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -991,7 +991,7 @@
         "id": "guan.breakout.11",
         "text": "這一擊是事件，不是下單命令。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -1001,7 +1001,7 @@
         "id": "guan.breakout.12",
         "text": "先讓下一根走完，再改看法。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],

@@ -418,62 +418,62 @@
     "guan": [
       {
         "id": "guan.session_start.01",
-        "text": "{groupName}開盤。今天一樣：先講理由，再談動作。",
+        "text": "{groupName}開盤。今天一樣：先寫理由，再談動作。",
         "tags": [
-          "host",
+          "teacher",
           "group_name"
         ]
       },
       {
         "id": "guan.session_start.02",
-        "text": "歡迎回來。這是練習，不是實盤喊單。",
+        "text": "歡迎回來。這是練習課，不是實盤喊單。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.session_start.03",
-        "text": "開盤了。每個人可以有看法，但決定權在操作的人。",
+        "text": "開盤了。每個人可以有看法，但下單的人要自己負責。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.session_start.04",
-        "text": "今天請把重點放在過程：等待、進場、出場。",
+        "text": "今天的功課是過程：等待、進場、出場。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.session_start.05",
-        "text": "{groupName}開始記錄。有不同意見很正常。",
+        "text": "{groupName}開始記錄。不同意見，正好拿來對答案。",
         "tags": [
-          "host",
+          "teacher",
           "group_name"
         ]
       },
       {
         "id": "guan.session_start.06",
-        "text": "開盤前提醒一次：沒人能保證下一根。",
+        "text": "先提醒一次：沒有人能保證下一根。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.session_start.07",
-        "text": "已加入的成員請就位。今天一樣：先講理由，再談動作。",
+        "text": "已加入的同學請就位。先講理由，再談動作。",
         "tags": [
-          "join",
-          "host"
+          "teacher",
+          "join"
         ]
       },
       {
         "id": "guan.session_start.08",
-        "text": "可以互虧，但不能把玩笑講成催單。開始吧。",
+        "text": "可以互相討論，但不能把玩笑講成催單。開始吧。",
         "tags": [
-          "banter",
-          "host"
+          "teacher",
+          "banter"
         ]
       }
     ]

@@ -425,21 +425,21 @@
         "id": "guan.loss.01",
         "text": "本筆虧損。請先分開兩件事：結果，以及是否守規則。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.loss.02",
         "text": "虧損可以檢討，不可以羞辱。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.loss.03",
         "text": "若已觸及今日虧損上限，建議結束操作。",
         "tags": [
-          "host",
+          "teacher",
           "risk"
         ]
       },
@@ -447,7 +447,7 @@
         "id": "guan.loss.04",
         "text": "請說明這筆錯在判斷、時機，還是執行。",
         "tags": [
-          "host",
+          "teacher",
           "learn"
         ]
       },
@@ -455,14 +455,14 @@
         "id": "guan.loss.05",
         "text": "練習帳戶的意義，就是讓錯誤停在可承受範圍。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.loss.06",
         "text": "{groupName}現在給的是檢討，不是情緒審判。",
         "tags": [
-          "host",
+          "teacher",
           "group_name"
         ]
       },
@@ -470,14 +470,14 @@
         "id": "guan.loss.07",
         "text": "先休息三十秒，再決定要不要繼續。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.loss.08",
         "text": "錯誤被看見，才有機會下次變小。",
         "tags": [
-          "host"
+          "teacher"
         ]
       }
     ]

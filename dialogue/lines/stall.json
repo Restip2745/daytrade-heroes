@@ -451,7 +451,7 @@
         "id": "guan.stall.01",
         "text": "盤勢停住。現在練的是等待。",
         "tags": [
-          "host",
+          "teacher",
           "flat",
           "key_moment",
           "overlay"
@@ -462,7 +462,7 @@
         "id": "guan.stall.02",
         "text": "停滯時請降低音量，不要催單。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -472,7 +472,7 @@
         "id": "guan.stall.03",
         "text": "沒方向也可以討論，但不要硬做。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -482,7 +482,7 @@
         "id": "guan.stall.04",
         "text": "關鍵停頓。先各自記下觀察。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -490,9 +490,9 @@
       },
       {
         "id": "guan.stall.05",
-        "text": "圖安靜下來，不代表練習結束。",
+        "text": "圖安靜下來，不代表這堂課結束。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],
@@ -502,7 +502,7 @@
         "id": "guan.stall.06",
         "text": "等它表態。看不懂就說看不懂。",
         "tags": [
-          "host",
+          "teacher",
           "key_moment",
           "overlay"
         ],

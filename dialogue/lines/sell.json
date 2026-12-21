@@ -416,35 +416,35 @@
         "id": "guan.sell.01",
         "text": "賣出已記錄。請用一句話說出出場理由。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.sell.02",
         "text": "出場完成。現在進入檢討，不進入互相指責。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.sell.03",
         "text": "無論盈虧，能按規則賣出都值得記下來。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.sell.04",
         "text": "空手後請重置心情，下一筆是新的題目。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.sell.05",
         "text": "{groupName}可以討論這筆，但最後評價留給紀錄。",
         "tags": [
-          "host",
+          "teacher",
           "group_name"
         ]
       },
@@ -452,21 +452,21 @@
         "id": "guan.sell.06",
         "text": "好，這段操作告一段落。我們繼續看盤。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.sell.07",
         "text": "賣出不是結束學習，是把學習寫進結果。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.sell.08",
-        "text": "練習的重點包含會買，也包含會賣。",
+        "text": "這堂課包含會買，也包含會賣。",
         "tags": [
-          "host"
+          "teacher"
         ]
       }
     ]

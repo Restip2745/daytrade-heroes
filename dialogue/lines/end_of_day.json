@@ -420,28 +420,28 @@
         "id": "guan.end_of_day.01",
         "text": "今日練習結束。請提交簡短紀錄後離場。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.end_of_day.02",
         "text": "收盤。感謝各位今天提出不同看法。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.end_of_day.03",
         "text": "今天的重點不是誰最會喊，而是誰把流程走完。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.end_of_day.04",
         "text": "請各自寫下一個明天要改進的動作。",
         "tags": [
-          "host",
+          "teacher",
           "learn"
         ]
       },
@@ -449,7 +449,7 @@
         "id": "guan.end_of_day.05",
         "text": "{groupName}收盤。未完成的情緒，留在檢討裡就好。",
         "tags": [
-          "host",
+          "teacher",
           "group_name"
         ]
       },
@@ -457,23 +457,21 @@
         "id": "guan.end_of_day.06",
         "text": "今日結果已封存。明天開盤前再重新開始。",
         "tags": [
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.end_of_day.07",
-        "text": "今日練習結束。互虧可以，檢討也要留下。",
+        "text": "辛苦了。會停手，也是這堂課的一部分。",
         "tags": [
-          "banter",
-          "host"
+          "teacher"
         ]
       },
       {
         "id": "guan.end_of_day.08",
-        "text": "散會。記得先加入、再練習，明天也一樣。",
+        "text": "下課。記得：這是練習，回家後把生活撿回來。",
         "tags": [
-          "join",
-          "host"
+          "teacher"
         ]
       }
     ]
