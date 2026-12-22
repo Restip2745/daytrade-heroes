@@ -290,8 +290,9 @@ function sessionVolume(snapshot: SessionSnapshot, throughIndex?: number): number
   return pool.slice(0, localEnd + 1).reduce((sum, candle) => sum + candle.v, 0);
 }
 
-function seriesChip(name: string, color: string): string {
-  return `<span class="series-chip" style="color:${color}"><i style="background:${color}"></i>${name}</span>`;
+function seriesChip(name: string, color: string, withMark = true): string {
+  const mark = withMark ? `<i style="background:${color}"></i>` : "";
+  return `<span class="series-chip" style="color:${color}">${mark}${name}</span>`;
 }
 
 function renderChartLegend(): void {
@@ -302,7 +303,7 @@ function renderChartLegend(): void {
   indicatorBar.innerHTML = TOGGLE_ORDER.map((toggle) => {
     const on = toggleIsOn(toggle, overlayFlags, indicatorFlags);
     const chips = seriesForToggle(toggle)
-      .map((series) => seriesChip(series.name, series.color))
+      .map((series) => seriesChip(series.name, series.color, false))
       .join("");
     return `<button type="button" ${toggleAttr(toggle)} aria-pressed="${on ? "true" : "false"}" class="${on ? "on" : ""}">${chips}</button>`;
   }).join("");
