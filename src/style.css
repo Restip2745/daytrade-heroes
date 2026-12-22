@@ -155,7 +155,7 @@ body {
 
 .chart-wrap {
   position: relative;
-  height: 196px;
+  height: 236px;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -205,8 +205,8 @@ body {
   position: relative;
   z-index: 28;
   flex: none;
-  height: 248px;
-  min-height: 248px;
+  height: 280px;
+  min-height: 280px;
 }
 
 .phone.moment-live .chart-stage {
@@ -217,39 +217,18 @@ body {
 .phone.moment-live .panel,
 .phone.moment-live .chat,
 .phone.moment-live .indicator-bar,
-.phone.moment-live .chart-legend,
 .phone.moment-live .indicator-readout {
-  display: none;
-}
-
-.chart-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  flex: none;
-  padding: 2px 2px 0;
-}
-
-.chart-legend.hidden {
   display: none;
 }
 
 .series-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.2;
   white-space: nowrap;
-}
-
-.series-chip i {
-  width: 10px;
-  height: 3px;
-  border-radius: 999px;
-  flex: none;
 }
 
 .indicator-bar {
@@ -275,10 +254,6 @@ body {
   align-items: center;
   justify-content: center;
   gap: 2px 5px;
-}
-
-.indicator-bar .series-chip {
-  gap: 0;
 }
 
 .indicator-bar button.on {
@@ -318,11 +293,6 @@ body {
   min-height: 22px;
 }
 
-.phone.decision-anime .chart-legend,
-.phone.decision-live .chart-legend {
-  gap: 2px 6px;
-}
-
 .phone.decision-anime .series-chip,
 .phone.decision-live .series-chip {
   font-size: 10px;
@@ -334,7 +304,7 @@ body {
 }
 
 .phone.decision-live .chart-wrap {
-  height: 148px;
+  height: 180px;
 }
 
 .phone.decision-live .panel,
@@ -353,7 +323,7 @@ body {
 }
 
 .phone.decision-anime .chart-wrap {
-  height: 132px;
+  height: 164px;
   z-index: 28;
 }
 

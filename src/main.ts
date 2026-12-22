@@ -27,7 +27,6 @@ import {
   seriesForToggle,
   toggleAttr,
   toggleIsOn,
-  visibleSeries,
   type OverlayFlags,
 } from "./ui/chartSeries";
 
@@ -74,7 +73,6 @@ app.innerHTML = `
           <button type="button" id="zoom-in" aria-label="放大">+</button>
         </div>
       </div>
-      <div class="chart-legend" id="chart-legend" aria-label="圖例"></div>
       <div class="indicator-bar" id="indicator-bar"></div>
       <div class="indicator-readout hidden" id="indicator-readout"></div>
       <section class="stats" id="stats"></section>
@@ -138,7 +136,6 @@ const resultEl = $("#result");
 const thoughtEl = $("#thought-screen");
 const chartEl = $("#chart");
 const indicatorBar = $("#indicator-bar");
-const chartLegendEl = $("#chart-legend");
 const indicatorReadoutEl = $("#indicator-readout");
 const phasePill = $("#phase-pill");
 const instrumentEl = $("#instrument");
@@ -290,20 +287,15 @@ function sessionVolume(snapshot: SessionSnapshot, throughIndex?: number): number
   return pool.slice(0, localEnd + 1).reduce((sum, candle) => sum + candle.v, 0);
 }
 
-function seriesChip(name: string, color: string, withMark = true): string {
-  const mark = withMark ? `<i style="background:${color}"></i>` : "";
-  return `<span class="series-chip" style="color:${color}">${mark}${name}</span>`;
+function seriesChip(name: string, color: string): string {
+  return `<span class="series-chip" style="color:${color}">${name}</span>`;
 }
 
-function renderChartLegend(): void {
-  const visible = visibleSeries(overlayFlags, indicatorFlags);
-  chartLegendEl.innerHTML = visible.map((series) => seriesChip(series.name, series.color)).join("");
-  chartLegendEl.classList.toggle("hidden", visible.length === 0);
-  chartLegendEl.dataset.series = visible.map((series) => series.name).join(",");
+function renderToggleBar(): void {
   indicatorBar.innerHTML = TOGGLE_ORDER.map((toggle) => {
     const on = toggleIsOn(toggle, overlayFlags, indicatorFlags);
     const chips = seriesForToggle(toggle)
-      .map((series) => seriesChip(series.name, series.color, false))
+      .map((series) => seriesChip(series.name, series.color))
       .join("");
     return `<button type="button" ${toggleAttr(toggle)} aria-pressed="${on ? "true" : "false"}" class="${on ? "on" : ""}">${chips}</button>`;
   }).join("");
@@ -314,7 +306,7 @@ function renderIndicators(snapshot: SessionSnapshot): void {
   phoneEl.classList.toggle("indicator-on", anyOn);
   indicatorReadoutEl.classList.toggle("hidden", !anyOn);
   chart?.scene.setIndicators(indicatorFlags);
-  renderChartLegend();
+  renderToggleBar();
   chartEl.dataset.indicators = (["kd", "rsi", "macd"] as const)
     .filter((key) => indicatorFlags[key])
     .join(",");
