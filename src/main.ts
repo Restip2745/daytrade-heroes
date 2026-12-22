@@ -496,7 +496,6 @@ function placeMovingCandle(): void {
     return;
   }
   chartEl.style.clipPath = "";
-  momentStage.style.clipPath = "";
   const chartRect = chartEl.getBoundingClientRect();
   const phoneRect = phoneEl.getBoundingClientRect();
   const left = chartRect.left - phoneRect.left + frame.x;
@@ -510,6 +509,14 @@ function placeMovingCandle(): void {
   const holeTop = Math.max(0, top - 2);
   const holeRight = Math.min(phoneRect.width, left + frame.width + 2);
   const holeBottom = Math.min(phoneRect.height, top + frame.height + 2);
+  momentStage.style.clipPath = holeClip(
+    momentStage.getBoundingClientRect(),
+    phoneRect,
+    holeLeft,
+    holeTop,
+    holeRight,
+    holeBottom,
+  );
   if (action) {
     action.style.clipPath = holeClip(
       action.getBoundingClientRect(),

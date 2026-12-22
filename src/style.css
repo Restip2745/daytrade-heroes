@@ -173,8 +173,7 @@ body {
   gap: 4px;
 }
 
-.phone.decision-anime .chart-stage,
-.phone.moment-live .chart-stage {
+.phone.decision-anime .chart-stage {
   z-index: 36;
 }
 
@@ -203,14 +202,22 @@ body {
 
 .phone.moment-live .chart-wrap {
   position: relative;
-  z-index: 28;
+  z-index: 1;
   flex: none;
   height: 280px;
   min-height: 280px;
 }
 
 .phone.moment-live .chart-stage {
-  z-index: 28;
+  z-index: 1;
+}
+
+.phone.moment-live .chart-tools {
+  z-index: 2;
+}
+
+.phone.moment-live .moment-stage {
+  z-index: 30;
 }
 
 .phone.moment-live .stats,
