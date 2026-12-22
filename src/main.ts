@@ -21,7 +21,7 @@ import { instrumentLabel, maskSessionDate, money, moneyExact, pctFromPnl, px, qu
 import { chartLevels, lastVwap } from "./game/levels";
 import { cutInEmotion } from "./game/emotion";
 import { escapeCutInHtml, wrapCutInLineBy } from "./game/cutInWrap";
-import { drawIndicatorPane, indicatorReadout, type IndicatorFlags } from "./ui/indicatorPane";
+import { indicatorReadout, type IndicatorFlags } from "./ui/indicatorPane";
 
 const catalog = createIexCatalog();
 const effects = createPresentationEffects();
@@ -75,10 +75,7 @@ app.innerHTML = `
         <button type="button" data-indicator="rsi" aria-pressed="false">RSI</button>
         <button type="button" data-indicator="macd" aria-pressed="false">MACD</button>
       </div>
-      <section class="indicator-pane hidden" id="indicator-pane">
-        <canvas id="indicator-canvas"></canvas>
-        <div class="indicator-readout" id="indicator-readout"></div>
-      </section>
+      <div class="indicator-readout hidden" id="indicator-readout"></div>
       <section class="stats" id="stats"></section>
       <section class="panel" id="tape-panel">
         <h2>成交</h2>
@@ -140,8 +137,6 @@ const resultEl = $("#result");
 const thoughtEl = $("#thought-screen");
 const chartEl = $("#chart");
 const indicatorBar = $("#indicator-bar");
-const indicatorPane = $("#indicator-pane");
-const indicatorCanvas = $("#indicator-canvas") as HTMLCanvasElement;
 const indicatorReadoutEl = $("#indicator-readout");
 const phasePill = $("#phase-pill");
 const instrumentEl = $("#instrument");
@@ -188,6 +183,7 @@ let engine: SessionEngine;
 let decisionView: "decide" | "chat" = "decide";
 let lastPhase: SessionSnapshot["phase"] | null = null;
 let orderQty = LOT_SIZE;
+let selectedCandleIndex: number | null = null;
 
 function $(selector: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selector);
@@ -249,26 +245,54 @@ function ensureChart(): void {
   }
   chart.scene.setFxCanvas(fx);
   chart.scene.setOverlays(overlayFlags);
+  chart.scene.setIndicators(indicatorFlags);
+  chart.scene.setOnSelect((index) => {
+    selectedCandleIndex = index;
+    const snapshot = engine.snapshot();
+    renderTape(snapshot);
+    renderIndicators(snapshot);
+  });
 }
 
 function resetChart(): void {
   chart?.game.destroy(true);
   chart = null;
   chartEl.replaceChildren();
+  selectedCandleIndex = null;
+}
+
+function chartCandles(snapshot: SessionSnapshot): SessionSnapshot["revealed"] {
+  return [...snapshot.priorCandles, ...snapshot.revealed];
+}
+
+function inspectedCandle(snapshot: SessionSnapshot): SessionSnapshot["playingCandle"] {
+  const candles = chartCandles(snapshot);
+  if (selectedCandleIndex != null && candles[selectedCandleIndex]) {
+    return candles[selectedCandleIndex]!;
+  }
+  return liveCandle(snapshot);
 }
 
 function liveCandle(snapshot: SessionSnapshot): SessionSnapshot["playingCandle"] {
   return snapshot.playingCandle ?? snapshot.revealed[snapshot.revealed.length - 1] ?? null;
 }
 
-function sessionVolume(snapshot: SessionSnapshot): number {
-  return snapshot.revealed.reduce((sum, candle) => sum + candle.v, 0);
+function sessionVolume(snapshot: SessionSnapshot, throughIndex?: number): number {
+  const candles = chartCandles(snapshot);
+  const end = throughIndex == null ? candles.length - 1 : throughIndex;
+  const selected = candles[end];
+  if (!selected) return snapshot.revealed.reduce((sum, candle) => sum + candle.v, 0);
+  const prior = end < snapshot.priorCandles.length;
+  const pool = prior ? snapshot.priorCandles : snapshot.revealed;
+  const localEnd = prior ? end : end - snapshot.priorCandles.length;
+  return pool.slice(0, localEnd + 1).reduce((sum, candle) => sum + candle.v, 0);
 }
 
 function renderIndicators(snapshot: SessionSnapshot): void {
   const anyOn = indicatorFlags.kd || indicatorFlags.rsi || indicatorFlags.macd;
   phoneEl.classList.toggle("indicator-on", anyOn);
-  indicatorPane.classList.toggle("hidden", !anyOn);
+  indicatorReadoutEl.classList.toggle("hidden", !anyOn);
+  chart?.scene.setIndicators(indicatorFlags);
   indicatorBar.querySelectorAll("button").forEach((button) => {
     const overlay = button.getAttribute("data-overlay") as keyof OverlayFlags | null;
     if (overlay && overlay in overlayFlags) {
@@ -290,14 +314,12 @@ function renderIndicators(snapshot: SessionSnapshot): void {
     return;
   }
   const history = snapshot.indicatorCandles.length ? snapshot.indicatorCandles : snapshot.revealed;
+  const selected = selectedCandleIndex;
+  if (selected != null && history[selected]) {
+    indicatorReadoutEl.textContent = indicatorReadout(history.slice(0, selected + 1), indicatorFlags);
+    return;
+  }
   indicatorReadoutEl.textContent = indicatorReadout(history, indicatorFlags);
-  drawIndicatorPane(
-    indicatorCanvas,
-    history,
-    indicatorFlags,
-    snapshot.phase === "decision",
-    chart?.scene.chartView(),
-  );
 }
 
 function renderStats(snapshot: SessionSnapshot): void {
@@ -314,15 +336,28 @@ function renderStats(snapshot: SessionSnapshot): void {
 }
 
 function renderTape(snapshot: SessionSnapshot): void {
-  const candle = liveCandle(snapshot);
+  const candle = inspectedCandle(snapshot);
   if (!candle) {
     tapeEl.className = "muted";
-    tapeEl.textContent = "開盤後顯示這一根的時間、開高低收、成交量與最佳買賣價。";
+    tapeEl.textContent = "開盤後顯示這一根的時間、開高低收、成交量與最佳買賣價。點一根K線可看該根資料。";
     return;
   }
+  const candles = chartCandles(snapshot);
+  const index =
+    selectedCandleIndex != null && candles[selectedCandleIndex]
+      ? selectedCandleIndex
+      : Math.max(0, candles.length - 1);
+  const priorSelected = index < snapshot.priorCandles.length;
+  const dayBars = priorSelected
+    ? snapshot.priorCandles.slice(0, index + 1)
+    : snapshot.revealed.slice(0, index - snapshot.priorCandles.length + 1);
+  const levels = chartLevels(priorSelected ? [] : snapshot.priorCandles, dayBars);
   const changePct = candle.o === 0 ? 0 : (candle.c - candle.o) / candle.o;
   const cls = changePct > 0 ? "up" : changePct < 0 ? "down" : "";
+  const vwap = lastVwap(dayBars);
   tapeEl.className = "tape";
+  tapeEl.dataset.candleIndex = String(index);
+  tapeEl.dataset.candleTime = candle.t;
   tapeEl.innerHTML = `
     <div>時間<br><b>${candle.t}</b></div>
     <div>開<br><b>${px(candle.o)}</b></div>
@@ -331,10 +366,10 @@ function renderTape(snapshot: SessionSnapshot): void {
     <div>收<br><b class="${cls}">${px(candle.c)}</b></div>
     <div>量<br><b>${shares(candle.v)}</b></div>
     <div>筆數<br><b>${quoteSize(candle.tradeCount)}</b></div>
-    <div>累計量<br><b>${shares(sessionVolume(snapshot))}</b></div>
-    <div>VWAP<br><b>${lastVwap(snapshot.revealed) == null ? "—" : px(lastVwap(snapshot.revealed)!)}</b></div>
-    <div>今高<br><b>${px(chartLevels(snapshot.priorCandles, snapshot.revealed).session?.high ?? candle.h)}</b></div>
-    <div>今低<br><b>${px(chartLevels(snapshot.priorCandles, snapshot.revealed).session?.low ?? candle.l)}</b></div>
+    <div>累計量<br><b>${shares(sessionVolume(snapshot, index))}</b></div>
+    <div>VWAP<br><b>${vwap == null ? "—" : px(vwap)}</b></div>
+    <div>${priorSelected ? "昨高" : "今高"}<br><b>${levels.session ? px(levels.session.high) : "—"}</b></div>
+    <div>${priorSelected ? "昨低" : "今低"}<br><b>${levels.session ? px(levels.session.low) : "—"}</b></div>
     <div>昨收<br><b>${snapshot.priorCandles.length ? px(snapshot.priorCandles[snapshot.priorCandles.length - 1]!.c) : "—"}</b></div>
     <div class="quote-bid">買價<br><b>${quotePx(candle.bid)}</b></div>
     <div class="quote-ask">賣價<br><b>${quotePx(candle.ask)}</b></div>
@@ -797,7 +832,9 @@ function render(snapshot: SessionSnapshot): void {
   ensureChart();
   chart?.scene.relayout();
   chart?.scene.setOverlays(overlayFlags);
+  chart?.scene.setIndicators(indicatorFlags);
   chart?.scene.applySnapshot(snapshot);
+  selectedCandleIndex = chart?.scene.selectedCandleIndex() ?? selectedCandleIndex;
   chartEl.dataset.forecast = snapshot.forecast?.guess ?? "";
   chartEl.dataset.overlays = (["ma", "levels", "vwap", "volume"] as const)
     .filter((key) => overlayFlags[key])

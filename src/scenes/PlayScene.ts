@@ -2,8 +2,10 @@ import Phaser from "phaser";
 import type { CandleEffectHook } from "../integrations/contracts";
 import type { CandleEffectLayout, PresentationEffects } from "../integrations/candleEffects";
 import { candleChangePct, forecastPath, isKeyCandle } from "../game/market";
+import { kd, macd, rsi } from "../game/indicators";
 import { movingAverages, vwapSeries, chartLevels, levelPrices, type ChartLevels } from "../game/levels";
 import type { CameraCue, Candle, ForecastLine, SessionSnapshot } from "../game/types";
+import type { IndicatorFlags } from "../ui/indicatorPane";
 
 const UP = 0x2fbf71;
 const DOWN = 0xe24b4b;
@@ -39,12 +41,17 @@ export class PlayScene extends Phaser.Scene {
   private highlightStarted = 0;
   private forecast: ForecastLine | null = null;
   private overlays: OverlayFlags = { ma: true, levels: true, vwap: true, volume: true };
+  private indicators: IndicatorFlags = { kd: false, rsi: false, macd: false };
   private levels: ChartLevels = { prior: null, session: null };
   private viewCount = DEFAULT_VISIBLE;
   private viewStart = 0;
   private followLatest = true;
   private dragX: number | null = null;
   private pinchDist: number | null = null;
+  private pointerDown: { x: number; y: number } | null = null;
+  private dragged = false;
+  private selectedIndex: number | null = null;
+  private onSelect: ((index: number | null) => void) | null = null;
 
   constructor() {
     super("play");
@@ -61,6 +68,19 @@ export class PlayScene extends Phaser.Scene {
   setOverlays(flags: OverlayFlags): void {
     this.overlays = { ...flags };
     this.redraw();
+  }
+
+  setIndicators(flags: IndicatorFlags): void {
+    this.indicators = { ...flags };
+    this.redraw();
+  }
+
+  setOnSelect(handler: ((index: number | null) => void) | null): void {
+    this.onSelect = handler;
+  }
+
+  selectedCandleIndex(): number | null {
+    return this.selectedIndex;
   }
 
   chartView(): ChartView {
@@ -191,14 +211,14 @@ export class PlayScene extends Phaser.Scene {
   private bindChartInput(): void {
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       this.dragX = pointer.x;
+      this.pointerDown = { x: pointer.x, y: pointer.y };
+      this.dragged = false;
     });
-    this.input.on("pointerup", () => {
-      this.dragX = null;
-      this.pinchDist = null;
+    this.input.on("pointerup", (pointer: Phaser.Input.Pointer) => {
+      this.finishPointer(pointer);
     });
-    this.input.on("pointerupoutside", () => {
-      this.dragX = null;
-      this.pinchDist = null;
+    this.input.on("pointerupoutside", (pointer: Phaser.Input.Pointer) => {
+      this.finishPointer(pointer);
     });
     this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
       const first = this.input.pointer1;
@@ -210,6 +230,7 @@ export class PlayScene extends Phaser.Scene {
           if (Math.abs(delta) > 6) {
             this.setVisibleCount(this.viewCount + (delta > 0 ? 2 : -2));
             this.pinchDist = dist;
+            this.dragged = true;
           }
         } else {
           this.pinchDist = dist;
@@ -220,6 +241,9 @@ export class PlayScene extends Phaser.Scene {
       const layout = this.plotLayout();
       if (!layout) return;
       const dx = pointer.x - this.dragX;
+      if (this.pointerDown && Math.hypot(pointer.x - this.pointerDown.x, pointer.y - this.pointerDown.y) > 8) {
+        this.dragged = true;
+      }
       if (Math.abs(dx) < layout.slot * 0.45) return;
       const shift = dx > 0 ? -1 : 1;
       this.panBy(shift);
@@ -236,6 +260,31 @@ export class PlayScene extends Phaser.Scene {
         this.setVisibleCount(this.viewCount + (dy > 0 ? 2 : -2));
       },
     );
+  }
+
+  private finishPointer(pointer: Phaser.Input.Pointer): void {
+    const start = this.pointerDown;
+    this.dragX = null;
+    this.pinchDist = null;
+    this.pointerDown = null;
+    if (!start || this.dragged) {
+      this.dragged = false;
+      return;
+    }
+    this.dragged = false;
+    const index = this.candleIndexAt(pointer.x);
+    if (index == null) return;
+    this.selectedIndex = index;
+    this.onSelect?.(index);
+    this.redraw();
+  }
+
+  candleIndexAt(x: number): number | null {
+    const layout = this.plotLayout();
+    if (!layout) return null;
+    const local = Math.floor((x - layout.left) / layout.slot);
+    if (local < 0 || local >= layout.count) return null;
+    return layout.start + local;
   }
 
   private panBy(bars: number): void {
@@ -331,6 +380,9 @@ export class PlayScene extends Phaser.Scene {
     const highlightEnded = this.highlightLatest && !highlight;
     this.priorCount = prior.length;
     this.candles = next;
+    if (this.selectedIndex != null && this.selectedIndex >= next.length) {
+      this.selectedIndex = next.length ? next.length - 1 : null;
+    }
     this.levels = chartLevels(prior, snapshot.revealed);
     this.forecast = snapshot.forecast
       ? { ...snapshot.forecast, startIndex: snapshot.forecast.startIndex + prior.length }
@@ -506,6 +558,53 @@ export class PlayScene extends Phaser.Scene {
     }
   }
 
+  private drawOscillators(
+    start: number,
+    count: number,
+    left: number,
+    slot: number,
+    priceBottom: number,
+  ): void {
+    const top = 14;
+    const plotH = Math.max(24, priceBottom - top);
+    const yScale = (value: number, min: number, max: number) =>
+      top + ((max - value) / Math.max(0.01, max - min)) * plotH;
+    if (this.indicators.kd) {
+      const series = kd(this.candles);
+      this.gfx.lineStyle(1, 0xe8c36a, 0.28);
+      this.gfx.lineBetween(8, yScale(80, 0, 100), this.scale.width - 8, yScale(80, 0, 100));
+      this.gfx.lineBetween(8, yScale(20, 0, 100), this.scale.width - 8, yScale(20, 0, 100));
+      this.drawSeries(series.k, start, count, left, slot, (value) => yScale(value, 0, 100), 0xe8c36a);
+      this.drawSeries(series.d, start, count, left, slot, (value) => yScale(value, 0, 100), 0x7ea0d6);
+    }
+    if (this.indicators.rsi) {
+      const series = rsi(this.candles.map((candle) => candle.c));
+      this.gfx.lineStyle(1, 0xc9a0ff, 0.28);
+      this.gfx.lineBetween(8, yScale(70, 0, 100), this.scale.width - 8, yScale(70, 0, 100));
+      this.gfx.lineBetween(8, yScale(30, 0, 100), this.scale.width - 8, yScale(30, 0, 100));
+      this.drawSeries(series, start, count, left, slot, (value) => yScale(value, 0, 100), 0xc9a0ff);
+    }
+    if (this.indicators.macd) {
+      const series = macd(this.candles.map((candle) => candle.c));
+      const visible = [...series.macd, ...series.signal, ...series.hist]
+        .slice(start, start + count)
+        .filter((value): value is number => value != null);
+      const max = Math.max(0.01, ...visible.map((value) => Math.abs(value)));
+      const zero = yScale(0, -max, max);
+      this.gfx.lineStyle(1, 0xb7a6cc, 0.35);
+      this.gfx.lineBetween(8, zero, this.scale.width - 8, zero);
+      series.hist.slice(start, start + count).forEach((value, index) => {
+        if (value == null) return;
+        const x = left + slot * index + slot / 2;
+        const y = yScale(value, -max, max);
+        this.gfx.fillStyle(value >= 0 ? UP : DOWN, 0.55);
+        this.gfx.fillRect(x - 2, Math.min(y, zero), 4, Math.max(1, Math.abs(zero - y)));
+      });
+      this.drawSeries(series.macd, start, count, left, slot, (value) => yScale(value, -max, max), 0xe8c36a);
+      this.drawSeries(series.signal, start, count, left, slot, (value) => yScale(value, -max, max), 0x7ea0d6);
+    }
+  }
+
   private redraw(): void {
     if (!this.gfx) return;
     const { width, height } = this.scale;
@@ -585,7 +684,18 @@ export class PlayScene extends Phaser.Scene {
       this.drawSeries(padded, start, count, left, slot, yOf, 0xf0d48a);
     }
 
+    this.drawOscillators(start, count, left, slot, priceBottom);
+
     this.drawForecast(left, slot, start, yOf);
+
+    if (this.selectedIndex != null) {
+      const local = this.selectedIndex - start;
+      if (local >= 0 && local < count) {
+        const x = left + slot * local + slot / 2;
+        this.gfx.lineStyle(1, 0xfff3c4, 0.9);
+        this.gfx.lineBetween(x, 8, x, height - 8);
+      }
+    }
 
     const live = this.highlightLatest ? this.liveCandleDraw() : null;
     if (live) {

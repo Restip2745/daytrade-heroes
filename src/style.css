@@ -155,7 +155,7 @@ body {
 
 .chart-wrap {
   position: relative;
-  height: 168px;
+  height: 196px;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -217,7 +217,7 @@ body {
 .phone.moment-live .panel,
 .phone.moment-live .chat,
 .phone.moment-live .indicator-bar,
-.phone.moment-live .indicator-pane {
+.phone.moment-live .indicator-readout {
   display: none;
 }
 
@@ -249,21 +249,8 @@ body {
   background: linear-gradient(180deg, #f0d48a, #b8862a);
 }
 
-.indicator-pane {
-  flex: none;
-  padding: 4px 6px 6px;
-  background: #140c22;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-.indicator-pane canvas {
-  display: block;
-  width: 100%;
-}
-
 .indicator-readout {
-  margin-top: 2px;
+  flex: none;
   color: var(--gold);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -274,18 +261,6 @@ body {
 
 .phone.decision-anime .indicator-bar button {
   min-height: 24px;
-}
-
-.phone.indicator-on:not(.decision-anime):not(.moment-live) .chart-wrap {
-  height: 132px;
-}
-
-.phone.decision-anime.indicator-on .chart-wrap {
-  height: 64px;
-}
-
-.phone.decision-anime .indicator-pane {
-  padding: 3px 6px 4px;
 }
 
 .phone.decision-anime.indicator-on #calls-panel,
@@ -308,7 +283,7 @@ body {
 }
 
 .phone.decision-live .chart-wrap {
-  height: 120px;
+  height: 148px;
 }
 
 .phone.decision-live .panel,
@@ -327,7 +302,7 @@ body {
 }
 
 .phone.decision-anime .chart-wrap {
-  height: 120px;
+  height: 132px;
   z-index: 28;
 }
 
