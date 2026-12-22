@@ -9,7 +9,7 @@ import {
 } from "./game/groupName";
 import { CANDLE_FORM_MS } from "./game/candleForm";
 import { SessionEngine } from "./game/session";
-import { wouldExceedPositionLimit } from "./game/market";
+import { feeOn, maxAffordableShares, quotePrice, wouldExceedPositionLimit } from "./game/market";
 import { LOT_SIZE, MAX_SHARES, SHARE_STEP, type Action, type Guess, type SessionSnapshot } from "./game/types";
 import { loadArtHook } from "./integrations/castArt";
 import { createPlaceholderArt } from "./integrations/placeholderArt";
@@ -70,10 +70,14 @@ app.innerHTML = `
     <div id="play-ui" class="hidden">
       <div class="chart-stage">
         <div class="chart-wrap" id="chart"></div>
-        <div class="chart-tools" id="chart-tools">
-          <button type="button" id="zoom-out" aria-label="縮小">−</button>
-          <button type="button" id="zoom-in" aria-label="放大">+</button>
-        </div>
+      </div>
+      <div class="chart-tools" id="chart-tools">
+        <button type="button" id="zoom-out" aria-label="縮小">−</button>
+        <button type="button" id="zoom-in" aria-label="放大">+</button>
+      </div>
+      <div class="playback-bar hidden" id="playback-bar">
+        <button type="button" id="speed-btn">1倍</button>
+        <button type="button" id="flatten-btn">緊急平倉</button>
       </div>
       <div class="indicator-bar" id="indicator-bar"></div>
       <div class="indicator-readout hidden" id="indicator-readout"></div>
@@ -105,12 +109,20 @@ app.innerHTML = `
       <div class="action-block" id="action-block">
         <div class="action-label">操作</div>
         <div class="qty-row" id="qty-row">
-          <button type="button" id="qty-minus" aria-label="減少股數">−</button>
+          <button type="button" id="qty-minus-50" data-step="-50">−50</button>
+          <button type="button" id="qty-minus-10" data-step="-10">−10</button>
+          <button type="button" id="qty-minus" data-step="-1" aria-label="減少股數">−</button>
           <div class="qty-readout">
             <b id="qty-value">10股</b>
             <small id="qty-amount">$0.00</small>
           </div>
-          <button type="button" id="qty-plus" aria-label="增加股數">+</button>
+          <button type="button" id="qty-plus" data-step="1" aria-label="增加股數">+</button>
+          <button type="button" id="qty-plus-10" data-step="10">+10</button>
+          <button type="button" id="qty-plus-50" data-step="50">+50</button>
+        </div>
+        <div class="qty-extra" id="qty-extra">
+          <button type="button" id="qty-max">最大</button>
+          <button type="button" id="qty-flatten">全部平倉</button>
         </div>
         <div class="row" id="action-row">
           <button class="wait" data-action="wait">等待</button>
@@ -158,11 +170,13 @@ const lobbyChatEl = $("#lobby-chat");
 const hintEl = $("#action-hint");
 const continueBtn = $("#continue-btn") as HTMLButtonElement;
 const dayEndBtn = $("#day-end-btn") as HTMLButtonElement;
-const qtyMinus = $("#qty-minus") as HTMLButtonElement;
-const qtyPlus = $("#qty-plus") as HTMLButtonElement;
 const qtyValue = $("#qty-value");
 const qtyAmount = $("#qty-amount");
 const qtyRow = $("#qty-row");
+const qtyExtra = $("#qty-extra");
+const playbackBar = $("#playback-bar");
+const speedBtn = $("#speed-btn") as HTMLButtonElement;
+const flattenBtn = $("#flatten-btn") as HTMLButtonElement;
 const startBtn = $("#start-btn") as HTMLButtonElement;
 const joinBtn = $("#join-btn") as HTMLButtonElement;
 const nameBtn = $("#name-btn") as HTMLButtonElement;
@@ -335,6 +349,7 @@ function renderStats(snapshot: SessionSnapshot): void {
     <div class="stat"><span class="muted">權益</span><b>${money(snapshot.equity)}</b></div>
     <div class="stat stat-focus"><span>持倉 · ${posQty}</span><b class="${pnlClass}">${signed(snapshot.unrealized)}</b></div>
     <div class="stat"><span class="muted">現金</span><b>${money(snapshot.cash)}</b></div>
+    <div class="stat"><span class="muted">手續費</span><b>${moneyExact(snapshot.feesPaid)}</b></div>
   `;
 }
 
@@ -607,6 +622,44 @@ function renderChat(snapshot: SessionSnapshot): void {
   if (snapshot.phase === "day_end") chatEl.scrollTop = chatEl.scrollHeight;
 }
 
+function renderPlayback(snapshot: SessionSnapshot): void {
+  const playing = snapshot.phase === "playback";
+  playbackBar.classList.toggle("hidden", !playing);
+  speedBtn.textContent = snapshot.playbackSpeed >= 4 ? "4倍" : "1倍";
+  flattenBtn.toggleAttribute("disabled", snapshot.position === 0);
+}
+
+function adjustQty(step: number, snapshot: SessionSnapshot): void {
+  orderQty = Math.max(SHARE_STEP, Math.min(MAX_SHARES, orderQty + step));
+  render(snapshot);
+}
+
+function holdStep(button: HTMLButtonElement, snapshot: () => SessionSnapshot): void {
+  const step = Number(button.getAttribute("data-step"));
+  if (!step) return;
+  let delay = 280;
+  let ticks = 0;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const stop = () => {
+    if (timer) clearTimeout(timer);
+    timer = null;
+    button.removeEventListener("pointerup", stop);
+    button.removeEventListener("pointerleave", stop);
+    button.removeEventListener("pointercancel", stop);
+  };
+  const tick = () => {
+    ticks += 1;
+    const burst = ticks > 8 ? step * 10 : ticks > 4 ? step * 4 : step;
+    adjustQty(burst, snapshot());
+    delay = Math.max(45, delay - 28);
+    timer = setTimeout(tick, delay);
+  };
+  button.addEventListener("pointerup", stop);
+  button.addEventListener("pointerleave", stop);
+  button.addEventListener("pointercancel", stop);
+  timer = setTimeout(tick, delay);
+}
+
 function setDecisionEnabled(snapshot: SessionSnapshot): void {
   const deciding = snapshot.phase === "decision";
   const revealing = snapshot.phase === "reveal";
@@ -623,10 +676,17 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
   });
   actionRow.querySelectorAll("button").forEach((button) => {
     const action = button.getAttribute("data-action") as Action | null;
+    const quote = snapshot.revealed.at(-1);
+    const price = action === "buy" ? quotePrice(quote, "buy") : quotePrice(quote, "sell");
+    const fee = feeOn(orderQty);
+    const cashBlocked =
+      action === "buy"
+        ? snapshot.position >= 0 && snapshot.cash < orderQty * price + fee
+        : snapshot.position <= 0 && snapshot.cash < orderQty * price * 0.9 + fee;
     const blocked =
       deciding &&
       (action === "buy" || action === "sell") &&
-      wouldExceedPositionLimit(snapshot.position, action, orderQty, MAX_SHARES);
+      (wouldExceedPositionLimit(snapshot.position, action, orderQty, MAX_SHARES) || cashBlocked);
     button.toggleAttribute("disabled", !deciding || blocked);
   });
 
@@ -635,22 +695,40 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
   dayEndBtn.classList.toggle("hidden", snapshot.phase !== "day_end");
   seeChatBtn.classList.toggle("hidden", !deciding);
   qtyRow.classList.toggle("hidden", !deciding);
+  qtyExtra.classList.toggle("hidden", !deciding);
 
-  const amount = moneyExact(orderQty * snapshot.lastPrice);
+  const quote = inspectedCandle(snapshot) ?? snapshot.revealed.at(-1);
+  const buyPx = quotePrice(quote, "buy");
+  const sellPx = quotePrice(quote, "sell");
+  const fee = feeOn(orderQty);
+  const amount = moneyExact(orderQty * (snapshot.lastPrice || buyPx));
   qtyValue.textContent = `${orderQty}股`;
-  qtyAmount.textContent = amount;
-  qtyMinus.toggleAttribute("disabled", !deciding || orderQty <= SHARE_STEP);
-  qtyPlus.toggleAttribute("disabled", !deciding || orderQty >= MAX_SHARES);
+  qtyAmount.textContent = `${amount} · 手續費 ${moneyExact(fee)}`;
+  qtyRow.querySelectorAll("button").forEach((button) => {
+    const step = Number(button.getAttribute("data-step"));
+    const next = orderQty + step;
+    button.toggleAttribute("disabled", !deciding || next < SHARE_STEP || next > MAX_SHARES);
+  });
+  const maxBtn = $("#qty-max") as HTMLButtonElement;
+  const flattenQtyBtn = $("#qty-flatten") as HTMLButtonElement;
+  maxBtn.toggleAttribute("disabled", !deciding || orderQty >= MAX_SHARES);
+  flattenQtyBtn.toggleAttribute("disabled", !deciding || snapshot.position === 0);
   const buyBtn = actionRow.querySelector<HTMLButtonElement>('[data-action="buy"]');
   const sellBtn = actionRow.querySelector<HTMLButtonElement>('[data-action="sell"]');
   if (buyBtn) {
-    buyBtn.innerHTML = `<span>買進</span><small>${orderQty}股 · ${amount}</small>`;
+    buyBtn.innerHTML = `<span>買進</span><small>${orderQty}股 · ${moneyExact(orderQty * buyPx)} · 手續費 ${moneyExact(fee)}</small>`;
   }
   if (sellBtn) {
-    sellBtn.innerHTML = `<span>賣出</span><small>${orderQty}股 · ${amount}</small>`;
+    sellBtn.innerHTML = `<span>賣出</span><small>${orderQty}股 · ${moneyExact(orderQty * sellPx)} · 手續費 ${moneyExact(fee)}</small>`;
   }
 
-  if (snapshot.phase === "reveal") hintEl.textContent = "這一瞬看清了。";
+  if (snapshot.phase === "reveal") {
+    hintEl.textContent = snapshot.guessResult
+      ? snapshot.guessResult.hit
+        ? "這段方向猜對了。"
+        : "這段方向猜錯了。"
+      : "這一瞬看清了。";
+  }
   else if (snapshot.phase === "decision") {
     hintEl.textContent = snapshot.pendingGuess
       ? "看清了。現在決定等待、買進或賣出。"
@@ -837,6 +915,10 @@ function render(snapshot: SessionSnapshot): void {
   phoneEl.classList.toggle("decision-anime", deciding);
   phoneEl.classList.toggle("decision-chat", viewingChat);
   phoneEl.classList.toggle("day-end-live", snapshot.phase === "day_end");
+  phoneEl.classList.toggle("playback-live", snapshot.phase === "playback");
+  const oscOn = indicatorFlags.kd || indicatorFlags.rsi || indicatorFlags.macd;
+  phoneEl.classList.toggle("osc-on", oscOn);
+  phoneEl.dataset.osc = String(Number(indicatorFlags.kd) + Number(indicatorFlags.rsi) + Number(indicatorFlags.macd));
 
   if (inLobby) {
     renderLobby(snapshot);
@@ -874,6 +956,7 @@ function render(snapshot: SessionSnapshot): void {
   renderTape(snapshot);
   renderCalls(snapshot);
   renderChat(snapshot);
+  renderPlayback(snapshot);
   setDecisionEnabled(snapshot);
   noticeEl.textContent = snapshot.notice ?? "";
   armHesitation(snapshot);
@@ -953,14 +1036,40 @@ async function boot(): Promise<void> {
   continueBtn.addEventListener("click", () => engine.continueFromReveal());
   dayEndBtn.addEventListener("click", () => engine.continueFromDayEnd());
 
-  qtyMinus.addEventListener("click", () => {
-    orderQty = Math.max(SHARE_STEP, orderQty - SHARE_STEP);
+  qtyRow.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement).closest("button");
+    const step = Number(button?.getAttribute("data-step"));
+    if (!step) return;
+    adjustQty(step, engine.snapshot());
+  });
+  qtyRow.addEventListener("pointerdown", (event) => {
+    const button = (event.target as HTMLElement).closest("button");
+    if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+    holdStep(button, () => engine.snapshot());
+  });
+  $("#qty-max").addEventListener("click", () => {
+    const snapshot = engine.snapshot();
+    const quote = snapshot.revealed.at(-1);
+    orderQty = maxAffordableShares(
+      snapshot.cash,
+      snapshot.position,
+      quotePrice(quote, "buy"),
+      quotePrice(quote, "sell"),
+      MAX_SHARES,
+    );
+    render(snapshot);
+  });
+  $("#qty-flatten").addEventListener("click", () => {
+    const position = Math.abs(engine.snapshot().position);
+    if (!position) return;
+    orderQty = Math.max(SHARE_STEP, Math.min(MAX_SHARES, position));
     render(engine.snapshot());
   });
-  qtyPlus.addEventListener("click", () => {
-    orderQty = Math.min(MAX_SHARES, orderQty + SHARE_STEP);
-    render(engine.snapshot());
+  speedBtn.addEventListener("click", () => {
+    const next = engine.snapshot().playbackSpeed >= 4 ? 1 : 4;
+    engine.setPlaybackSpeed(next);
   });
+  flattenBtn.addEventListener("click", () => engine.flattenNow());
 
   seeChatBtn.addEventListener("click", () => {
     decisionView = "chat";

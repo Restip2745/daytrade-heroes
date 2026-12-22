@@ -370,9 +370,11 @@ export class PlayScene extends Phaser.Scene {
     const slots = Math.max(count, reserved, 6);
     const slot = plotW / slots;
     const bodyW = Math.min(22, Math.max(5, slot * 0.55));
-    const volumeH = this.overlays.volume ? Math.max(22, height * 0.18) : 0;
-    const priceBottom = height - 12 - volumeH;
-    const yOf = (price: number) => 12 + ((top - price) / span) * (priceBottom - 12);
+    const paneH = this.oscillatorPaneHeight(height);
+    const oscH = paneH * this.oscillatorCount();
+    const volumeH = this.overlays.volume ? Math.max(16, Math.min(28, height * 0.14)) : 0;
+    const priceBottom = Math.max(36, height - 8 - volumeH - oscH);
+    const yOf = (price: number) => 12 + ((top - price) / span) * Math.max(16, priceBottom - 12);
     return { left, slot, bodyW, start, count, priceBottom, yOf };
   }
 
@@ -633,6 +635,16 @@ export class PlayScene extends Phaser.Scene {
     }
   }
 
+  private oscillatorCount(): number {
+    return Number(this.indicators.kd) + Number(this.indicators.rsi) + Number(this.indicators.macd);
+  }
+
+  private oscillatorPaneHeight(height: number): number {
+    const count = this.oscillatorCount();
+    if (!count) return 0;
+    return Math.max(28, Math.min(52, Math.floor((height * 0.46) / count)));
+  }
+
   private drawOscillators(
     start: number,
     count: number,
@@ -640,26 +652,48 @@ export class PlayScene extends Phaser.Scene {
     slot: number,
     priceBottom: number,
   ): void {
-    const top = 14;
-    const plotH = Math.max(24, priceBottom - top);
+    const paneH = this.oscillatorPaneHeight(this.scale.height);
+    if (!paneH) return;
+    const volumeH = this.overlays.volume ? Math.max(16, Math.min(28, this.scale.height * 0.14)) : 0;
+    let top = priceBottom + volumeH + 2;
+    const panes: Array<"kd" | "rsi" | "macd"> = [];
+    if (this.indicators.kd) panes.push("kd");
+    if (this.indicators.rsi) panes.push("rsi");
+    if (this.indicators.macd) panes.push("macd");
+    for (const pane of panes) {
+      this.drawOscillatorPane(pane, start, count, left, slot, top, paneH - 2);
+      top += paneH;
+    }
+  }
+
+  private drawOscillatorPane(
+    pane: "kd" | "rsi" | "macd",
+    start: number,
+    count: number,
+    left: number,
+    slot: number,
+    top: number,
+    height: number,
+  ): void {
+    const bottom = top + height;
+    this.gfx.lineStyle(1, 0x3a2a55, 0.9);
+    this.gfx.lineBetween(8, top, this.scale.width - 8, top);
     const yScale = (value: number, min: number, max: number) =>
-      top + ((max - value) / Math.max(0.01, max - min)) * plotH;
-    if (this.indicators.kd) {
+      top + 2 + ((max - value) / Math.max(0.01, max - min)) * Math.max(8, height - 4);
+    if (pane === "kd") {
       const series = kd(this.candles);
       this.gfx.lineStyle(1, SERIES.kdK.hex, 0.28);
       this.gfx.lineBetween(8, yScale(80, 0, 100), this.scale.width - 8, yScale(80, 0, 100));
       this.gfx.lineBetween(8, yScale(20, 0, 100), this.scale.width - 8, yScale(20, 0, 100));
       this.drawSeries(series.k, start, count, left, slot, (value) => yScale(value, 0, 100), SERIES.kdK.hex);
       this.drawSeries(series.d, start, count, left, slot, (value) => yScale(value, 0, 100), SERIES.kdD.hex);
-    }
-    if (this.indicators.rsi) {
+    } else if (pane === "rsi") {
       const series = rsi(this.candles.map((candle) => candle.c));
       this.gfx.lineStyle(1, SERIES.rsi.hex, 0.28);
       this.gfx.lineBetween(8, yScale(70, 0, 100), this.scale.width - 8, yScale(70, 0, 100));
       this.gfx.lineBetween(8, yScale(30, 0, 100), this.scale.width - 8, yScale(30, 0, 100));
       this.drawSeries(series, start, count, left, slot, (value) => yScale(value, 0, 100), SERIES.rsi.hex);
-    }
-    if (this.indicators.macd) {
+    } else {
       const series = macd(this.candles.map((candle) => candle.c));
       const visible = [...series.macd, ...series.signal, ...series.hist]
         .slice(start, start + count)
@@ -678,6 +712,7 @@ export class PlayScene extends Phaser.Scene {
       this.drawSeries(series.macd, start, count, left, slot, (value) => yScale(value, -max, max), SERIES.macd.hex);
       this.drawSeries(series.signal, start, count, left, slot, (value) => yScale(value, -max, max), SERIES.macdSignal.hex);
     }
+    void bottom;
   }
 
   private redraw(): void {
@@ -719,8 +754,8 @@ export class PlayScene extends Phaser.Scene {
     if (this.overlays.volume) {
       const visible = this.candles.slice(start, start + count);
       const maxVol = Math.max(1, ...visible.map((candle) => candle.v));
-      const volTop = priceBottom + 4;
-      const volH = Math.max(8, height - 8 - volTop);
+      const volTop = priceBottom + 2;
+      const volH = Math.max(8, Math.min(24, height * 0.14) - 4);
       visible.forEach((candle, index) => {
         const x = left + slot * index + slot / 2;
         const h = Math.max(1, (candle.v / maxVol) * volH);

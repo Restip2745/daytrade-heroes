@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { SessionEngine } from "../src/game/session";
 import { PLACEHOLDER_DAYS } from "../src/integrations/placeholderData";
 import { createPlaceholderDialogue } from "../src/integrations/placeholderDialogue";
-import { applyAction, forceClose, forecastPath, wouldExceedPositionLimit } from "../src/game/market";
+import { applyAction, feeOn, forceClose, forecastPath, maxAffordableShares, quotePrice, wouldExceedPositionLimit } from "../src/game/market";
+import { lineFitsMove } from "../src/integrations/dialogueBank";
 import { detectKeyMoment } from "../src/game/moments";
 import type { Candle } from "../src/game/types";
 import { LOT_SIZE, MAX_SHARES, START_CASH } from "../src/game/types";
@@ -450,6 +451,35 @@ describe("trading math", () => {
     expect(blocked.notice).toMatch(/持倉上限/);
     expect(blocked.pendingGuess).toBe("down");
   });
+
+  it("buys at the ask, sells at the bid, and charges a visible commission", () => {
+    const candle = { t: "10:00", o: 10, h: 11, l: 9, c: 10.5, v: 100, bid: 10.4, ask: 10.6 };
+    expect(quotePrice(candle, "buy")).toBe(10.6);
+    expect(quotePrice(candle, "sell")).toBe(10.4);
+    expect(feeOn(10)).toBe(1);
+    expect(feeOn(800)).toBe(4);
+    const opened = applyAction(
+      { cash: START_CASH, position: 0, avgPrice: 0, realized: 0, feesPaid: 0 },
+      "buy",
+      10.6,
+      0,
+      MAX_SHARES / LOT_SIZE,
+      10,
+    );
+    expect(opened.fill?.price).toBe(10.6);
+    expect(opened.fill?.fee).toBe(1);
+    expect(opened.book.feesPaid).toBe(1);
+    expect(opened.book.cash).toBe(START_CASH - 106 - 1);
+  });
+
+  it("raises the share cap so a full position can use most of the starting cash", () => {
+    expect(MAX_SHARES).toBe(800);
+    expect(800 * 125).toBeGreaterThan(START_CASH * 0.9);
+    const spyMax = maxAffordableShares(START_CASH, 0, 710.85, 710.55);
+    expect(spyMax).toBeLessThan(MAX_SHARES);
+    expect(spyMax * 710.85).toBeGreaterThan(START_CASH * 0.9);
+    expect(spyMax * 710.85 + 1).toBeLessThanOrEqual(START_CASH);
+  });
 });
 
 describe("adjustable quantity and forced close", () => {
@@ -480,5 +510,51 @@ describe("adjustable quantity and forced close", () => {
         (line) => line.speakerId === "player" && /收盤強制平倉/.test(line.text) && /賣出平倉 25 股/.test(line.text),
       ),
     ).toBe(true);
+  });
+
+  it("scores the direction call after the next segment and keeps the day total", () => {
+    const session = readyEngine();
+    const day = PLACEHOLDER_DAYS[0];
+    session.startDay(day);
+    session.continueFromReveal();
+    session.setGuess("up");
+    session.choose("wait");
+    playUntilDecision(session);
+    const scored = session.snapshot();
+    expect(scored.guessResult?.guess).toBe("up");
+    expect(scored.notice).toMatch(/猜對了|猜錯了/);
+    expect(scored.guessResult).not.toBeNull();
+  });
+
+  it("can flatten during playback and switch to a faster speed", () => {
+    const session = new SessionEngine({
+      dialogue: createPlaceholderDialogue(),
+      candleMs: 60_000,
+      groupName: DEFAULT_GROUP_NAME,
+      rng: () => 0.1,
+    });
+    session.joinGroup();
+    session.startDay(PLACEHOLDER_DAYS[0]);
+    session.flushPlayback();
+    session.continueFromReveal();
+    session.setGuess("up");
+    session.choose("buy", 25);
+    expect(session.snapshot().phase).toBe("playback");
+    session.setPlaybackSpeed(4);
+    expect(session.snapshot().playbackSpeed).toBe(4);
+    session.flattenNow();
+    const flat = session.snapshot();
+    expect(flat.position).toBe(0);
+    expect(flat.phase).toBe("playback");
+    expect(flat.notice).toMatch(/緊急平倉/);
+    session.flushPlayback();
+  });
+});
+
+describe("dialogue direction", () => {
+  it("rejects a down line while the revealed move is up", () => {
+    expect(lineFitsMove(["down"], 0.01)).toBe(false);
+    expect(lineFitsMove(["up"], 0.01)).toBe(true);
+    expect(lineFitsMove(["banter"], 0.01)).toBe(true);
   });
 });

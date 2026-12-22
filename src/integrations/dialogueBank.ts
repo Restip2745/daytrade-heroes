@@ -95,6 +95,16 @@ function tagFor(changePct: number): "up" | "down" | "flat" {
   return "flat";
 }
 
+const DIRECTION_TAGS = ["up", "down", "flat"] as const;
+
+export function lineFitsMove(tags: string[] | undefined, changePct: number): boolean {
+  const direction = (tags ?? []).filter((tag): tag is (typeof DIRECTION_TAGS)[number] =>
+    (DIRECTION_TAGS as readonly string[]).includes(tag),
+  );
+  if (!direction.length) return true;
+  return direction.includes(tagFor(changePct));
+}
+
 function weightedPick<T extends { id: string }>(
   items: T[],
   weightOf: (item: T) => number,
@@ -196,8 +206,16 @@ export async function loadDialogueHook(
           )
         : unused;
     const base = overlayPool.length ? overlayPool : unused;
-    const tagged = base.filter((line) => line.tags?.includes(tagFor(changePct)));
-    const source = tagged.length ? tagged : base.length ? base : pool;
+    const compatible = base.filter((line) => lineFitsMove(line.tags, changePct));
+    const tagged = compatible.filter((line) => line.tags?.includes(tagFor(changePct)));
+    const usedCompatible = pool.filter((line) => lineFitsMove(line.tags, changePct));
+    const source = tagged.length
+      ? tagged
+      : compatible.length
+        ? compatible
+        : usedCompatible.length
+          ? usedCompatible
+          : [];
     if (!source.length) return null;
     return source[Math.floor(rng() * source.length)] ?? null;
   };
@@ -348,7 +366,10 @@ export async function loadDialogueHook(
         );
         if (replySpeaker) {
           const options = (replyPool[replySpeaker.id] ?? []).filter(
-            (line) => !used.has(line.id) && (!line.to || line.to === speaker.id),
+            (line) =>
+              !used.has(line.id) &&
+              (!line.to || line.to === speaker.id) &&
+              lineFitsMove(line.tags, context.changePct),
           );
           const reply = options[Math.floor(rng() * options.length)];
           if (reply) {

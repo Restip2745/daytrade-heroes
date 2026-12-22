@@ -19,11 +19,14 @@ import {
   applyAction,
   candleChangePct,
   clampShares,
+  classifyMove,
   forceClose,
   isKeyCandle,
+  lastCandleOf,
   lastPriceOf,
   markEquity,
   POSITION_LIMIT_NOTE,
+  quotePrice,
   segmentStats,
   unrealizedPnl,
   wouldExceedPositionLimit,
@@ -45,6 +48,7 @@ import {
   type ForecastLine,
   type GroupMember,
   type Guess,
+  type GuessResult,
   type KeyMomentBeat,
   type KeyMomentKind,
   type MemberCall,
@@ -85,6 +89,9 @@ export class SessionEngine {
   };
   private pendingGuess: Guess | null = null;
   private forecast: ForecastLine | null = null;
+  private guessResult: GuessResult | null = null;
+  private playbackSpeed = 1;
+  private baseCandleMs: number;
   private decisions: DecisionRecord[] = [];
   private fills: Fill[] = [];
   private members: GroupMember[] = createMembers();
@@ -114,7 +121,8 @@ export class SessionEngine {
 
   constructor(options: SessionOptions) {
     this.dialogue = options.dialogue;
-    this.candleMs = options.candleMs ?? 280;
+    this.baseCandleMs = options.candleMs ?? 280;
+    this.candleMs = this.baseCandleMs;
     this.rng = options.rng ?? Math.random;
     const stored = normalizeGroupName(options.groupName ?? "");
     if (stored) {
@@ -163,6 +171,8 @@ export class SessionEngine {
       ),
       pendingGuess: this.pendingGuess,
       forecast: this.forecast ? { ...this.forecast } : null,
+      guessResult: this.guessResult ? { ...this.guessResult } : null,
+      playbackSpeed: this.playbackSpeed,
       decisions: [...this.decisions],
       fills: [...this.fills],
       members: this.members.map((member) => ({ ...member })),
@@ -240,6 +250,9 @@ export class SessionEngine {
     };
     this.pendingGuess = null;
     this.forecast = null;
+    this.guessResult = null;
+    this.playbackSpeed = 1;
+    this.candleMs = this.baseCandleMs;
     this.decisions = [];
     this.fills = [];
     this.members = createMembers();
@@ -292,7 +305,13 @@ export class SessionEngine {
       this.emit();
       return;
     }
-    const price = lastPriceOf(this.revealed);
+    const quote = lastCandleOf(this.revealed);
+    const price =
+      action === "buy"
+        ? quotePrice(quote, "buy")
+        : action === "sell"
+          ? quotePrice(quote, "sell")
+          : lastPriceOf(this.revealed);
     const realizedBefore = this.book.realized;
     const applied = applyAction(
       this.book,
@@ -314,9 +333,9 @@ export class SessionEngine {
     });
     this.notice = applied.note ?? null;
     if (applied.fill) {
-      this.pushLine(
-        this.playerOrderLine(applied.fill.side, applied.fill.price, applied.fill.shares),
-      );
+      const order = this.playerOrderLine(applied.fill.side, applied.fill.price, applied.fill.shares);
+      if (applied.fill.fee > 0) order.text += ` 手續費 ${px(applied.fill.fee)}。`;
+      this.pushLine(order);
     }
     const event: DialogueEvent =
       applied.applied === "buy"
@@ -345,6 +364,40 @@ export class SessionEngine {
     this.beginSegment(nextIndex);
   }
 
+  setPlaybackSpeed(speed: number): void {
+    const next = speed >= 4 ? 4 : 1;
+    this.playbackSpeed = next;
+    this.candleMs = this.baseCandleMs <= 0 ? this.baseCandleMs : this.baseCandleMs / next;
+    if (this.phase === "playback" && this.formingCandle) {
+      this.stopPlayback();
+      this.scheduleFormation();
+    }
+    this.emit();
+  }
+
+  flattenNow(): void {
+    if (this.phase !== "playback" || this.book.position === 0) return;
+    const quote = this.playingCandle ?? lastCandleOf(this.revealed);
+    const side = this.book.position > 0 ? "sell" : "buy";
+    const price = quotePrice(quote, side);
+    if (price <= 0) return;
+    const closed = forceClose(this.book, price, this.segmentIndex);
+    this.book = closed.book;
+    this.fills.push(...closed.fills);
+    for (const fill of closed.fills) {
+      this.pushLine({
+        speakerId: "player",
+        speakerName: "你",
+        text:
+          fill.side === "buy"
+            ? `緊急平倉，買進回補 ${fill.shares} 股，成交 ${px(fill.price)}，手續費 ${px(fill.fee)}。`
+            : `緊急平倉，賣出平倉 ${fill.shares} 股，成交 ${px(fill.price)}，手續費 ${px(fill.fee)}。`,
+      });
+    }
+    this.notice = "已緊急平倉。";
+    this.emit();
+  }
+
   continueFromReveal(): void {
     if (this.phase !== "reveal" || !this.day) return;
     const isLast = this.segmentIndex >= this.day.segments.length - 1;
@@ -369,6 +422,7 @@ export class SessionEngine {
     this.clearForming();
     this.pendingGuess = null;
     this.forecast = null;
+    this.guessResult = null;
     this.result = null;
     this.settlementLines = [];
     this.innerThought = null;
@@ -400,6 +454,7 @@ export class SessionEngine {
     if (!this.day) return;
     this.segmentIndex = index;
     this.phase = "playback";
+    this.guessResult = null;
     this.cameraCue = "follow";
     this.shakeIntensity = 0;
     this.playQueue = [...this.day.segments[index].candles];
@@ -588,8 +643,36 @@ export class SessionEngine {
       this.calls = announced.calls;
       this.applyMemberOrders(lastPriceOf(this.revealed));
     }
+    this.scoreGuess();
     this.pushDialogue("reveal", undefined, revealChangePct);
     this.emit();
+  }
+
+  private scoreGuess(): void {
+    if (!this.day || this.segmentIndex < 1) {
+      this.guessResult = null;
+      return;
+    }
+    const decision = [...this.decisions]
+      .reverse()
+      .find((item) => item.segmentIndex === this.segmentIndex - 1);
+    if (!decision) {
+      this.guessResult = null;
+      return;
+    }
+    const previous = this.day.segments[decision.segmentIndex];
+    const current = this.day.segments[this.segmentIndex];
+    const from = previous?.candles[previous.candles.length - 1]?.c ?? 0;
+    const to = current?.candles[current.candles.length - 1]?.c ?? from;
+    const actual = classifyMove(from, to);
+    const hit = actual === decision.guess;
+    this.guessResult = {
+      guess: decision.guess,
+      actual,
+      hit,
+      segmentIndex: this.segmentIndex,
+    };
+    this.notice = hit ? "這段方向猜對了。" : "這段方向猜錯了。";
   }
 
   continueFromSettlement(): void {
@@ -619,7 +702,9 @@ export class SessionEngine {
     this.reaction = null;
     this.pendingGuess = null;
     this.forecast = null;
-    const price = lastPriceOf(this.revealed);
+    const quote = lastCandleOf(this.revealed);
+    const closeSide = this.book.position > 0 ? "sell" : "buy";
+    const price = this.book.position === 0 ? lastPriceOf(this.revealed) : quotePrice(quote, closeSide);
     const hadPosition = this.book.position !== 0;
     const closed = forceClose(this.book, price, this.segmentIndex);
     this.book = closed.book;
@@ -732,12 +817,15 @@ export class SessionEngine {
   }
 
   private applyMemberOrders(price: number): void {
+    const quote = lastCandleOf(this.revealed);
     this.members = this.members.map((member) => {
       const call = member.lastCall ?? "wait";
+      const fillPx =
+        call === "buy" ? quotePrice(quote, "buy") : call === "sell" ? quotePrice(quote, "sell") : price;
       const applied = applyAction(
         this.memberBook(member),
         call,
-        price,
+        fillPx,
         this.segmentIndex,
         MAX_LOTS,
       );
@@ -769,8 +857,11 @@ export class SessionEngine {
   }
 
   private closeMemberBooks(price: number): void {
+    const quote = lastCandleOf(this.revealed);
     this.members = this.members.map((member) => {
-      const closed = forceClose(this.memberBook(member), price, this.segmentIndex);
+      const side = member.position > 0 ? "sell" : "buy";
+      const fillPx = member.position === 0 ? price : quotePrice(quote, side);
+      const closed = forceClose(this.memberBook(member), fillPx, this.segmentIndex);
       for (const fill of closed.fills) {
         this.pushLine(
           this.forcedCloseLine(member.name, fill.side, fill.shares, fill.price, false, member.id),
@@ -804,7 +895,7 @@ export class SessionEngine {
         ? this.revealed[this.revealed.length - 2].c
         : lastPrice;
     const changePct =
-      changePctOverride ?? (prev === 0 ? 0 : (lastPrice - prev) / prev);
+      changePctOverride ?? this.revealedMovePct(prev, lastPrice);
     const lines = this.dialogue.linesFor({
       event,
       phase: this.phase,
@@ -831,6 +922,17 @@ export class SessionEngine {
     }
     this.comments = merged.slice(-24);
     return added;
+  }
+
+  private revealedMovePct(prev: number, lastPrice: number): number {
+    if (!this.day) return prev === 0 ? 0 : (lastPrice - prev) / prev;
+    const previous = this.day.segments[this.segmentIndex - 1];
+    const from =
+      previous?.candles[previous.candles.length - 1]?.c ??
+      this.day.segments[this.segmentIndex]?.candles[0]?.o ??
+      prev;
+    if (!from) return 0;
+    return (lastPrice - from) / from;
   }
 
   private clearForming(): void {

@@ -165,12 +165,38 @@ body {
 }
 
 .chart-tools {
-  position: absolute;
-  right: 6px;
-  top: 6px;
+  position: static;
   z-index: 36;
   display: flex;
+  justify-content: flex-start;
   gap: 4px;
+  margin: 4px 0 0;
+}
+
+.playback-bar {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.playback-bar button {
+  flex: 1;
+  min-height: 32px;
+}
+
+.qty-extra {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.phone.osc-on .chart-wrap {
+  height: 320px;
+}
+
+.phone.osc-on[data-osc="2"] .chart-wrap,
+.phone.osc-on[data-osc="3"] .chart-wrap {
+  height: 380px;
 }
 
 .phone.decision-anime .chart-stage {
@@ -666,7 +692,7 @@ body {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 6px;
   padding: 8px;
 }
@@ -967,9 +993,20 @@ button.primary {
   flex: none;
 }
 
+.phone.decision-live.osc-on .chart-wrap,
+.phone.decision-anime.osc-on .chart-wrap {
+  height: 280px;
+}
+
 @media (max-height: 700px) {
   .chart-wrap {
     height: 156px;
+  }
+
+  .phone.osc-on .chart-wrap,
+  .phone.osc-on[data-osc="2"] .chart-wrap,
+  .phone.osc-on[data-osc="3"] .chart-wrap {
+    height: 280px;
   }
 
   .phone.decision-live .chart-wrap,
@@ -1154,15 +1191,16 @@ button.primary {
 
 .qty-row {
   display: grid;
-  grid-template-columns: 48px 1fr 48px;
-  gap: 8px;
+  grid-template-columns: repeat(3, 36px) 1fr repeat(3, 36px);
+  gap: 4px;
   align-items: center;
 }
 
 .qty-row button {
-  min-height: 40px;
-  font-size: 22px;
+  min-height: 36px;
+  font-size: 13px;
   background: #3a2a55;
+  padding: 0;
 }
 
 .qty-readout {
