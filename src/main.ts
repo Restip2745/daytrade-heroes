@@ -7,6 +7,7 @@ import {
   loadStoredGroupName,
   saveGroupName,
 } from "./game/groupName";
+import { CANDLE_FORM_MS } from "./game/candleForm";
 import { SessionEngine } from "./game/session";
 import { LOT_SIZE, MAX_SHARES, SHARE_STEP, type Action, type Guess, type SessionSnapshot } from "./game/types";
 import { loadArtHook } from "./integrations/castArt";
@@ -878,7 +879,7 @@ async function boot(): Promise<void> {
     const dialogue = await loadDialogueHook(Math.random, displayNames);
     engine = new SessionEngine({
       dialogue,
-      candleMs: 280,
+      candleMs: CANDLE_FORM_MS,
       groupName: loadStoredGroupName(),
     });
   } catch (error) {

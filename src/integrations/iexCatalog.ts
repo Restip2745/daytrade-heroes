@@ -1,3 +1,4 @@
+import { formCandle } from "../game/candleForm";
 import type { Candle, Segment, TradingDay } from "../game/types";
 import type { DayCatalog } from "./contracts";
 import { createPlaceholderCatalog } from "./placeholderData";
@@ -66,23 +67,11 @@ export function aggregateFiveMinute(bars: Array<Candle & { stamp?: string }>): C
   return [...groups.entries()]
     .sort((a, b) => a[0] - b[0])
     .map(([, group]) => {
-      const first = group[0]!;
-      const last = group[group.length - 1]!;
-      return {
-        t: first.t,
-        o: first.o,
-        h: Math.max(...group.map((bar) => bar.h)),
-        l: Math.min(...group.map((bar) => bar.l)),
-        c: last.c,
-        v: group.reduce((sum, bar) => sum + bar.v, 0),
-        tradeCount: group.some((bar) => bar.tradeCount != null)
-          ? group.reduce((sum, bar) => sum + (bar.tradeCount ?? 0), 0)
-          : undefined,
-        bid: last.bid,
-        ask: last.ask,
-        bidSize: last.bidSize,
-        askSize: last.askSize,
-      };
+      const parts = group.map((bar) => {
+        const { stamp: _stamp, parts: _parts, ...candle } = bar;
+        return candle;
+      });
+      return formCandle(parts, parts[0]!.t);
     });
 }
 

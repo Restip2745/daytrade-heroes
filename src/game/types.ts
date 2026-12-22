@@ -10,6 +10,8 @@ export type Candle = {
   ask?: number;
   bidSize?: number;
   askSize?: number;
+  /** Finer bars that form this candle, in time order. Used to grow the live candle. */
+  parts?: Candle[];
 };
 
 export type Segment = {
