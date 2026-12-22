@@ -7,6 +7,8 @@ import { movingAverages, vwapSeries, chartLevels, levelPrices, type ChartLevels 
 import type { CameraCue, Candle, ForecastLine, SessionSnapshot } from "../game/types";
 import type { IndicatorFlags } from "../ui/indicatorPane";
 import { SERIES, type OverlayFlags } from "../ui/chartSeries";
+import { px } from "../ui/format";
+import { placeLevelLabels } from "../game/levelLabels";
 
 export type { OverlayFlags };
 
@@ -48,6 +50,8 @@ export class PlayScene extends Phaser.Scene {
   private dragged = false;
   private selectedIndex: number | null = null;
   private onSelect: ((index: number | null) => void) | null = null;
+  private levelLabelTexts: Phaser.GameObjects.Text[] = [];
+  private visibleLevelLabels: Array<{ name: string; price: number; text: string; color: string }> = [];
 
   constructor() {
     super("play");
@@ -79,6 +83,10 @@ export class PlayScene extends Phaser.Scene {
     return this.selectedIndex;
   }
 
+  chartLevelLabels(): Array<{ name: string; price: number; text: string; color: string }> {
+    return this.visibleLevelLabels.map((label) => ({ ...label }));
+  }
+
   chartView(): ChartView {
     return { start: this.viewStart, count: this.viewCount, followLatest: this.followLatest };
   }
@@ -89,6 +97,7 @@ export class PlayScene extends Phaser.Scene {
 
   create(): void {
     this.gfx = this.add.graphics();
+    this.levelLabelTexts = [];
     this.cameras.main.setBackgroundColor("#140c22");
     this.scale.on("resize", () => this.redraw());
     this.bindChartInput();
@@ -522,9 +531,75 @@ export class PlayScene extends Phaser.Scene {
     label: string,
   ): void {
     const y = yOf(price);
+    if (y < 10 || y > this.scale.height - 8) return;
     this.gfx.lineStyle(1, color, 0.85);
     this.gfx.lineBetween(8, y, width - 8, y);
     void label;
+  }
+
+  private levelLineItems(
+    yOf: (price: number) => number,
+  ): Array<{ id: string; name: string; price: number; color: string; hex: number; y: number }> {
+    if (!this.overlays.levels) return [];
+    const items: Array<{ id: string; name: string; price: number; color: string; hex: number; y: number }> = [];
+    if (this.levels.prior) {
+      items.push(
+        { id: "priorHigh", name: SERIES.priorHigh.name, price: this.levels.prior.high, color: SERIES.priorHigh.color, hex: SERIES.priorHigh.hex, y: yOf(this.levels.prior.high) },
+        { id: "priorLow", name: SERIES.priorLow.name, price: this.levels.prior.low, color: SERIES.priorLow.color, hex: SERIES.priorLow.hex, y: yOf(this.levels.prior.low) },
+        { id: "priorClose", name: SERIES.priorClose.name, price: this.levels.prior.close, color: SERIES.priorClose.color, hex: SERIES.priorClose.hex, y: yOf(this.levels.prior.close) },
+      );
+    }
+    if (this.levels.session) {
+      items.push(
+        { id: "sessionHigh", name: SERIES.sessionHigh.name, price: this.levels.session.high, color: SERIES.sessionHigh.color, hex: SERIES.sessionHigh.hex, y: yOf(this.levels.session.high) },
+        { id: "sessionLow", name: SERIES.sessionLow.name, price: this.levels.session.low, color: SERIES.sessionLow.color, hex: SERIES.sessionLow.hex, y: yOf(this.levels.session.low) },
+      );
+    }
+    return items;
+  }
+
+  private syncLevelLabels(yOf: ((price: number) => number) | null, priceBottom: number): void {
+    const items = yOf ? this.levelLineItems(yOf) : [];
+    const placed = placeLevelLabels(
+      items.map((item) => ({ id: item.id, y: item.y })),
+      10,
+      Math.max(10, priceBottom - 4),
+      16,
+    );
+    this.visibleLevelLabels = placed.map((slot) => {
+      const item = items.find((entry) => entry.id === slot.id)!;
+      return {
+        name: item.name,
+        price: item.price,
+        text: `${item.name} ${px(item.price)}`,
+        color: item.color,
+      };
+    });
+    while (this.levelLabelTexts.length < placed.length) {
+      const text = this.add.text(4, 0, "", {
+        fontFamily: "Noto Sans TC, PingFang TC, sans-serif",
+        fontSize: "11px",
+        fontStyle: "bold",
+        color: "#ffffff",
+        backgroundColor: "rgba(20,12,34,0.88)",
+        padding: { x: 3, y: 1 },
+      });
+      text.setOrigin(0, 0.5);
+      text.setDepth(5);
+      this.levelLabelTexts.push(text);
+    }
+    this.levelLabelTexts.forEach((text, index) => {
+      const slot = placed[index];
+      const item = slot ? items.find((entry) => entry.id === slot.id) : null;
+      if (!slot || !item) {
+        text.setVisible(false);
+        return;
+      }
+      text.setVisible(true);
+      text.setColor(item.color);
+      text.setText(`${item.name} ${px(item.price)}`);
+      text.setPosition(4, slot.labelY);
+    });
   }
 
   private drawSeries(
@@ -615,11 +690,15 @@ export class PlayScene extends Phaser.Scene {
     }
 
     if (!this.candles.length) {
+      this.syncLevelLabels(null, height);
       return;
     }
 
     const layout = this.plotLayout();
-    if (!layout) return;
+    if (!layout) {
+      this.syncLevelLabels(null, height);
+      return;
+    }
     const { left, slot, bodyW, start, count, priceBottom, yOf } = layout;
 
     if (this.overlays.levels && this.levels.prior) {
@@ -721,6 +800,8 @@ export class PlayScene extends Phaser.Scene {
       this.gfx.fillStyle(color, 1);
       this.gfx.fillRect(x - bodyW / 2, bodyMid - bodyH / 2, bodyW, bodyH);
     }
+
+    this.syncLevelLabels(yOf, priceBottom);
   }
 }
 

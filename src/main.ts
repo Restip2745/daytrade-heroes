@@ -847,6 +847,9 @@ function render(snapshot: SessionSnapshot): void {
   chartEl.dataset.overlays = (["ma", "levels", "vwap", "volume"] as const)
     .filter((key) => overlayFlags[key])
     .join(",");
+  chartEl.dataset.levelLabels = (chart?.scene.chartLevelLabels() ?? [])
+    .map((label) => label.text)
+    .join("|");
   renderMoment(snapshot);
   renderIndicators(snapshot);
   renderStats(snapshot);
@@ -969,10 +972,16 @@ async function boot(): Promise<void> {
   $("#zoom-in").addEventListener("click", () => {
     chart?.scene.zoomBy(-4);
     renderIndicators(engine.snapshot());
+    chartEl.dataset.levelLabels = (chart?.scene.chartLevelLabels() ?? [])
+      .map((label) => label.text)
+      .join("|");
   });
   $("#zoom-out").addEventListener("click", () => {
     chart?.scene.zoomBy(4);
     renderIndicators(engine.snapshot());
+    chartEl.dataset.levelLabels = (chart?.scene.chartLevelLabels() ?? [])
+      .map((label) => label.text)
+      .join("|");
   });
 
   guessRow.addEventListener("click", (event) => {
