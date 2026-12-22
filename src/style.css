@@ -375,7 +375,7 @@ body {
   display: none;
 }
 
-.phone.decision-anime #calls-panel {
+.phone.decision-anime:not(.decision-chat) #calls-panel {
   opacity: 0.42;
 }
 
@@ -932,6 +932,68 @@ button.primary {
   flex-direction: column;
   gap: 4px;
   overflow: hidden;
+}
+
+#calls-panel {
+  flex: 1 1 88px;
+  min-height: 72px;
+  max-height: 148px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#calls {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.phone.decision-chat #calls-panel {
+  flex: 1 1 auto;
+  max-height: none;
+  opacity: 1;
+}
+
+.phone.decision-chat #chat {
+  flex: 1 1 auto;
+  min-height: 96px;
+  overflow: auto;
+}
+
+.phone.decision-chat #tape-panel {
+  flex: none;
+}
+
+@media (max-height: 700px) {
+  .chart-wrap {
+    height: 156px;
+  }
+
+  .phone.decision-live .chart-wrap,
+  .phone.decision-anime .chart-wrap {
+    height: 132px;
+  }
+
+  #tape-panel {
+    flex: none;
+  }
+
+  #tape-panel .tape {
+    font-size: 11px;
+    gap: 2px 4px;
+  }
+
+  #calls-panel {
+    min-height: 112px;
+    max-height: 148px;
+  }
+
+  #play-ui {
+    overflow-y: auto;
+  }
 }
 
 .actions {

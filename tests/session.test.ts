@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { SessionEngine } from "../src/game/session";
 import { PLACEHOLDER_DAYS } from "../src/integrations/placeholderData";
 import { createPlaceholderDialogue } from "../src/integrations/placeholderDialogue";
-import { applyAction, forceClose, forecastPath } from "../src/game/market";
+import { applyAction, forceClose, forecastPath, wouldExceedPositionLimit } from "../src/game/market";
 import { detectKeyMoment } from "../src/game/moments";
 import type { Candle } from "../src/game/types";
-import { LOT_SIZE, START_CASH } from "../src/game/types";
+import { LOT_SIZE, MAX_SHARES, START_CASH } from "../src/game/types";
 import {
   aggregateFiveMinute,
   cutSegments,
@@ -430,6 +430,25 @@ describe("trading math", () => {
     );
     expect(opened.book.position).toBe(25);
     expect(opened.fill?.shares).toBe(25);
+  });
+
+  it("refuses a sell that would exceed the short position cap and stays on the decision", () => {
+    expect(wouldExceedPositionLimit(-MAX_SHARES, "sell", MAX_SHARES)).toBe(true);
+    expect(wouldExceedPositionLimit(-MAX_SHARES, "buy", 10)).toBe(false);
+    const session = readyEngine();
+    session.startDay(PLACEHOLDER_DAYS[0]);
+    session.continueFromReveal();
+    session.setGuess("down");
+    session.choose("sell", MAX_SHARES);
+    expect(session.snapshot().position).toBe(-MAX_SHARES);
+    playUntilDecision(session);
+    session.setGuess("down");
+    session.choose("sell", MAX_SHARES);
+    const blocked = session.snapshot();
+    expect(blocked.phase).toBe("decision");
+    expect(blocked.position).toBe(-MAX_SHARES);
+    expect(blocked.notice).toMatch(/持倉上限/);
+    expect(blocked.pendingGuess).toBe("down");
   });
 });
 

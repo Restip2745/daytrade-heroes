@@ -9,6 +9,7 @@ import {
 } from "./game/groupName";
 import { CANDLE_FORM_MS } from "./game/candleForm";
 import { SessionEngine } from "./game/session";
+import { wouldExceedPositionLimit } from "./game/market";
 import { LOT_SIZE, MAX_SHARES, SHARE_STEP, type Action, type Guess, type SessionSnapshot } from "./game/types";
 import { loadArtHook } from "./integrations/castArt";
 import { createPlaceholderArt } from "./integrations/placeholderArt";
@@ -582,16 +583,27 @@ function renderChat(snapshot: SessionSnapshot): void {
     snapshot.phase === "day_end"
       ? snapshot.comments.filter((line) => line.text.includes("收盤強制平倉"))
       : [];
+  const viewingChat = snapshot.phase === "decision" && decisionView === "chat";
   const chatLimit =
-    snapshot.phase === "decision" || snapshot.phase === "reveal" ? 2 : 3;
+    viewingChat ? 8 : snapshot.phase === "decision" || snapshot.phase === "reveal" ? 2 : 3;
   const lines = closeLines.length ? closeLines : snapshot.comments.slice(-chatLimit);
   chatGroupEl.textContent = snapshot.groupName;
-  chatLinesEl.innerHTML = lines
-    .map(
-      (line) =>
-        `<div class="line">${portrait(line.speakerId)}<div><b>${line.speakerName}</b> ${line.text}</div></div>`,
-    )
-    .join("");
+  const callLines = viewingChat
+    ? snapshot.calls
+        .map(
+          (call) =>
+            `<div class="line call-line">${portrait(call.memberId)}<div><b>${call.name}</b> · ${call.styleLabel} · ${callLabel(call.call)}</div></div>`,
+        )
+        .join("")
+    : "";
+  chatLinesEl.innerHTML =
+    callLines +
+    lines
+      .map(
+        (line) =>
+          `<div class="line">${portrait(line.speakerId)}<div><b>${line.speakerName}</b> ${line.text}</div></div>`,
+      )
+      .join("");
   if (snapshot.phase === "day_end") chatEl.scrollTop = chatEl.scrollHeight;
 }
 
@@ -610,7 +622,12 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
     button.classList.toggle("selected", snapshot.pendingGuess === guess);
   });
   actionRow.querySelectorAll("button").forEach((button) => {
-    button.toggleAttribute("disabled", !deciding);
+    const action = button.getAttribute("data-action") as Action | null;
+    const blocked =
+      deciding &&
+      (action === "buy" || action === "sell") &&
+      wouldExceedPositionLimit(snapshot.position, action, orderQty, MAX_SHARES);
+    button.toggleAttribute("disabled", !deciding || blocked);
   });
 
   continueBtn.classList.toggle("hidden", !revealing);
@@ -729,7 +746,7 @@ function renderRanking(snapshot: SessionSnapshot): void {
 function renderThought(snapshot: SessionSnapshot): void {
   thoughtEl.innerHTML = `
     <p class="thought-line" id="thought-line">${snapshot.innerThought ?? ""}</p>
-    <button class="primary" id="next-day-btn">下一天</button>
+    <button class="primary" id="next-day-btn">再來一局</button>
   `;
   $("#next-day-btn").addEventListener("click", () => {
     void startNextDay();
@@ -998,6 +1015,9 @@ async function boot(): Promise<void> {
   });
 
   engine.subscribe(render);
+  window.addEventListener("resize", () => {
+    chart?.scene.relayout();
+  });
 }
 
 void boot();

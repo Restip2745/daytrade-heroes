@@ -23,14 +23,17 @@ import {
   isKeyCandle,
   lastPriceOf,
   markEquity,
+  POSITION_LIMIT_NOTE,
   segmentStats,
   unrealizedPnl,
+  wouldExceedPositionLimit,
   type Book,
 } from "./market";
 import { buildResult } from "./scoring";
 import {
   LOT_SIZE,
   MAX_LOTS,
+  MAX_SHARES,
   START_CASH,
   type Action,
   type CameraCue,
@@ -280,6 +283,12 @@ export class SessionEngine {
     if (this.phase !== "decision" || !this.day) return;
     if (!this.pendingGuess) {
       this.notice = "先猜下一段方向，再選等待、買進或賣出。";
+      this.emit();
+      return;
+    }
+    const qty = clampShares(shares);
+    if (wouldExceedPositionLimit(this.book.position, action, qty, MAX_SHARES)) {
+      this.notice = POSITION_LIMIT_NOTE;
       this.emit();
       return;
     }

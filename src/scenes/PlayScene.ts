@@ -99,7 +99,10 @@ export class PlayScene extends Phaser.Scene {
     this.gfx = this.add.graphics();
     this.levelLabelTexts = [];
     this.cameras.main.setBackgroundColor("#140c22");
-    this.scale.on("resize", () => this.redraw());
+    this.scale.on("resize", (gameSize: { width: number; height: number }) => {
+      if (gameSize.width < 2 || gameSize.height < 2) return;
+      this.redraw();
+    });
     this.bindChartInput();
     if (this.pending) this.applySnapshot(this.pending);
     this.relayout();
@@ -160,8 +163,9 @@ export class PlayScene extends Phaser.Scene {
     const canvas = this.game?.canvas;
     const parent = canvas?.parentElement;
     if (!parent || !this.scale) return;
-    const width = parent.clientWidth || 360;
-    const height = parent.clientHeight || 220;
+    const width = parent.clientWidth;
+    const height = parent.clientHeight;
+    if (width < 2 || height < 2) return;
     this.scale.resize(width, height);
     this.redraw();
   }
@@ -679,6 +683,7 @@ export class PlayScene extends Phaser.Scene {
   private redraw(): void {
     if (!this.gfx) return;
     const { width, height } = this.scale;
+    if (width < 2 || height < 2) return;
     this.gfx.clear();
     this.gfx.fillStyle(0x140c22, 1);
     this.gfx.fillRect(0, 0, width, height);
@@ -818,10 +823,10 @@ export function createChartGame(
     banner: false,
     audio: { noAudio: true },
     scale: {
-      mode: Phaser.Scale.RESIZE,
+      mode: Phaser.Scale.NONE,
       autoCenter: Phaser.Scale.CENTER_BOTH,
-      width: parent.clientWidth || 360,
-      height: parent.clientHeight || 240,
+      width: Math.max(2, parent.clientWidth || 360),
+      height: Math.max(2, parent.clientHeight || 240),
     },
     scene,
   });
