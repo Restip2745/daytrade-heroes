@@ -5,7 +5,7 @@
   "defaultGroupName": "當沖同學會",
   "defaultGroupNames": [
     "當沖同學會",
-    "早盤練習群",
+    "早盤當沖群",
     "今日當沖室",
     "紅K觀察站",
     "收盤檢討群"
@@ -33,7 +33,7 @@
       "key": "session_start",
       "label": "開盤",
       "file": "lines/session_start.json",
-      "when": "練習時段開始、歷史片段即將播放"
+      "when": "開盤、歷史片段即將播放"
     },
     {
       "key": "trend",
@@ -99,7 +99,7 @@
       "key": "end_of_day",
       "label": "收盤",
       "file": "lines/end_of_day.json",
-      "when": "當日練習結束"
+      "when": "當日收盤"
     },
     {
       "key": "reply",

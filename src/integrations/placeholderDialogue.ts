@@ -64,7 +64,7 @@ export function createPlaceholderDialogue(): DialogueHook {
           return [line("guan", "加入 {groupName} 之後才能開盤。")];
         case "day_start":
           return [
-            line("guan", "今天在 {groupName} 練流程。先看完這一段，再決定要不要動手。"),
+            line("guan", "今天在 {groupName} 開盤。先看完這一段，再決定要不要動手。"),
             line("kai", "開了！我眼睛已經熱好了。", ["eager"]),
           ];
         case "segment_play":
@@ -143,7 +143,7 @@ export function createPlaceholderDialogue(): DialogueHook {
         case "day_end":
         case "result":
           return [
-            line("guan", "收盤了。這是練習，先把理由講清楚。"),
+            line("guan", "收盤了。先把理由講清楚。"),
             line("yu", "我今天學到一件事：沒看完就不要猜。"),
           ];
         default:

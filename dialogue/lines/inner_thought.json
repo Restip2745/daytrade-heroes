@@ -15,7 +15,7 @@
       { "id": "player.inner_thought.flat.02", "text": "沒有大賺大賠。明天還是照規則出示、照規則回報。" }
     ],
     "strong_profit": [
-      { "id": "player.inner_thought.strong_profit.01", "text": "今天賺得比較明顯。更要記得，這只是練習盤。" }
+      { "id": "player.inner_thought.strong_profit.01", "text": "今天賺得比較明顯。更要記得，明天還是先看完再動手。" }
     ],
     "heavy_loss": [
       { "id": "player.inner_thought.heavy_loss.01", "text": "今天傷得比較重。先停下來，明天從空手重新看。" }

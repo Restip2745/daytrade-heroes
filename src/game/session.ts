@@ -50,7 +50,7 @@ import {
   type SettlementReport,
   type TradingDay,
 } from "./types";
-import { px } from "../ui/format";
+import { px, remainingUntilSettlement, sessionClockLabel } from "../ui/format";
 
 const MOMENT_HOLD_MS = 2800;
 
@@ -126,6 +126,8 @@ export class SessionEngine {
 
   snapshot(): SessionSnapshot {
     const lastPrice = lastPriceOf(this.revealed);
+    const priorCandles = [...(this.day?.priorCandles ?? [])];
+    const clockSource = this.playingCandle?.t ?? this.revealed[this.revealed.length - 1]?.t;
     return {
       phase: this.phase,
       named: this.named,
@@ -135,7 +137,11 @@ export class SessionEngine {
       day: this.day,
       segmentIndex: this.segmentIndex,
       revealed: [...this.revealed],
+      priorCandles,
+      indicatorCandles: [...priorCandles, ...this.revealed],
       playingCandle: this.playingCandle,
+      sessionClock: sessionClockLabel(clockSource),
+      remainingToSettle: remainingUntilSettlement(clockSource),
       cash: this.book.cash,
       position: this.book.position,
       avgPrice: this.book.avgPrice,
@@ -208,7 +214,7 @@ export class SessionEngine {
       return;
     }
     if (!this.joined) {
-      this.notice = "要先加入群組，才能開始練習。";
+      this.notice = "要先加入群組，才能開盤。";
       this.emit();
       return;
     }
