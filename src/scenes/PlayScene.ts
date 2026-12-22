@@ -6,6 +6,9 @@ import { kd, macd, rsi } from "../game/indicators";
 import { movingAverages, vwapSeries, chartLevels, levelPrices, type ChartLevels } from "../game/levels";
 import type { CameraCue, Candle, ForecastLine, SessionSnapshot } from "../game/types";
 import type { IndicatorFlags } from "../ui/indicatorPane";
+import { SERIES, type OverlayFlags } from "../ui/chartSeries";
+
+export type { OverlayFlags };
 
 const UP = 0x2fbf71;
 const DOWN = 0xe24b4b;
@@ -13,13 +16,6 @@ const FLAT = 0xd7c7a3;
 const MIN_VISIBLE = 8;
 const MAX_VISIBLE = 90;
 const DEFAULT_VISIBLE = 28;
-
-export type OverlayFlags = {
-  ma: boolean;
-  levels: boolean;
-  vwap: boolean;
-  volume: boolean;
-};
 
 export type ChartView = {
   start: number;
@@ -571,18 +567,18 @@ export class PlayScene extends Phaser.Scene {
       top + ((max - value) / Math.max(0.01, max - min)) * plotH;
     if (this.indicators.kd) {
       const series = kd(this.candles);
-      this.gfx.lineStyle(1, 0xe8c36a, 0.28);
+      this.gfx.lineStyle(1, SERIES.kdK.hex, 0.28);
       this.gfx.lineBetween(8, yScale(80, 0, 100), this.scale.width - 8, yScale(80, 0, 100));
       this.gfx.lineBetween(8, yScale(20, 0, 100), this.scale.width - 8, yScale(20, 0, 100));
-      this.drawSeries(series.k, start, count, left, slot, (value) => yScale(value, 0, 100), 0xe8c36a);
-      this.drawSeries(series.d, start, count, left, slot, (value) => yScale(value, 0, 100), 0x7ea0d6);
+      this.drawSeries(series.k, start, count, left, slot, (value) => yScale(value, 0, 100), SERIES.kdK.hex);
+      this.drawSeries(series.d, start, count, left, slot, (value) => yScale(value, 0, 100), SERIES.kdD.hex);
     }
     if (this.indicators.rsi) {
       const series = rsi(this.candles.map((candle) => candle.c));
-      this.gfx.lineStyle(1, 0xc9a0ff, 0.28);
+      this.gfx.lineStyle(1, SERIES.rsi.hex, 0.28);
       this.gfx.lineBetween(8, yScale(70, 0, 100), this.scale.width - 8, yScale(70, 0, 100));
       this.gfx.lineBetween(8, yScale(30, 0, 100), this.scale.width - 8, yScale(30, 0, 100));
-      this.drawSeries(series, start, count, left, slot, (value) => yScale(value, 0, 100), 0xc9a0ff);
+      this.drawSeries(series, start, count, left, slot, (value) => yScale(value, 0, 100), SERIES.rsi.hex);
     }
     if (this.indicators.macd) {
       const series = macd(this.candles.map((candle) => candle.c));
@@ -597,11 +593,11 @@ export class PlayScene extends Phaser.Scene {
         if (value == null) return;
         const x = left + slot * index + slot / 2;
         const y = yScale(value, -max, max);
-        this.gfx.fillStyle(value >= 0 ? UP : DOWN, 0.55);
+        this.gfx.fillStyle(value >= 0 ? SERIES.macdHistUp.hex : SERIES.macdHistDown.hex, 0.7);
         this.gfx.fillRect(x - 2, Math.min(y, zero), 4, Math.max(1, Math.abs(zero - y)));
       });
-      this.drawSeries(series.macd, start, count, left, slot, (value) => yScale(value, -max, max), 0xe8c36a);
-      this.drawSeries(series.signal, start, count, left, slot, (value) => yScale(value, -max, max), 0x7ea0d6);
+      this.drawSeries(series.macd, start, count, left, slot, (value) => yScale(value, -max, max), SERIES.macd.hex);
+      this.drawSeries(series.signal, start, count, left, slot, (value) => yScale(value, -max, max), SERIES.macdSignal.hex);
     }
   }
 
@@ -627,13 +623,13 @@ export class PlayScene extends Phaser.Scene {
     const { left, slot, bodyW, start, count, priceBottom, yOf } = layout;
 
     if (this.overlays.levels && this.levels.prior) {
-      this.drawHLine(this.levels.prior.high, yOf, width, 0xe8c36a, "昨高");
-      this.drawHLine(this.levels.prior.low, yOf, width, 0x7ea0d6, "昨低");
-      this.drawHLine(this.levels.prior.close, yOf, width, 0xc9a0ff, "昨收");
+      this.drawHLine(this.levels.prior.high, yOf, width, SERIES.priorHigh.hex, SERIES.priorHigh.name);
+      this.drawHLine(this.levels.prior.low, yOf, width, SERIES.priorLow.hex, SERIES.priorLow.name);
+      this.drawHLine(this.levels.prior.close, yOf, width, SERIES.priorClose.hex, SERIES.priorClose.name);
     }
     if (this.overlays.levels && this.levels.session) {
-      this.drawHLine(this.levels.session.high, yOf, width, 0x2fbf71, "今高");
-      this.drawHLine(this.levels.session.low, yOf, width, 0xe24b4b, "今低");
+      this.drawHLine(this.levels.session.high, yOf, width, SERIES.sessionHigh.hex, SERIES.sessionHigh.name);
+      this.drawHLine(this.levels.session.low, yOf, width, SERIES.sessionLow.hex, SERIES.sessionLow.name);
     }
 
     if (this.overlays.volume) {
@@ -644,8 +640,7 @@ export class PlayScene extends Phaser.Scene {
       visible.forEach((candle, index) => {
         const x = left + slot * index + slot / 2;
         const h = Math.max(1, (candle.v / maxVol) * volH);
-        const up = candle.c >= candle.o;
-        this.gfx.fillStyle(up ? UP : DOWN, index < this.priorCount - start ? 0.28 : 0.7);
+        this.gfx.fillStyle(SERIES.volume.hex, index < this.priorCount - start ? 0.28 : 0.75);
         this.gfx.fillRect(x - bodyW / 2, volTop + volH - h, bodyW, h);
       });
     }
@@ -670,9 +665,9 @@ export class PlayScene extends Phaser.Scene {
     if (this.overlays.ma) {
       const closes = this.candles.map((candle) => candle.c);
       const mas = movingAverages(closes);
-      this.drawSeries(mas.fast, start, count, left, slot, yOf, 0xe8c36a);
-      this.drawSeries(mas.mid, start, count, left, slot, yOf, 0x7ea0d6);
-      this.drawSeries(mas.slow, start, count, left, slot, yOf, 0xc9a0ff);
+      this.drawSeries(mas.fast, start, count, left, slot, yOf, SERIES.ma5.hex);
+      this.drawSeries(mas.mid, start, count, left, slot, yOf, SERIES.ma10.hex);
+      this.drawSeries(mas.slow, start, count, left, slot, yOf, SERIES.ma20.hex);
     }
     if (this.overlays.vwap) {
       const session = this.candles.slice(this.priorCount);
@@ -681,7 +676,7 @@ export class PlayScene extends Phaser.Scene {
         ...Array.from({ length: this.priorCount }, () => null),
         ...vwap,
       ];
-      this.drawSeries(padded, start, count, left, slot, yOf, 0xf0d48a);
+      this.drawSeries(padded, start, count, left, slot, yOf, SERIES.vwap.hex);
     }
 
     this.drawOscillators(start, count, left, slot, priceBottom);

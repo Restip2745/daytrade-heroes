@@ -16,12 +16,20 @@ import { createIexCatalog, IEX_ATTRIBUTION } from "./integrations/iexCatalog";
 import { pickRandomDay } from "./integrations/placeholderData";
 import { loadDialogueHook } from "./integrations/dialogueBank";
 import { createPresentationEffects } from "./integrations/candleEffects";
-import { createChartGame, type OverlayFlags, type PlayScene } from "./scenes/PlayScene";
+import { createChartGame, type PlayScene } from "./scenes/PlayScene";
 import { instrumentLabel, maskSessionDate, money, moneyExact, pctFromPnl, px, quotePx, quoteSize, shares, signed, signedExact } from "./ui/format";
 import { chartLevels, lastVwap } from "./game/levels";
 import { cutInEmotion } from "./game/emotion";
 import { escapeCutInHtml, wrapCutInLineBy } from "./game/cutInWrap";
 import { indicatorReadout, type IndicatorFlags } from "./ui/indicatorPane";
+import {
+  TOGGLE_ORDER,
+  seriesForToggle,
+  toggleAttr,
+  toggleIsOn,
+  visibleSeries,
+  type OverlayFlags,
+} from "./ui/chartSeries";
 
 const catalog = createIexCatalog();
 const effects = createPresentationEffects();
@@ -66,15 +74,8 @@ app.innerHTML = `
           <button type="button" id="zoom-in" aria-label="放大">+</button>
         </div>
       </div>
-      <div class="indicator-bar" id="indicator-bar">
-        <button type="button" data-overlay="ma" aria-pressed="true">均線</button>
-        <button type="button" data-overlay="levels" aria-pressed="true">價位</button>
-        <button type="button" data-overlay="vwap" aria-pressed="true">VWAP</button>
-        <button type="button" data-overlay="volume" aria-pressed="true">量</button>
-        <button type="button" data-indicator="kd" aria-pressed="false">KD</button>
-        <button type="button" data-indicator="rsi" aria-pressed="false">RSI</button>
-        <button type="button" data-indicator="macd" aria-pressed="false">MACD</button>
-      </div>
+      <div class="chart-legend" id="chart-legend" aria-label="圖例"></div>
+      <div class="indicator-bar" id="indicator-bar"></div>
       <div class="indicator-readout hidden" id="indicator-readout"></div>
       <section class="stats" id="stats"></section>
       <section class="panel" id="tape-panel">
@@ -137,6 +138,7 @@ const resultEl = $("#result");
 const thoughtEl = $("#thought-screen");
 const chartEl = $("#chart");
 const indicatorBar = $("#indicator-bar");
+const chartLegendEl = $("#chart-legend");
 const indicatorReadoutEl = $("#indicator-readout");
 const phasePill = $("#phase-pill");
 const instrumentEl = $("#instrument");
@@ -288,24 +290,30 @@ function sessionVolume(snapshot: SessionSnapshot, throughIndex?: number): number
   return pool.slice(0, localEnd + 1).reduce((sum, candle) => sum + candle.v, 0);
 }
 
+function seriesChip(name: string, color: string): string {
+  return `<span class="series-chip" style="color:${color}"><i style="background:${color}"></i>${name}</span>`;
+}
+
+function renderChartLegend(): void {
+  const visible = visibleSeries(overlayFlags, indicatorFlags);
+  chartLegendEl.innerHTML = visible.map((series) => seriesChip(series.name, series.color)).join("");
+  chartLegendEl.classList.toggle("hidden", visible.length === 0);
+  chartLegendEl.dataset.series = visible.map((series) => series.name).join(",");
+  indicatorBar.innerHTML = TOGGLE_ORDER.map((toggle) => {
+    const on = toggleIsOn(toggle, overlayFlags, indicatorFlags);
+    const chips = seriesForToggle(toggle)
+      .map((series) => seriesChip(series.name, series.color))
+      .join("");
+    return `<button type="button" ${toggleAttr(toggle)} aria-pressed="${on ? "true" : "false"}" class="${on ? "on" : ""}">${chips}</button>`;
+  }).join("");
+}
+
 function renderIndicators(snapshot: SessionSnapshot): void {
   const anyOn = indicatorFlags.kd || indicatorFlags.rsi || indicatorFlags.macd;
   phoneEl.classList.toggle("indicator-on", anyOn);
   indicatorReadoutEl.classList.toggle("hidden", !anyOn);
   chart?.scene.setIndicators(indicatorFlags);
-  indicatorBar.querySelectorAll("button").forEach((button) => {
-    const overlay = button.getAttribute("data-overlay") as keyof OverlayFlags | null;
-    if (overlay && overlay in overlayFlags) {
-      const on = overlayFlags[overlay];
-      button.classList.toggle("on", on);
-      button.setAttribute("aria-pressed", on ? "true" : "false");
-      return;
-    }
-    const key = button.getAttribute("data-indicator") as keyof IndicatorFlags | null;
-    const on = Boolean(key && indicatorFlags[key]);
-    button.classList.toggle("on", on);
-    button.setAttribute("aria-pressed", on ? "true" : "false");
-  });
+  renderChartLegend();
   chartEl.dataset.indicators = (["kd", "rsi", "macd"] as const)
     .filter((key) => indicatorFlags[key])
     .join(",");
