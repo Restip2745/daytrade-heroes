@@ -1,5 +1,6 @@
 import {
-  FEE_RATE,
+  FEE_MIN,
+  FEE_PER_SHARE,
   FLAT_BAND,
   KEY_CANDLE_PCT,
   LOT_SIZE,
@@ -15,9 +16,21 @@ export function roundMoney(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
-export function feeOn(notional: number): number {
-  if (FEE_RATE <= 0) return 0;
-  return Math.max(1, roundMoney(Math.abs(notional) * FEE_RATE));
+export function feeOn(shares: number): number {
+  const qty = Math.abs(shares);
+  if (qty <= 0) return 0;
+  return Math.max(FEE_MIN, roundMoney(qty * FEE_PER_SHARE));
+}
+
+export function quotePrice(candle: Candle | undefined, side: "buy" | "sell"): number {
+  if (!candle) return 0;
+  if (side === "buy" && candle.ask != null && candle.ask > 0) return candle.ask;
+  if (side === "sell" && candle.bid != null && candle.bid > 0) return candle.bid;
+  return candle.c;
+}
+
+export function lastCandleOf(candles: Candle[]): Candle | undefined {
+  return candles.length ? candles[candles.length - 1] : undefined;
 }
 
 export function taxOnSell(notional: number): number {
@@ -112,7 +125,7 @@ function buyShares(
   reason: Fill["reason"],
 ): ApplyResult | { error: string } {
   const notional = shares * price;
-  const fee = feeOn(notional);
+  const fee = feeOn(shares);
   if (book.cash < notional + fee) {
     return { error: "現金不足，這次改為等待。" };
   }
@@ -163,14 +176,14 @@ function sellShares(
   cashForMargin: number,
 ): ApplyResult | { error: string } {
   const notional = shares * price;
-  const fee = feeOn(notional);
+  const fee = feeOn(shares);
   const tax = taxOnSell(notional);
   const next: Book = { ...book };
 
   if (next.position > 0) {
     const close = Math.min(shares, next.position);
     const closeNotional = close * price;
-    const closeFee = feeOn(closeNotional);
+    const closeFee = feeOn(close);
     const closeTax = taxOnSell(closeNotional);
     next.cash = roundMoney(next.cash + closeNotional - closeFee - closeTax);
     next.feesPaid = roundMoney(next.feesPaid + closeFee + closeTax);
@@ -226,6 +239,41 @@ function sellShares(
 export function clampShares(shares: number): number {
   if (!Number.isFinite(shares)) return LOT_SIZE;
   return Math.max(1, Math.min(MAX_SHARES, Math.round(shares)));
+}
+
+export function maxAffordableShares(
+  cash: number,
+  position: number,
+  buyPrice: number,
+  sellPrice: number,
+  maxShares = MAX_SHARES,
+): number {
+  const cap = Math.max(1, Math.round(maxShares));
+  const side = position < 0 ? "sell" : "buy";
+  const price = side === "buy" ? buyPrice : sellPrice;
+  let best = 1;
+  for (let qty = 1; qty <= cap; qty += 1) {
+    if (canFill(cash, position, side, qty, price, cap)) best = qty;
+  }
+  return best;
+}
+
+function canFill(
+  cash: number,
+  position: number,
+  action: "buy" | "sell",
+  qty: number,
+  price: number,
+  cap: number,
+): boolean {
+  if (price <= 0 || wouldExceedPositionLimit(position, action, qty, cap)) return false;
+  const fee = feeOn(qty);
+  if (action === "buy") {
+    if (position < 0) return true;
+    return cash >= qty * price + fee;
+  }
+  if (position > 0) return true;
+  return cash >= qty * price * 0.9 + fee;
 }
 
 export const POSITION_LIMIT_NOTE = "已達持倉上限。";
@@ -327,7 +375,7 @@ export function forceClose(
   if (next.position > 0) {
     const shares = next.position;
     const notional = shares * price;
-    const fee = feeOn(notional);
+    const fee = feeOn(shares);
     const tax = taxOnSell(notional);
     next.cash = roundMoney(next.cash + notional - fee - tax);
     next.feesPaid = roundMoney(next.feesPaid + fee + tax);
@@ -346,7 +394,7 @@ export function forceClose(
   } else if (next.position < 0) {
     const shares = -next.position;
     const notional = shares * price;
-    const fee = feeOn(notional);
+    const fee = feeOn(shares);
     if (next.cash < notional + fee) {
       next.cash = 0;
     } else {

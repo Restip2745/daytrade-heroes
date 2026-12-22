@@ -151,6 +151,13 @@ export type DecisionRecord = {
   note?: string;
 };
 
+export type GuessResult = {
+  guess: Guess;
+  actual: Guess;
+  hit: boolean;
+  segmentIndex: number;
+};
+
 export type InvestStyle =
   | "momentum"
   | "risk"
@@ -206,6 +213,8 @@ export type SessionSnapshot = {
   unrealized: number;
   pendingGuess: Guess | null;
   forecast: ForecastLine | null;
+  guessResult: GuessResult | null;
+  playbackSpeed: number;
   decisions: DecisionRecord[];
   fills: Fill[];
   members: GroupMember[];
@@ -255,10 +264,13 @@ export type DayResult = {
 export const START_CASH = 100_000;
 export const LOT_SIZE = 10;
 export const SHARE_STEP = 1;
-export const MAX_SHARES = 100;
+/** Full position uses most of $100,000 at typical prices of the played symbols. */
+export const MAX_SHARES = 800;
 export const MAX_LOTS = MAX_SHARES / LOT_SIZE;
-export const FEE_RATE = 0;
+export const FEE_PER_SHARE = 0.005;
+export const FEE_MIN = 1;
 export const TAX_RATE = 0;
+export const PLAYBACK_SPEEDS = [1, 4] as const;
 export const FLAT_BAND = 0.0025;
 export const KEY_CANDLE_PCT = 0.008;
 export const SHORT_MARGIN = 0.9;
