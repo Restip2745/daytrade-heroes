@@ -50,6 +50,7 @@ import {
   type SettlementReport,
   type TradingDay,
 } from "./types";
+import { candleParts, formCandle, partStepMs } from "./candleForm";
 import { px, remainingUntilSettlement, sessionClockLabel } from "../ui/format";
 
 const MOMENT_HOLD_MS = 2800;
@@ -98,6 +99,9 @@ export class SessionEngine {
   private notice: string | null = null;
   private playTimer: ReturnType<typeof setTimeout> | null = null;
   private playQueue: Candle[] = [];
+  private formingCandle: Candle | null = null;
+  private formingParts: Candle[] = [];
+  private formingIndex = 0;
   private forcedClose = false;
   private keyCommentSent = false;
   private listeners = new Set<SessionListener>();
@@ -223,6 +227,7 @@ export class SessionEngine {
     this.segmentIndex = 0;
     this.revealed = [];
     this.playingCandle = null;
+    this.clearForming();
     this.book = {
       cash: START_CASH,
       position: 0,
@@ -352,6 +357,7 @@ export class SessionEngine {
     this.segmentIndex = 0;
     this.revealed = [];
     this.playingCandle = null;
+    this.clearForming();
     this.pendingGuess = null;
     this.forecast = null;
     this.result = null;
@@ -373,6 +379,7 @@ export class SessionEngine {
   flushPlayback(): void {
     if (this.phase !== "playback") return;
     this.stopPlayback();
+    if (this.formingCandle) this.completeForming(true);
     while (this.playQueue.length) {
       const candle = this.playQueue.shift();
       if (candle) this.revealCandle(candle, true);
@@ -391,36 +398,112 @@ export class SessionEngine {
     this.shownMoments = new Set();
     this.reaction = null;
     this.holdMs = 0;
+    this.clearForming();
     this.pushDialogue("segment_play");
     const first = this.playQueue.shift();
-    if (first) this.revealCandle(first, false);
-    this.scheduleNextCandle();
+    if (first) this.startForming(first, false);
+    this.scheduleFormation();
     this.emit();
   }
 
-  private scheduleNextCandle(): void {
+  private scheduleFormation(): void {
     if (this.phase !== "playback") return;
     if (this.candleMs <= 0) {
       this.flushPlayback();
       return;
     }
-    const delay = this.candleMs + this.holdMs;
-    this.holdMs = 0;
+    if (!this.formingCandle) {
+      this.finishPlayback();
+      return;
+    }
+    const delay = partStepMs(this.candleMs, this.formingParts.length);
     this.playTimer = setTimeout(() => {
-      const candle = this.playQueue.shift();
-      if (!candle) {
-        this.completeSegment();
+      if (this.formingIndex + 1 < this.formingParts.length) {
+        this.formingIndex += 1;
+        this.applyForming(true);
+        this.scheduleFormation();
         return;
       }
-      this.revealCandle(candle, true);
+      this.completeForming(true);
       if (this.playQueue.length) this.scheduleNextCandle();
       else this.finishPlayback();
     }, delay);
   }
 
-  private revealCandle(candle: Candle, emit: boolean): void {
+  private scheduleNextCandle(): void {
+    if (this.phase !== "playback") return;
+    const startNext = () => {
+      const candle = this.playQueue.shift();
+      if (!candle) {
+        this.completeSegment();
+        return;
+      }
+      this.startForming(candle, true);
+      this.scheduleFormation();
+    };
+    const delay = this.holdMs;
+    this.holdMs = 0;
+    if (delay <= 0) {
+      startNext();
+      return;
+    }
+    this.playTimer = setTimeout(startNext, delay);
+  }
+
+  private startForming(candle: Candle, emit: boolean): void {
+    this.formingCandle = candle;
+    this.formingParts = candleParts(candle);
+    this.formingIndex = 0;
+    this.reaction = null;
+    this.applyForming(emit);
+  }
+
+  private applyForming(emit: boolean): void {
+    if (!this.formingCandle) return;
+    const formed = formCandle(
+      this.formingParts.slice(0, this.formingIndex + 1),
+      this.formingCandle.t,
+    );
+    this.playingCandle = formed;
+    if (this.formingIndex === 0) this.revealed.push(formed);
+    else this.revealed[this.revealed.length - 1] = formed;
+    if (emit) this.emit();
+  }
+
+  private completeForming(emit: boolean): void {
+    if (!this.formingCandle) return;
+    const candle = this.formingCandle;
+    this.revealed[this.revealed.length - 1] = candle;
     this.playingCandle = candle;
+    this.clearForming();
+    this.reaction = null;
+    const moment = detectKeyMoment(this.revealed);
+    if (moment && this.revealed.length >= 4 && !this.shownMoments.has(moment)) {
+      this.insertMoment(moment);
+    } else if (isKeyCandle(candle)) {
+      this.cameraCue = "shake";
+      this.shakeIntensity = Math.min(
+        0.02,
+        0.006 + Math.abs(candleChangePct(candle)),
+      );
+      if (!this.keyCommentSent) {
+        this.pushDialogue("key_candle");
+        this.keyCommentSent = true;
+      }
+    } else if (this.revealed.length % 2 === 0) {
+      this.cameraCue = "follow";
+      this.shakeIntensity = 0;
+      this.pushDialogue("segment_play");
+    } else {
+      this.cameraCue = "follow";
+      this.shakeIntensity = 0;
+    }
+    if (emit) this.emit();
+  }
+
+  private revealCandle(candle: Candle, emit: boolean): void {
     this.revealed.push(candle);
+    this.playingCandle = candle;
     this.reaction = null;
     const moment = detectKeyMoment(this.revealed);
     if (moment && this.revealed.length >= 4 && !this.shownMoments.has(moment)) {
@@ -483,6 +566,7 @@ export class SessionEngine {
 
   private completeSegment(): void {
     this.playingCandle = null;
+    this.clearForming();
     this.phase = "reveal";
     this.cameraCue = "zoom_out";
     this.reaction = null;
@@ -738,6 +822,12 @@ export class SessionEngine {
     }
     this.comments = merged.slice(-24);
     return added;
+  }
+
+  private clearForming(): void {
+    this.formingCandle = null;
+    this.formingParts = [];
+    this.formingIndex = 0;
   }
 
   private stopPlayback(): void {
