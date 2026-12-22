@@ -82,6 +82,30 @@ describe("playable IEX days keep a prior session", () => {
     expect(playable[0]?.priorCandles?.length).toBe(2);
     expect(playable[0]?.priorSessionDate).toBe("2026-12-15");
   });
+
+  it("uses the previous session of the day being played, not an earlier game day", () => {
+    const day = (
+      date: string,
+      close: number,
+    ): TradingDay & { sessionCandles: Candle[] } => ({
+      id: `NVDA-${date}`,
+      symbol: "NVDA",
+      sessionDate: date,
+      label: "NVDA",
+      source: "historical",
+      segments: [{ id: "s0", candles: [candle(0, close)] }, { id: "s1", candles: [candle(1, close)] }],
+      sessionCandles: [candle(0, close), candle(1, close)],
+    });
+    const playable = attachPriorDays([
+      day("2026-12-16", 123.06),
+      day("2026-12-17", 137.96),
+      day("2026-12-18", 141.34),
+    ]);
+    const next = playable.find((item) => item.sessionDate === "2026-12-18");
+    expect(next?.priorSessionDate).toBe("2026-12-17");
+    expect(next?.priorCandles?.at(-1)?.c).toBe(137.96);
+    expect(next?.priorCandles?.at(-1)?.c).not.toBe(123.06);
+  });
 });
 
 describe("player-facing copy", () => {

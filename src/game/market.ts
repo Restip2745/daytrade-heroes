@@ -228,6 +228,31 @@ export function clampShares(shares: number): number {
   return Math.max(1, Math.min(MAX_SHARES, Math.round(shares)));
 }
 
+export const POSITION_LIMIT_NOTE = "已達持倉上限。";
+
+export function wouldExceedPositionLimit(
+  position: number,
+  action: Action,
+  shares: number,
+  maxShares = MAX_SHARES,
+): boolean {
+  if (action === "wait") return false;
+  const qty = clampShares(shares);
+  const cap = Math.max(LOT_SIZE, Math.round(maxShares));
+  if (action === "buy") {
+    if (position < 0) {
+      const leftover = Math.max(0, qty + position);
+      return leftover > cap;
+    }
+    return position + qty > cap;
+  }
+  if (position > 0) {
+    const leftover = Math.max(0, qty - position);
+    return leftover > cap;
+  }
+  return -position + qty > cap;
+}
+
 export function applyAction(
   book: Book,
   action: Action,
