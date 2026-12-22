@@ -480,7 +480,7 @@ function placeCutInCopy(): void {
   copy.style.left = "16px";
   copy.style.right = "16px";
   copy.style.top = "auto";
-  copy.style.bottom = "248px";
+  copy.style.bottom = "96px";
   copy.style.textAlign = "left";
   if (line?.dataset.raw) line.innerHTML = renderCutInLine(line.dataset.raw);
 }
