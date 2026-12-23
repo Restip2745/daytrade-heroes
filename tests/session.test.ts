@@ -2,10 +2,22 @@ import { describe, expect, it } from "vitest";
 import { SessionEngine } from "../src/game/session";
 import { PLACEHOLDER_DAYS } from "../src/integrations/placeholderData";
 import { createPlaceholderDialogue } from "../src/integrations/placeholderDialogue";
-import { applyAction, feeOn, forceClose, forecastPath, maxAffordableShares, quotePrice, wouldExceedPositionLimit } from "../src/game/market";
+import {
+  applyAction,
+  feeOn,
+  forceClose,
+  forecastPath,
+  maxAffordableShares,
+  maxBuyShares,
+  maxSellShares,
+  quoteIsUsable,
+  quotePrice,
+  reverseOrderNote,
+  wouldExceedPositionLimit,
+} from "../src/game/market";
 import { lineFitsMove } from "../src/integrations/dialogueBank";
 import { detectKeyMoment } from "../src/game/moments";
-import type { Candle } from "../src/game/types";
+import type { Candle, TradingDay } from "../src/game/types";
 import { LOT_SIZE, MAX_SHARES, START_CASH } from "../src/game/types";
 import {
   aggregateFiveMinute,
@@ -453,29 +465,30 @@ describe("trading math", () => {
   });
 
   it("buys at the ask, sells at the bid, and charges a visible commission", () => {
-    const candle = { t: "10:00", o: 10, h: 11, l: 9, c: 10.5, v: 100, bid: 10.4, ask: 10.6 };
-    expect(quotePrice(candle, "buy")).toBe(10.6);
-    expect(quotePrice(candle, "sell")).toBe(10.4);
+    const candle = { t: "10:00", o: 10.5, h: 10.51, l: 10.49, c: 10.5, v: 100, bid: 10.495, ask: 10.505 };
+    expect(quoteIsUsable(candle)).toBe(true);
+    expect(quotePrice(candle, "buy")).toBe(10.505);
+    expect(quotePrice(candle, "sell")).toBe(10.495);
     expect(feeOn(10)).toBe(1);
     expect(feeOn(800)).toBe(4);
     const opened = applyAction(
       { cash: START_CASH, position: 0, avgPrice: 0, realized: 0, feesPaid: 0 },
       "buy",
-      10.6,
+      10.505,
       0,
       MAX_SHARES / LOT_SIZE,
       10,
     );
-    expect(opened.fill?.price).toBe(10.6);
+    expect(opened.fill?.price).toBe(10.505);
     expect(opened.fill?.fee).toBe(1);
     expect(opened.book.feesPaid).toBe(1);
-    expect(opened.book.cash).toBe(START_CASH - 106 - 1);
+    expect(opened.book.cash).toBe(START_CASH - 105.05 - 1);
   });
 
   it("raises the share cap so a full position can use most of the starting cash", () => {
     expect(MAX_SHARES).toBe(800);
     expect(800 * 125).toBeGreaterThan(START_CASH * 0.9);
-    const spyMax = maxAffordableShares(START_CASH, 0, 710.85, 710.55);
+    const spyMax = maxBuyShares(START_CASH, 0, 710.85);
     expect(spyMax).toBeLessThan(MAX_SHARES);
     expect(spyMax * 710.85).toBeGreaterThan(START_CASH * 0.9);
     expect(spyMax * 710.85 + 1).toBeLessThanOrEqual(START_CASH);
@@ -548,6 +561,223 @@ describe("adjustable quantity and forced close", () => {
     expect(flat.phase).toBe("playback");
     expect(flat.notice).toMatch(/緊急平倉/);
     session.flushPlayback();
+  });
+});
+
+function quotedBar(
+  t: string,
+  c: number,
+  bid?: number,
+  ask?: number,
+): Candle {
+  return { t, o: c, h: c, l: c, c, v: 1000, bid, ask };
+}
+
+function twoSegmentDay(first: Candle, last: Candle): TradingDay {
+  return {
+    id: "quote-day",
+    symbol: "MSFT",
+    label: "MSFT",
+    source: "historical",
+    segments: [
+      { id: "s0", candles: [first, first, first] },
+      { id: "s1", candles: [last, last, last] },
+    ],
+  };
+}
+
+describe("reverse, max quantity, and spread fallback", () => {
+  it("reverses a long into a short when selling through the long", () => {
+    const long387 = applyAction(
+      { cash: START_CASH, position: 0, avgPrice: 0, realized: 0, feesPaid: 0 },
+      "buy",
+      100,
+      0,
+      MAX_SHARES / LOT_SIZE,
+      387,
+    );
+    expect(long387.book.position).toBe(387);
+    const reversed737 = applyAction(
+      long387.book,
+      "sell",
+      100,
+      1,
+      MAX_SHARES / LOT_SIZE,
+      737,
+    );
+    expect(reversed737.applied).toBe("sell");
+    expect(reversed737.fill?.shares).toBe(737);
+    expect(reversed737.book.position).toBe(-350);
+    expect(reverseOrderNote(387, "sell", 737)).toMatch(/反手做空 350/);
+
+    const long100 = applyAction(
+      { cash: START_CASH, position: 0, avgPrice: 0, realized: 0, feesPaid: 0 },
+      "buy",
+      100,
+      0,
+      MAX_SHARES / LOT_SIZE,
+      100,
+    );
+    const reversed150 = applyAction(
+      long100.book,
+      "sell",
+      100,
+      1,
+      MAX_SHARES / LOT_SIZE,
+      150,
+    );
+    expect(reversed150.book.position).toBe(-50);
+    expect(reversed150.fill?.shares).toBe(150);
+  });
+
+  it("still reverses a short into a long when buying through the short", () => {
+    const short236 = applyAction(
+      { cash: START_CASH, position: 0, avgPrice: 0, realized: 0, feesPaid: 0 },
+      "sell",
+      100,
+      0,
+      MAX_SHARES / LOT_SIZE,
+      236,
+    );
+    expect(short236.book.position).toBe(-236);
+    const reversed = applyAction(
+      short236.book,
+      "buy",
+      100,
+      1,
+      MAX_SHARES / LOT_SIZE,
+      336,
+    );
+    expect(reversed.book.position).toBe(100);
+    expect(reversed.fill?.shares).toBe(336);
+    expect(reverseOrderNote(-236, "buy", 336)).toMatch(/反手做多 100/);
+  });
+
+  it("refuses a reverse that would exceed the position limit before leaving the decision", () => {
+    expect(wouldExceedPositionLimit(100, "sell", 901)).toBe(true);
+    expect(wouldExceedPositionLimit(100, "sell", 900)).toBe(false);
+    const session = readyEngine();
+    session.startDay(PLACEHOLDER_DAYS[0]);
+    session.continueFromReveal();
+    session.setGuess("up");
+    session.choose("buy", 100);
+    playUntilDecision(session);
+    session.setGuess("down");
+    session.choose("sell", 901);
+    const blocked = session.snapshot();
+    expect(blocked.phase).toBe("decision");
+    expect(blocked.position).toBe(100);
+    expect(blocked.notice).toMatch(/持倉上限/);
+  });
+
+  it("plays the two reverse sells and the short-to-long reverse in a session", () => {
+    const session = readyEngine();
+    session.startDay(PLACEHOLDER_DAYS[0]);
+    session.continueFromReveal();
+    session.setGuess("up");
+    session.choose("buy", 387);
+    expect(session.snapshot().position).toBe(387);
+    playUntilDecision(session);
+    session.setGuess("down");
+    session.choose("sell", 737);
+    expect(session.snapshot().position).toBe(-350);
+    expect(
+      session.snapshot().comments.some((line) => /反手做空 350/.test(line.text)),
+    ).toBe(true);
+
+    const second = readyEngine();
+    second.startDay(PLACEHOLDER_DAYS[0]);
+    second.continueFromReveal();
+    second.setGuess("up");
+    second.choose("buy", 100);
+    playUntilDecision(second);
+    second.setGuess("down");
+    second.choose("sell", 150);
+    expect(second.snapshot().position).toBe(-50);
+
+    const third = readyEngine();
+    third.startDay(PLACEHOLDER_DAYS[0]);
+    third.continueFromReveal();
+    third.setGuess("down");
+    third.choose("sell", 236);
+    playUntilDecision(third);
+    third.setGuess("up");
+    third.choose("buy", 336);
+    expect(third.snapshot().position).toBe(100);
+  });
+
+  it("computes buy max and sell max separately while fully long", () => {
+    const opened = applyAction(
+      { cash: START_CASH, position: 0, avgPrice: 0, realized: 0, feesPaid: 0 },
+      "buy",
+      100,
+      0,
+      MAX_SHARES / LOT_SIZE,
+      MAX_SHARES,
+    );
+    expect(opened.book.position).toBe(MAX_SHARES);
+    const buyMax = maxBuyShares(opened.book.cash, opened.book.position, 100);
+    const sellMax = maxSellShares(opened.book.cash, opened.book.position, 100);
+    expect(buyMax).toBe(0);
+    expect(sellMax).toBe(MAX_SHARES * 2);
+    expect(sellMax).not.toBe(buyMax);
+    expect(maxAffordableShares(opened.book.cash, opened.book.position, 100, 100)).toBe(
+      MAX_SHARES * 2,
+    );
+  });
+
+  it("falls back to last plus or minus one cent when the spread is wider than 0.10%", () => {
+    const wide = {
+      t: "10:29",
+      o: 420.11,
+      h: 420.11,
+      l: 420.11,
+      c: 420.11,
+      v: 100,
+      bid: 419.82,
+      ask: 425.03,
+    };
+    expect((425.03 - 419.82) / 420.11).toBeGreaterThan(0.001);
+    expect(quoteIsUsable(wide)).toBe(false);
+    expect(quotePrice(wide, "buy")).toBeCloseTo(420.12);
+    expect(quotePrice(wide, "sell")).toBeCloseTo(420.1);
+
+    const missingAsk = { ...wide, ask: undefined };
+    expect(quotePrice(missingAsk, "buy")).toBeCloseTo(420.12);
+    const crossed = { ...wide, bid: 425.03, ask: 419.82 };
+    expect(quotePrice(crossed, "sell")).toBeCloseTo(420.1);
+
+    const tight = { ...wide, bid: 420.09, ask: 420.13 };
+    expect((420.13 - 420.09) / 420.11).toBeLessThanOrEqual(0.001);
+    expect(quoteIsUsable(tight)).toBe(true);
+    expect(quotePrice(tight, "buy")).toBe(420.13);
+    expect(quotePrice(tight, "sell")).toBe(420.09);
+  });
+
+  it("force-closes with the spread fallback and still charges commission", () => {
+    const first = quotedBar("09:30", 259.49, 259.48, 259.5);
+    const last = quotedBar("15:59", 259.49, 256.4, 259.64);
+    expect(quoteIsUsable(last)).toBe(false);
+    const session = readyEngine();
+    session.startDay(twoSegmentDay(first, last));
+    session.continueFromReveal();
+    session.setGuess("up");
+    session.choose("buy", 100);
+    expect(session.snapshot().position).toBe(100);
+    expect(session.snapshot().fills[0]?.price).toBe(259.5);
+    session.continueFromReveal();
+    const closed = session.snapshot();
+    expect(closed.phase).toBe("day_end");
+    expect(closed.position).toBe(0);
+    const forced = closed.fills.find((fill) => fill.reason === "forced_close");
+    expect(forced?.price).toBeCloseTo(259.48);
+    expect(forced?.price).not.toBe(256.4);
+    expect(forced?.fee).toBe(feeOn(100));
+    expect(
+      closed.comments.some(
+        (line) => line.speakerId === "player" && /成交 259.48/.test(line.text),
+      ),
+    ).toBe(true);
   });
 });
 

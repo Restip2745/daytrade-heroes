@@ -313,6 +313,7 @@ export class SessionEngine {
           ? quotePrice(quote, "sell")
           : lastPriceOf(this.revealed);
     const realizedBefore = this.book.realized;
+    const positionBefore = this.book.position;
     const applied = applyAction(
       this.book,
       action,
@@ -335,6 +336,11 @@ export class SessionEngine {
     if (applied.fill) {
       const order = this.playerOrderLine(applied.fill.side, applied.fill.price, applied.fill.shares);
       if (applied.fill.fee > 0) order.text += ` 手續費 ${px(applied.fill.fee)}。`;
+      if (action === "sell" && positionBefore > 0 && this.book.position < 0) {
+        order.text += ` 平多後反手做空 ${-this.book.position} 股。`;
+      } else if (action === "buy" && positionBefore < 0 && this.book.position > 0) {
+        order.text += ` 回補後反手做多 ${this.book.position} 股。`;
+      }
       this.pushLine(order);
     }
     const event: DialogueEvent =

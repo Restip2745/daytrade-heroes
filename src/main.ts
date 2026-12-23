@@ -9,8 +9,18 @@ import {
 } from "./game/groupName";
 import { CANDLE_FORM_MS } from "./game/candleForm";
 import { SessionEngine } from "./game/session";
-import { feeOn, maxAffordableShares, quotePrice, wouldExceedPositionLimit } from "./game/market";
-import { LOT_SIZE, MAX_SHARES, SHARE_STEP, type Action, type Guess, type SessionSnapshot } from "./game/types";
+import {
+  canFill,
+  feeOn,
+  maxAffordableShares,
+  maxBuyShares,
+  maxOrderShares,
+  maxSellShares,
+  quotePrice,
+  reverseOrderNote,
+  wouldExceedPositionLimit,
+} from "./game/market";
+import { LOT_SIZE, MAX_ORDER_SHARES, MAX_SHARES, SHARE_STEP, type Action, type Guess, type SessionSnapshot } from "./game/types";
 import { loadArtHook } from "./integrations/castArt";
 import { createPlaceholderArt } from "./integrations/placeholderArt";
 import type { ArtHook } from "./integrations/contracts";
@@ -129,6 +139,7 @@ app.innerHTML = `
           <button class="buy" data-action="buy"><span>買進</span><small>10股</small></button>
           <button class="sell" data-action="sell"><span>賣出</span><small>10股</small></button>
         </div>
+        <div class="muted hidden" id="reverse-hint"></div>
       </div>
       <button class="think-chat hidden" id="see-chat-btn" type="button">看看大家的想法</button>
       <button class="primary hidden" id="continue-btn">看清了</button>
@@ -174,6 +185,7 @@ const qtyValue = $("#qty-value");
 const qtyAmount = $("#qty-amount");
 const qtyRow = $("#qty-row");
 const qtyExtra = $("#qty-extra");
+const reverseHint = $("#reverse-hint");
 const playbackBar = $("#playback-bar");
 const speedBtn = $("#speed-btn") as HTMLButtonElement;
 const flattenBtn = $("#flatten-btn") as HTMLButtonElement;
@@ -629,8 +641,12 @@ function renderPlayback(snapshot: SessionSnapshot): void {
   flattenBtn.toggleAttribute("disabled", snapshot.position === 0);
 }
 
+function qtyCap(snapshot: SessionSnapshot): number {
+  return Math.min(MAX_ORDER_SHARES, Math.max(MAX_SHARES, maxOrderShares(snapshot.position, MAX_SHARES)));
+}
+
 function adjustQty(step: number, snapshot: SessionSnapshot): void {
-  orderQty = Math.max(SHARE_STEP, Math.min(MAX_SHARES, orderQty + step));
+  orderQty = Math.max(SHARE_STEP, Math.min(qtyCap(snapshot), orderQty + step));
   render(snapshot);
 }
 
@@ -678,15 +694,11 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
     const action = button.getAttribute("data-action") as Action | null;
     const quote = snapshot.revealed.at(-1);
     const price = action === "buy" ? quotePrice(quote, "buy") : quotePrice(quote, "sell");
-    const fee = feeOn(orderQty);
-    const cashBlocked =
-      action === "buy"
-        ? snapshot.position >= 0 && snapshot.cash < orderQty * price + fee
-        : snapshot.position <= 0 && snapshot.cash < orderQty * price * 0.9 + fee;
     const blocked =
       deciding &&
       (action === "buy" || action === "sell") &&
-      (wouldExceedPositionLimit(snapshot.position, action, orderQty, MAX_SHARES) || cashBlocked);
+      (wouldExceedPositionLimit(snapshot.position, action, orderQty, MAX_SHARES) ||
+        !canFill(snapshot.cash, snapshot.position, action, orderQty, price, MAX_SHARES));
     button.toggleAttribute("disabled", !deciding || blocked);
   });
 
@@ -697,30 +709,41 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
   qtyRow.classList.toggle("hidden", !deciding);
   qtyExtra.classList.toggle("hidden", !deciding);
 
-  const quote = inspectedCandle(snapshot) ?? snapshot.revealed.at(-1);
-  const buyPx = quotePrice(quote, "buy");
-  const sellPx = quotePrice(quote, "sell");
+  const liveQuote = snapshot.revealed.at(-1);
+  const buyPx = quotePrice(liveQuote, "buy");
+  const sellPx = quotePrice(liveQuote, "sell");
   const fee = feeOn(orderQty);
   const amount = moneyExact(orderQty * (snapshot.lastPrice || buyPx));
   qtyValue.textContent = `${orderQty}股`;
   qtyAmount.textContent = `${amount} · 手續費 ${moneyExact(fee)}`;
+  const cap = qtyCap(snapshot);
   qtyRow.querySelectorAll("button").forEach((button) => {
     const step = Number(button.getAttribute("data-step"));
     const next = orderQty + step;
-    button.toggleAttribute("disabled", !deciding || next < SHARE_STEP || next > MAX_SHARES);
+    button.toggleAttribute("disabled", !deciding || next < SHARE_STEP || next > cap);
   });
+  const buyMax = maxBuyShares(snapshot.cash, snapshot.position, buyPx, MAX_SHARES);
+  const sellMax = maxSellShares(snapshot.cash, snapshot.position, sellPx, MAX_SHARES);
+  const eitherMax = Math.max(buyMax, sellMax);
   const maxBtn = $("#qty-max") as HTMLButtonElement;
   const flattenQtyBtn = $("#qty-flatten") as HTMLButtonElement;
-  maxBtn.toggleAttribute("disabled", !deciding || orderQty >= MAX_SHARES);
+  maxBtn.toggleAttribute("disabled", !deciding || eitherMax <= 0 || orderQty >= eitherMax);
   flattenQtyBtn.toggleAttribute("disabled", !deciding || snapshot.position === 0);
+  const buyReverse = reverseOrderNote(snapshot.position, "buy", orderQty);
+  const sellReverse = reverseOrderNote(snapshot.position, "sell", orderQty);
   const buyBtn = actionRow.querySelector<HTMLButtonElement>('[data-action="buy"]');
   const sellBtn = actionRow.querySelector<HTMLButtonElement>('[data-action="sell"]');
   if (buyBtn) {
-    buyBtn.innerHTML = `<span>買進</span><small>${orderQty}股 · ${moneyExact(orderQty * buyPx)} · 手續費 ${moneyExact(fee)}</small>`;
+    buyBtn.innerHTML = `<span>買進</span><small>${orderQty}股 · ${px(buyPx)} · ${moneyExact(orderQty * buyPx)} · 手續費 ${moneyExact(fee)}${buyReverse ? ` · ${buyReverse}` : ""}</small>`;
   }
   if (sellBtn) {
-    sellBtn.innerHTML = `<span>賣出</span><small>${orderQty}股 · ${moneyExact(orderQty * sellPx)} · 手續費 ${moneyExact(fee)}</small>`;
+    sellBtn.innerHTML = `<span>賣出</span><small>${orderQty}股 · ${px(sellPx)} · ${moneyExact(orderQty * sellPx)} · 手續費 ${moneyExact(fee)}${sellReverse ? ` · ${sellReverse}` : ""}</small>`;
   }
+  const reverseText = [buyReverse && `買進將${buyReverse}`, sellReverse && `賣出將${sellReverse}`]
+    .filter(Boolean)
+    .join("。");
+  reverseHint.textContent = reverseText;
+  reverseHint.classList.toggle("hidden", !deciding || !reverseText);
 
   if (snapshot.phase === "reveal") {
     hintEl.textContent = snapshot.guessResult
@@ -731,7 +754,9 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
   }
   else if (snapshot.phase === "decision") {
     hintEl.textContent = snapshot.pendingGuess
-      ? "看清了。現在決定等待、買進或賣出。"
+      ? reverseText
+        ? reverseText
+        : "看清了。現在決定等待、買進或賣出。"
       : "這一瞬，方向看清了。";
   } else if (snapshot.phase === "day_end") {
     hintEl.textContent = snapshot.notice ?? "收盤了。先看群組裡的平倉單。";
@@ -1057,6 +1082,7 @@ async function boot(): Promise<void> {
       quotePrice(quote, "sell"),
       MAX_SHARES,
     );
+    orderQty = Math.max(SHARE_STEP, Math.min(qtyCap(snapshot), orderQty));
     render(snapshot);
   });
   $("#qty-flatten").addEventListener("click", () => {

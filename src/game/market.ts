@@ -1,10 +1,14 @@
 import {
+  FALLBACK_SLIPPAGE,
   FEE_MIN,
   FEE_PER_SHARE,
   FLAT_BAND,
   KEY_CANDLE_PCT,
   LOT_SIZE,
+  MAX_ORDER_SHARES,
   MAX_SHARES,
+  MAX_SPREAD_RATIO,
+  SHORT_MARGIN,
   TAX_RATE,
   type Action,
   type Candle,
@@ -22,11 +26,25 @@ export function feeOn(shares: number): number {
   return Math.max(FEE_MIN, roundMoney(qty * FEE_PER_SHARE));
 }
 
+export function quoteIsUsable(candle: Candle | undefined): boolean {
+  if (!candle) return false;
+  const bid = candle.bid;
+  const ask = candle.ask;
+  if (bid == null || ask == null || !(bid > 0) || !(ask > 0)) return false;
+  if (bid > ask) return false;
+  const last = candle.c;
+  if (!(last > 0)) return false;
+  return (ask - bid) / last <= MAX_SPREAD_RATIO;
+}
+
 export function quotePrice(candle: Candle | undefined, side: "buy" | "sell"): number {
   if (!candle) return 0;
-  if (side === "buy" && candle.ask != null && candle.ask > 0) return candle.ask;
-  if (side === "sell" && candle.bid != null && candle.bid > 0) return candle.bid;
-  return candle.c;
+  if (quoteIsUsable(candle)) {
+    return side === "buy" ? candle.ask! : candle.bid!;
+  }
+  const last = candle.c;
+  if (!(last > 0)) return 0;
+  return side === "buy" ? last + FALLBACK_SLIPPAGE : last - FALLBACK_SLIPPAGE;
 }
 
 export function lastCandleOf(candles: Candle[]): Candle | undefined {
@@ -182,32 +200,40 @@ function sellShares(
 
   if (next.position > 0) {
     const close = Math.min(shares, next.position);
-    const closeNotional = close * price;
-    const closeFee = feeOn(close);
-    const closeTax = taxOnSell(closeNotional);
-    next.cash = roundMoney(next.cash + closeNotional - closeFee - closeTax);
-    next.feesPaid = roundMoney(next.feesPaid + closeFee + closeTax);
+    const leftover = shares - close;
+    if (leftover > 0) {
+      const cashAfterClose = next.cash + close * price - fee - tax;
+      if (cashAfterClose < leftover * price * SHORT_MARGIN) {
+        return { error: "保證金不足，這次改為等待。" };
+      }
+    }
+    next.cash = roundMoney(next.cash + notional - fee - tax);
+    next.feesPaid = roundMoney(next.feesPaid + fee + tax);
     next.realized = roundMoney(
-      next.realized + (price - next.avgPrice) * close - closeFee - closeTax,
+      next.realized + (price - next.avgPrice) * close - fee - tax,
     );
     next.position -= close;
     if (next.position === 0) next.avgPrice = 0;
+    if (leftover > 0) {
+      next.avgPrice = price;
+      next.position = -leftover;
+    }
     return {
       book: next,
       applied: "sell",
       fill: {
         segmentIndex,
         side: "sell",
-        shares: close,
+        shares,
         price,
-        fee: closeFee,
-        tax: closeTax,
+        fee,
+        tax,
         reason,
       },
     };
   }
 
-  const marginNeed = notional * 0.9 + fee + tax;
+  const marginNeed = notional * SHORT_MARGIN + fee + tax;
   if (cashForMargin < marginNeed) {
     return { error: "保證金不足，這次改為等待。" };
   }
@@ -238,9 +264,33 @@ function sellShares(
 
 export function clampShares(shares: number): number {
   if (!Number.isFinite(shares)) return LOT_SIZE;
-  return Math.max(1, Math.min(MAX_SHARES, Math.round(shares)));
+  return Math.max(1, Math.min(MAX_ORDER_SHARES, Math.round(shares)));
 }
 
+export function maxOrderShares(position: number, maxShares = MAX_SHARES): number {
+  const cap = Math.max(1, Math.round(maxShares));
+  return cap + Math.abs(Math.round(position));
+}
+
+export function maxBuyShares(
+  cash: number,
+  position: number,
+  buyPrice: number,
+  maxShares = MAX_SHARES,
+): number {
+  return maxFillableShares(cash, position, "buy", buyPrice, maxShares);
+}
+
+export function maxSellShares(
+  cash: number,
+  position: number,
+  sellPrice: number,
+  maxShares = MAX_SHARES,
+): number {
+  return maxFillableShares(cash, position, "sell", sellPrice, maxShares);
+}
+
+/** Larger of buy max and sell max, so 最大 can reach a reverse. */
 export function maxAffordableShares(
   cash: number,
   position: number,
@@ -248,32 +298,66 @@ export function maxAffordableShares(
   sellPrice: number,
   maxShares = MAX_SHARES,
 ): number {
+  return Math.max(
+    1,
+    maxBuyShares(cash, position, buyPrice, maxShares),
+    maxSellShares(cash, position, sellPrice, maxShares),
+  );
+}
+
+function maxFillableShares(
+  cash: number,
+  position: number,
+  action: "buy" | "sell",
+  price: number,
+  maxShares: number,
+): number {
   const cap = Math.max(1, Math.round(maxShares));
-  const side = position < 0 ? "sell" : "buy";
-  const price = side === "buy" ? buyPrice : sellPrice;
-  let best = 1;
-  for (let qty = 1; qty <= cap; qty += 1) {
-    if (canFill(cash, position, side, qty, price, cap)) best = qty;
+  const orderCap = Math.min(MAX_ORDER_SHARES, maxOrderShares(position, cap));
+  let best = 0;
+  for (let qty = 1; qty <= orderCap; qty += 1) {
+    if (canFill(cash, position, action, qty, price, cap)) best = qty;
   }
   return best;
 }
 
-function canFill(
+export function canFill(
   cash: number,
   position: number,
   action: "buy" | "sell",
   qty: number,
   price: number,
-  cap: number,
+  cap = MAX_SHARES,
 ): boolean {
   if (price <= 0 || wouldExceedPositionLimit(position, action, qty, cap)) return false;
   const fee = feeOn(qty);
   if (action === "buy") {
-    if (position < 0) return true;
     return cash >= qty * price + fee;
   }
-  if (position > 0) return true;
-  return cash >= qty * price * 0.9 + fee;
+  if (position > 0) {
+    const leftover = Math.max(0, qty - position);
+    if (leftover === 0) return true;
+    const tax = taxOnSell(qty * price);
+    const cashAfterClose = cash + position * price - fee - tax;
+    return cashAfterClose >= leftover * price * SHORT_MARGIN;
+  }
+  return cash >= qty * price * SHORT_MARGIN + fee;
+}
+
+export function reverseOrderNote(
+  position: number,
+  action: Action,
+  shares: number,
+): string | null {
+  if (action === "wait") return null;
+  const qty = clampShares(shares);
+  if (action === "sell" && position > 0 && qty > position) {
+    return `平多 ${position} 股，反手做空 ${qty - position} 股`;
+  }
+  if (action === "buy" && position < 0 && qty > -position) {
+    return `回補 ${-position} 股，反手做多 ${qty + position} 股`;
+  }
+  return null;
 }
 
 export const POSITION_LIMIT_NOTE = "已達持倉上限。";
@@ -286,7 +370,7 @@ export function wouldExceedPositionLimit(
 ): boolean {
   if (action === "wait") return false;
   const qty = clampShares(shares);
-  const cap = Math.max(LOT_SIZE, Math.round(maxShares));
+  const cap = Math.max(1, Math.round(maxShares));
   if (action === "buy") {
     if (position < 0) {
       const leftover = Math.max(0, qty + position);
@@ -316,15 +400,16 @@ export function applyAction(
   const qty = clampShares(shares);
   const maxShares = Math.max(LOT_SIZE, Math.round(maxLots * LOT_SIZE));
 
+  if (wouldExceedPositionLimit(book.position, action, qty, maxShares)) {
+    return {
+      book: { ...book },
+      applied: "wait",
+      fill: null,
+      note: "已達持倉上限，這次改為等待。",
+    };
+  }
+
   if (action === "buy") {
-    if (book.position > 0 && book.position + qty > maxShares) {
-      return {
-        book: { ...book },
-        applied: "wait",
-        fill: null,
-        note: "已達持倉上限，這次改為等待。",
-      };
-    }
     const result = buyShares(book, qty, price, segmentIndex, "player");
     if ("error" in result) {
       return {
@@ -337,18 +422,9 @@ export function applyAction(
     return result;
   }
 
-  if (book.position < 0 && -book.position + qty > maxShares) {
-    return {
-      book: { ...book },
-      applied: "wait",
-      fill: null,
-      note: "已達持倉上限，這次改為等待。",
-    };
-  }
-  const sellQty = book.position > 0 ? Math.min(qty, book.position) : qty;
   const result = sellShares(
     book,
-    sellQty,
+    qty,
     price,
     segmentIndex,
     "player",

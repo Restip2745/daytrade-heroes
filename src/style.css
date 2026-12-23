@@ -190,6 +190,13 @@ body {
   gap: 8px;
 }
 
+#reverse-hint {
+  margin: 4px 2px 0;
+  color: var(--gold);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
 .phone.osc-on .chart-wrap {
   height: 320px;
 }
