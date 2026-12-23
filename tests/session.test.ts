@@ -49,9 +49,9 @@ function readyEngine(groupName = DEFAULT_GROUP_NAME) {
 }
 
 function playUntilDecision(session: SessionEngine): void {
-  session.flushPlayback();
   const snap = session.snapshot();
-  if (snap.phase === "reveal") session.continueFromReveal();
+  if (snap.phase === "playback") session.enterDecision();
+  else if (snap.phase === "reveal") session.continueFromReveal();
 }
 
 describe("group naming and join", () => {
@@ -70,7 +70,7 @@ describe("group naming and join", () => {
 
     expect(session.joinGroup()).toBe(true);
     session.startDay(PLACEHOLDER_DAYS[0]);
-    expect(session.snapshot().phase).toBe("reveal");
+    expect(session.snapshot().phase).toBe("playback");
     expect(session.snapshot().groupName).toBe("紅K研究所");
   });
 
@@ -104,7 +104,7 @@ describe("session loop", () => {
     session.startDay(day);
 
     expect(session.snapshot().groupId).toBe("practice_room");
-    expect(session.snapshot().phase).toBe("reveal");
+    expect(session.snapshot().phase).toBe("playback");
     expect(session.snapshot().revealed.length).toBe(day.segments[0].candles.length);
     expect(session.snapshot().members.map((member) => member.name)).toEqual(
       CAST.map((member) => member.name),
@@ -114,16 +114,15 @@ describe("session loop", () => {
     );
 
     for (let i = 0; i < day.segments.length - 1; i += 1) {
-      session.continueFromReveal();
+      session.enterDecision();
       expect(session.snapshot().phase).toBe("decision");
       expect(session.snapshot().calls.length).toBe(CAST.length);
       session.setGuess(i % 2 === 0 ? "up" : "down");
       session.choose(i === 0 ? "buy" : i === 2 ? "sell" : "wait");
-      expect(["reveal", "day_end"]).toContain(session.snapshot().phase);
+      expect(["playback", "day_end"]).toContain(session.snapshot().phase);
     }
 
     expect(session.snapshot().calls.length).toBe(CAST.length);
-    session.continueFromReveal();
     expect(session.snapshot().phase).toBe("day_end");
     session.continueFromDayEnd();
     const end = session.snapshot();
@@ -144,14 +143,14 @@ describe("session loop", () => {
     expect(session.snapshot().phase).toBe("thought");
     expect(session.snapshot().innerThought).toBeTruthy();
     session.startDay(PLACEHOLDER_DAYS[1]);
-    expect(session.snapshot().phase).toBe("reveal");
+    expect(session.snapshot().phase).toBe("playback");
     expect(session.snapshot().joined).toBe(true);
   });
 
   it("refuses an action before a guess", () => {
     const session = readyEngine();
     session.startDay(PLACEHOLDER_DAYS[0]);
-    session.continueFromReveal();
+    session.enterDecision();
     session.choose("buy");
     const snap = session.snapshot();
     expect(snap.phase).toBe("decision");
@@ -162,14 +161,14 @@ describe("session loop", () => {
   it("draws a forecast after a guess and clears it at the next decision", () => {
     const session = readyEngine();
     session.startDay(PLACEHOLDER_DAYS[0]);
-    session.continueFromReveal();
+    session.enterDecision();
     session.setGuess("up");
     expect(session.snapshot().forecast?.guess).toBe("up");
     expect(session.snapshot().forecast?.startIndex).toBe(session.snapshot().revealed.length);
     expect(forecastPath("up", 100, 6).at(-1)).toBeGreaterThan(100);
     const startPrice = session.snapshot().lastPrice;
     session.choose("wait");
-    expect(["playback", "reveal"]).toContain(session.snapshot().phase);
+    expect(session.snapshot().phase).toBe("playback");
     expect(session.snapshot().forecast?.guess).toBe("up");
     expect(session.snapshot().forecast?.startPrice).toBe(startPrice);
     playUntilDecision(session);
@@ -186,8 +185,6 @@ describe("session loop", () => {
       session.setGuess("flat");
       session.choose("wait");
     }
-    expect(session.snapshot().phase).toBe("reveal");
-    session.continueFromReveal();
     expect(session.snapshot().phase).toBe("day_end");
     session.continueFromDayEnd();
     expect(session.snapshot().phase).toBe("settlement");
@@ -196,7 +193,7 @@ describe("session loop", () => {
   it("keeps the player quiet except for orders and the daily report", () => {
     const session = readyEngine();
     session.startDay(PLACEHOLDER_DAYS[0]);
-    session.continueFromReveal();
+    session.enterDecision();
     session.setGuess("up");
     session.choose("wait");
     expect(
@@ -277,8 +274,11 @@ describe("key chart moments", () => {
       }
     });
     session.startDay(day);
+    session.flushDay();
+    expect(session.snapshot().phase).toBe("day_end");
+    session.startDay(day);
     for (let i = 0; i < day.segments.length - 1; i += 1) {
-      session.continueFromReveal();
+      session.enterDecision();
       session.setGuess("flat");
       session.choose("wait");
     }
@@ -450,7 +450,7 @@ describe("trading math", () => {
     expect(wouldExceedPositionLimit(-MAX_SHARES, "buy", 10)).toBe(false);
     const session = readyEngine();
     session.startDay(PLACEHOLDER_DAYS[0]);
-    session.continueFromReveal();
+    session.enterDecision();
     session.setGuess("down");
     session.choose("sell", MAX_SHARES);
     expect(session.snapshot().position).toBe(-MAX_SHARES);
@@ -500,7 +500,7 @@ describe("adjustable quantity and forced close", () => {
     const session = readyEngine();
     const day = PLACEHOLDER_DAYS[0];
     session.startDay(day);
-    session.continueFromReveal();
+    session.enterDecision();
     session.setGuess("up");
     session.choose("buy", 25);
     expect(session.snapshot().position).toBe(25);
@@ -513,7 +513,6 @@ describe("adjustable quantity and forced close", () => {
       session.setGuess("flat");
       session.choose("wait");
     }
-    session.continueFromReveal();
     const close = session.snapshot();
     expect(close.phase).toBe("day_end");
     expect(close.position).toBe(0);
@@ -529,14 +528,31 @@ describe("adjustable quantity and forced close", () => {
     const session = readyEngine();
     const day = PLACEHOLDER_DAYS[0];
     session.startDay(day);
-    session.continueFromReveal();
+    session.enterDecision();
     session.setGuess("up");
     session.choose("wait");
-    playUntilDecision(session);
     const scored = session.snapshot();
+    expect(scored.phase).toBe("playback");
     expect(scored.guessResult?.guess).toBe("up");
     expect(scored.notice).toMatch(/猜對了|猜錯了/);
     expect(scored.guessResult).not.toBeNull();
+  });
+
+  it("does not pause for a decision until the player asks", () => {
+    const session = readyEngine();
+    session.startDay(PLACEHOLDER_DAYS[0]);
+    expect(session.snapshot().phase).toBe("playback");
+    session.choose("buy");
+    expect(session.snapshot().phase).toBe("playback");
+    expect(session.snapshot().position).toBe(0);
+    session.enterDecision();
+    expect(session.snapshot().phase).toBe("decision");
+    session.setGuess("up");
+    session.choose("wait");
+    expect(session.snapshot().phase).toBe("playback");
+    session.flushDay();
+    expect(session.snapshot().phase).toBe("day_end");
+    expect(session.snapshot().decisions).toHaveLength(1);
   });
 
   it("can flatten during playback and switch to a faster speed", () => {
@@ -548,8 +564,7 @@ describe("adjustable quantity and forced close", () => {
     });
     session.joinGroup();
     session.startDay(PLACEHOLDER_DAYS[0]);
-    session.flushPlayback();
-    session.continueFromReveal();
+    session.enterDecision();
     session.setGuess("up");
     session.choose("buy", 25);
     expect(session.snapshot().phase).toBe("playback");
@@ -658,7 +673,7 @@ describe("reverse, max quantity, and spread fallback", () => {
     expect(wouldExceedPositionLimit(100, "sell", 900)).toBe(false);
     const session = readyEngine();
     session.startDay(PLACEHOLDER_DAYS[0]);
-    session.continueFromReveal();
+    session.enterDecision();
     session.setGuess("up");
     session.choose("buy", 100);
     playUntilDecision(session);
@@ -673,7 +688,7 @@ describe("reverse, max quantity, and spread fallback", () => {
   it("plays the two reverse sells and the short-to-long reverse in a session", () => {
     const session = readyEngine();
     session.startDay(PLACEHOLDER_DAYS[0]);
-    session.continueFromReveal();
+    session.enterDecision();
     session.setGuess("up");
     session.choose("buy", 387);
     expect(session.snapshot().position).toBe(387);
@@ -687,7 +702,7 @@ describe("reverse, max quantity, and spread fallback", () => {
 
     const second = readyEngine();
     second.startDay(PLACEHOLDER_DAYS[0]);
-    second.continueFromReveal();
+    second.enterDecision();
     second.setGuess("up");
     second.choose("buy", 100);
     playUntilDecision(second);
@@ -697,7 +712,7 @@ describe("reverse, max quantity, and spread fallback", () => {
 
     const third = readyEngine();
     third.startDay(PLACEHOLDER_DAYS[0]);
-    third.continueFromReveal();
+    third.enterDecision();
     third.setGuess("down");
     third.choose("sell", 236);
     playUntilDecision(third);
@@ -760,12 +775,11 @@ describe("reverse, max quantity, and spread fallback", () => {
     expect(quoteIsUsable(last)).toBe(false);
     const session = readyEngine();
     session.startDay(twoSegmentDay(first, last));
-    session.continueFromReveal();
+    session.enterDecision();
     session.setGuess("up");
     session.choose("buy", 100);
-    expect(session.snapshot().position).toBe(100);
     expect(session.snapshot().fills[0]?.price).toBe(259.5);
-    session.continueFromReveal();
+    session.flushPlayback();
     const closed = session.snapshot();
     expect(closed.phase).toBe("day_end");
     expect(closed.position).toBe(0);

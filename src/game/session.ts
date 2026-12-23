@@ -276,11 +276,15 @@ export class SessionEngine {
   setGuess(guess: Guess): void {
     if (this.phase !== "decision" || !this.day) return;
     this.pendingGuess = guess;
+    const remainingHere = Math.max(
+      0,
+      this.candlesThrough(this.segmentIndex) - this.revealed.length,
+    );
     const next = this.day.segments[this.segmentIndex + 1];
     this.forecast = {
       guess,
       startPrice: lastPriceOf(this.revealed),
-      bars: next?.candles.length ?? 6,
+      bars: remainingHere || next?.candles.length || 6,
       startIndex: this.revealed.length,
     };
     this.emit();
@@ -362,12 +366,21 @@ export class SessionEngine {
     this.pushDialogue("npc_trade");
 
     this.pendingGuess = null;
-    const nextIndex = this.segmentIndex + 1;
-    if (nextIndex >= this.day.segments.length) {
-      this.finishDay();
-      return;
-    }
-    this.beginSegment(nextIndex);
+    this.resumeAfterDecision();
+  }
+
+  /** Player taps to pause the tape and open a decision. The session never pauses for this on its own. */
+  enterDecision(): void {
+    if (this.phase !== "playback" || !this.day) return;
+    if (!this.revealed.length) return;
+    this.stopPlayback();
+    this.phase = "decision";
+    this.cameraCue = "zoom_in";
+    this.reaction = null;
+    this.forecast = null;
+    this.pendingGuess = null;
+    this.notice = null;
+    this.emit();
   }
 
   setPlaybackSpeed(speed: number): void {
@@ -405,6 +418,10 @@ export class SessionEngine {
   }
 
   continueFromReveal(): void {
+    if (this.phase === "playback") {
+      this.enterDecision();
+      return;
+    }
     if (this.phase !== "reveal" || !this.day) return;
     const isLast = this.segmentIndex >= this.day.segments.length - 1;
     if (isLast) {
@@ -446,8 +463,16 @@ export class SessionEngine {
 
   /** Test helper: finish the current playback immediately. */
   flushPlayback(): void {
-    if (this.phase !== "playback") return;
+    if (this.phase !== "playback" || !this.day) return;
     this.stopPlayback();
+    if (this.currentSegmentDone()) {
+      if (this.segmentIndex + 1 < this.day.segments.length) {
+        this.beginSegment(this.segmentIndex + 1);
+        return;
+      }
+      this.completeSegment();
+      return;
+    }
     if (this.formingCandle) this.completeForming(true);
     while (this.playQueue.length) {
       const candle = this.playQueue.shift();
@@ -456,11 +481,60 @@ export class SessionEngine {
     this.completeSegment();
   }
 
+  /** Test helper: play the rest of the day unless the player opens a decision. */
+  flushDay(): void {
+    let guard = 0;
+    while (this.phase === "playback" && guard < 10_000) {
+      this.flushPlayback();
+      guard += 1;
+    }
+  }
+
+  private candlesThrough(index: number): number {
+    if (!this.day) return 0;
+    return this.day.segments
+      .slice(0, index + 1)
+      .reduce((sum, segment) => sum + segment.candles.length, 0);
+  }
+
+  private currentSegmentDone(): boolean {
+    return (
+      !this.formingCandle &&
+      this.playQueue.length === 0 &&
+      this.revealed.length >= this.candlesThrough(this.segmentIndex)
+    );
+  }
+
+  private resumeAfterDecision(): void {
+    if (!this.day) return;
+    this.phase = "playback";
+    this.cameraCue = "follow";
+    this.reaction = null;
+    if (this.formingCandle) {
+      this.scheduleFormation();
+      this.emit();
+      return;
+    }
+    if (this.playQueue.length) {
+      this.scheduleNextCandle();
+      this.emit();
+      return;
+    }
+    if (!this.currentSegmentDone()) {
+      this.emit();
+      return;
+    }
+    if (this.segmentIndex + 1 < this.day.segments.length) {
+      this.beginSegment(this.segmentIndex + 1);
+      return;
+    }
+    this.finishDay();
+  }
+
   private beginSegment(index: number): void {
     if (!this.day) return;
     this.segmentIndex = index;
     this.phase = "playback";
-    this.guessResult = null;
     this.cameraCue = "follow";
     this.shakeIntensity = 0;
     this.playQueue = [...this.day.segments[index].candles];
@@ -637,8 +711,7 @@ export class SessionEngine {
   private completeSegment(): void {
     this.playingCandle = null;
     this.clearForming();
-    this.phase = "reveal";
-    this.cameraCue = "zoom_out";
+    this.cameraCue = "follow";
     this.reaction = null;
     let revealChangePct: number | undefined;
     if (this.day) {
@@ -651,7 +724,17 @@ export class SessionEngine {
     }
     this.scoreGuess();
     this.pushDialogue("reveal", undefined, revealChangePct);
-    this.emit();
+    const last = !this.day || this.segmentIndex >= this.day.segments.length - 1;
+    if (last) {
+      this.finishDay();
+      return;
+    }
+    if (this.candleMs <= 0) {
+      this.phase = "playback";
+      this.emit();
+      return;
+    }
+    this.beginSegment(this.segmentIndex + 1);
   }
 
   private scoreGuess(): void {
@@ -887,7 +970,7 @@ export class SessionEngine {
     const text = substituteGroupName(line.text, this.groupName);
     const last = this.comments[this.comments.length - 1];
     if (last && last.speakerId === line.speakerId && last.text === text) return;
-    this.comments = [...this.comments, { ...line, text }].slice(-24);
+    this.comments = [...this.comments, { ...line, text }].slice(-80);
   }
 
   private pushDialogue(
@@ -926,7 +1009,7 @@ export class SessionEngine {
       merged.push(next);
       added.push(next);
     }
-    this.comments = merged.slice(-24);
+    this.comments = merged.slice(-80);
     return added;
   }
 
