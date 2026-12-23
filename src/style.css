@@ -184,6 +184,12 @@ body {
   min-height: 32px;
 }
 
+.playback-bar #decide-btn {
+  flex: 1.2;
+  min-height: 40px;
+  font-size: 16px;
+}
+
 .qty-extra {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -233,7 +239,8 @@ body {
   overflow: hidden;
 }
 
-.phone.moment-live .chart-wrap {
+.phone.moment-live .chart-wrap,
+.phone.moment-live.playback-live .chart-wrap {
   position: relative;
   z-index: 1;
   flex: none;
@@ -255,10 +262,17 @@ body {
 
 .phone.moment-live .stats,
 .phone.moment-live .panel,
-.phone.moment-live .chat,
 .phone.moment-live .indicator-bar,
-.phone.moment-live .indicator-readout {
+.phone.moment-live .indicator-readout,
+.phone.moment-live .play-notice {
   display: none;
+}
+
+.phone.moment-live .chat {
+  position: relative;
+  z-index: 40;
+  pointer-events: auto;
+  margin-top: auto;
 }
 
 .series-chip {
@@ -397,7 +411,7 @@ body {
   flex: 1;
   min-height: 180px;
   max-height: none;
-  overflow: auto;
+  overflow: hidden;
 }
 
 .phone.day-end-live .actions {
@@ -495,7 +509,7 @@ body {
   left: -14%;
   right: auto;
   top: auto;
-  bottom: 56px;
+  bottom: 148px;
   width: 132%;
   height: auto;
   max-width: none;
@@ -511,7 +525,7 @@ body {
   inset: auto;
   left: -14%;
   top: auto;
-  bottom: 56px;
+  bottom: 148px;
   width: 132%;
   height: auto;
   max-width: none;
@@ -537,7 +551,7 @@ body {
   left: 16px;
   right: 16px;
   top: auto;
-  bottom: 96px;
+  bottom: 168px;
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -766,14 +780,31 @@ body {
 }
 
 .chat {
-  min-height: 0;
-  max-height: none;
-  overflow: visible;
+  min-height: 112px;
+  max-height: 148px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 8px 10px;
   flex: none;
+  margin-top: auto;
+}
+
+#chat-lines {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.play-notice {
+  flex: none;
+  min-height: 0;
 }
 
 .line {
@@ -967,6 +998,28 @@ button.primary {
   overflow: hidden;
 }
 
+.phone.playback-live .chart-wrap {
+  height: 208px;
+}
+
+.phone.playback-live #calls-panel {
+  flex: 0 1 64px;
+  min-height: 40px;
+  max-height: 64px;
+}
+
+.phone.playback-live #tape-panel {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: 6px 8px;
+}
+
+.phone.playback-live .chat {
+  max-height: 132px;
+  min-height: 104px;
+}
+
 #calls-panel {
   flex: 1 1 88px;
   min-height: 72px;
@@ -993,7 +1046,8 @@ button.primary {
 .phone.decision-chat #chat {
   flex: 1 1 auto;
   min-height: 96px;
-  overflow: auto;
+  max-height: none;
+  overflow: hidden;
 }
 
 .phone.decision-chat #tape-panel {

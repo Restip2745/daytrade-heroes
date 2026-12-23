@@ -88,6 +88,7 @@ app.innerHTML = `
       <div class="playback-bar hidden" id="playback-bar">
         <button type="button" id="speed-btn">1倍</button>
         <button type="button" id="flatten-btn">緊急平倉</button>
+        <button type="button" class="primary" id="decide-btn">決定</button>
       </div>
       <div class="indicator-bar" id="indicator-bar"></div>
       <div class="indicator-readout hidden" id="indicator-readout"></div>
@@ -104,6 +105,7 @@ app.innerHTML = `
         <h2 id="chat-group"></h2>
         <div id="chat-lines"></div>
       </section>
+      <div class="notice play-notice" id="play-notice"></div>
     </div>
     <section class="actions hidden" id="actions">
       <div class="decision-slash" aria-hidden="true"></div>
@@ -173,7 +175,6 @@ if (!phoneNode) throw new Error("missing .phone");
 const phoneEl: HTMLElement = phoneNode;
 const momentStage = $("#moment-stage");
 const candleWindow = $("#candle-window");
-const chatEl = $("#chat");
 const callsEl = $("#calls");
 const noticeEl = $("#notice");
 const lobbyNoticeEl = $("#lobby-notice");
@@ -189,6 +190,8 @@ const reverseHint = $("#reverse-hint");
 const playbackBar = $("#playback-bar");
 const speedBtn = $("#speed-btn") as HTMLButtonElement;
 const flattenBtn = $("#flatten-btn") as HTMLButtonElement;
+const decideBtn = $("#decide-btn") as HTMLButtonElement;
+const playNoticeEl = $("#play-notice");
 const startBtn = $("#start-btn") as HTMLButtonElement;
 const joinBtn = $("#join-btn") as HTMLButtonElement;
 const nameBtn = $("#name-btn") as HTMLButtonElement;
@@ -508,7 +511,7 @@ function placeCutInCopy(): void {
   copy.style.left = "16px";
   copy.style.right = "16px";
   copy.style.top = "auto";
-  copy.style.bottom = "96px";
+  copy.style.bottom = "168px";
   copy.style.textAlign = "left";
   if (line?.dataset.raw) line.innerHTML = renderCutInLine(line.dataset.raw);
 }
@@ -611,9 +614,7 @@ function renderChat(snapshot: SessionSnapshot): void {
       ? snapshot.comments.filter((line) => line.text.includes("收盤強制平倉"))
       : [];
   const viewingChat = snapshot.phase === "decision" && decisionView === "chat";
-  const chatLimit =
-    viewingChat ? 8 : snapshot.phase === "decision" || snapshot.phase === "reveal" ? 2 : 3;
-  const lines = closeLines.length ? closeLines : snapshot.comments.slice(-chatLimit);
+  const lines = closeLines.length ? closeLines : snapshot.comments;
   chatGroupEl.textContent = snapshot.groupName;
   const callLines = viewingChat
     ? snapshot.calls
@@ -623,6 +624,8 @@ function renderChat(snapshot: SessionSnapshot): void {
         )
         .join("")
     : "";
+  const stickToBottom =
+    chatLinesEl.scrollHeight - chatLinesEl.scrollTop - chatLinesEl.clientHeight < 28;
   chatLinesEl.innerHTML =
     callLines +
     lines
@@ -631,7 +634,9 @@ function renderChat(snapshot: SessionSnapshot): void {
           `<div class="line">${portrait(line.speakerId)}<div><b>${line.speakerName}</b> ${line.text}</div></div>`,
       )
       .join("");
-  if (snapshot.phase === "day_end") chatEl.scrollTop = chatEl.scrollHeight;
+  if (stickToBottom || snapshot.phase === "day_end") {
+    chatLinesEl.scrollTop = chatLinesEl.scrollHeight;
+  }
 }
 
 function renderPlayback(snapshot: SessionSnapshot): void {
@@ -639,6 +644,7 @@ function renderPlayback(snapshot: SessionSnapshot): void {
   playbackBar.classList.toggle("hidden", !playing);
   speedBtn.textContent = snapshot.playbackSpeed >= 4 ? "4倍" : "1倍";
   flattenBtn.toggleAttribute("disabled", snapshot.position === 0);
+  decideBtn.toggleAttribute("disabled", !playing || snapshot.revealed.length === 0);
 }
 
 function qtyCap(snapshot: SessionSnapshot): number {
@@ -704,6 +710,7 @@ function setDecisionEnabled(snapshot: SessionSnapshot): void {
 
   continueBtn.classList.toggle("hidden", !revealing);
   continueBtn.textContent = last ? "看清了，進入收盤" : "看清了";
+  decideBtn.classList.toggle("hidden", snapshot.phase !== "playback");
   dayEndBtn.classList.toggle("hidden", snapshot.phase !== "day_end");
   seeChatBtn.classList.toggle("hidden", !deciding);
   qtyRow.classList.toggle("hidden", !deciding);
@@ -928,6 +935,7 @@ function render(snapshot: SessionSnapshot): void {
   playUi.classList.toggle("hidden", inLobby || inClose);
   const waitingForPlayer =
     snapshot.phase === "reveal" || snapshot.phase === "decision" || snapshot.phase === "day_end";
+  const playingTape = snapshot.phase === "playback";
   const deciding = snapshot.phase === "decision";
   const viewingChat = deciding && decisionView === "chat";
   actionsEl.classList.toggle("hidden", inLobby || inClose || !waitingForPlayer || viewingChat);
@@ -940,7 +948,7 @@ function render(snapshot: SessionSnapshot): void {
   phoneEl.classList.toggle("decision-anime", deciding);
   phoneEl.classList.toggle("decision-chat", viewingChat);
   phoneEl.classList.toggle("day-end-live", snapshot.phase === "day_end");
-  phoneEl.classList.toggle("playback-live", snapshot.phase === "playback");
+  phoneEl.classList.toggle("playback-live", playingTape);
   const oscOn = indicatorFlags.kd || indicatorFlags.rsi || indicatorFlags.macd;
   phoneEl.classList.toggle("osc-on", oscOn);
   phoneEl.dataset.osc = String(Number(indicatorFlags.kd) + Number(indicatorFlags.rsi) + Number(indicatorFlags.macd));
@@ -984,6 +992,7 @@ function render(snapshot: SessionSnapshot): void {
   renderPlayback(snapshot);
   setDecisionEnabled(snapshot);
   noticeEl.textContent = snapshot.notice ?? "";
+  playNoticeEl.textContent = snapshot.phase === "playback" ? snapshot.notice ?? "" : "";
   armHesitation(snapshot);
 }
 
@@ -1096,6 +1105,7 @@ async function boot(): Promise<void> {
     engine.setPlaybackSpeed(next);
   });
   flattenBtn.addEventListener("click", () => engine.flattenNow());
+  decideBtn.addEventListener("click", () => engine.enterDecision());
 
   seeChatBtn.addEventListener("click", () => {
     decisionView = "chat";
